@@ -200,7 +200,7 @@ test('pathforge: vs AI, move, forge, invalid block, undo, host restart [mobile]'
   assert.ok(marked > 10, 'forgeable cells marked');
   const stock0 = await f.textContent('#hud0 .stock');
   // a pawn cell is an invalid block target
-  await f.evaluate(() => document.querySelector('.pawn.p1').parentElement.click());
+  await f.evaluate(() => document.querySelectorAll('.cell')[GLDebug.core().pawns[1]].click());
   assert.match(await f.textContent('#msg'), /not empty/);
   await f.tap('.cell.can-block');
   await f.waitForFunction(s => document.querySelector('#hud0 .stock').textContent !== s, stock0);
@@ -221,9 +221,9 @@ test('pathforge: two-player mode and keyboard play to a win [desktop]', async ()
   await f.click('[data-size="7"]');
   await f.click('#start');
   assert.match(await f.textContent('#turn'), /Cyan to play/);
-  // race straight: cyan up, magenta sidesteps then down; cyan reaches row 0 first
-  const keys = ['ArrowUp', 'ArrowLeft', 'ArrowUp', 'ArrowDown', 'ArrowUp', 'ArrowDown', 'ArrowUp', 'ArrowDown', 'ArrowUp', 'ArrowDown', 'ArrowUp'];
-  for (const k of keys) { await page.keyboard.press(k); }
+  // race straight: cyan (WASD) up, magenta (arrows) sidesteps then down; cyan reaches row 0 first
+  const keys = ['KeyW', 'ArrowLeft', 'KeyW', 'ArrowDown', 'KeyW', 'ArrowDown', 'KeyW', 'ArrowDown', 'KeyW', 'ArrowDown', 'KeyW'];
+  for (const k of keys) { await page.keyboard.press(k); await page.waitForTimeout(170); }
   await f.waitForSelector('#result:not([hidden])', { timeout: 3000 });
   assert.match(await f.textContent('#result-title'), /Cyan wins/);
   await f.click('#again');

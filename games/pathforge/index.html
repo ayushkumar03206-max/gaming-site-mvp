@@ -3,24 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>Pathforge</title>
+<title>WAYBLOCKER</title>
 <meta name="robots" content="noindex">
+<link rel="stylesheet" href="../_kit/gl-kit.css">
 <link rel="stylesheet" href="game.css">
 </head>
 <body>
+<p class="sr" id="live" role="status" aria-live="polite"></p>
 <div id="app" class="app">
   <!-- Menu -->
   <section class="screen" id="menu" aria-labelledby="menu-title">
     <div class="menu-card">
-      <h1 id="menu-title" class="logo">PATH<span>FORGE</span></h1>
-      <p class="tag">Race across. Forge blocks. Never seal a path.</p>
+      <h1 id="menu-title" class="logo"><span class="w1">WAY</span><span class="w2">BLOCKER</span></h1>
+      <p class="tag">Race across. Block your rival. Never seal a path.</p>
       <div class="opt-group" role="radiogroup" aria-label="Opponent">
         <span class="opt-label">Opponent</span>
-        <div class="seg">
-          <button type="button" data-opp="easy" role="radio">AI · Easy</button>
-          <button type="button" data-opp="normal" role="radio">AI · Normal</button>
-          <button type="button" data-opp="hard" role="radio">AI · Hard</button>
-          <button type="button" data-opp="human" role="radio">2 Players</button>
+        <div class="seg seg-opp">
+          <button type="button" data-opp="easy" role="radio">Easy</button>
+          <button type="button" data-opp="normal" role="radio">Normal</button>
+          <button type="button" data-opp="hard" role="radio">Hard</button>
+          <button type="button" data-opp="expert" role="radio">Expert</button>
+          <button type="button" data-opp="human" role="radio" class="wide">2 players · this device</button>
         </div>
       </div>
       <div class="opt-group" role="radiogroup" aria-label="Board size">
@@ -30,15 +33,19 @@
           <button type="button" data-size="9" role="radio">9 × 9 · deep</button>
         </div>
       </div>
-      <button type="button" class="big" id="start">Start match</button>
+      <button type="button" class="big" id="start" data-start>Start match</button>
+      <button type="button" class="ghost" id="onlineBtn" hidden>Play online with a friend</button>
+      <button type="button" class="ghost" id="lastReplay" hidden>▶ Watch last replay</button>
+      <label class="ghost file-btn">Open a replay file<input type="file" id="replayFile" accept=".json,application/json"></label>
       <p class="record" id="record"></p>
       <details class="rules"><summary>How to play</summary>
         <ul>
-          <li>Cyan reaches the <b>top row</b>. Magenta reaches the <b>bottom row</b>.</li>
-          <li>Each turn: <b>move</b> one cell, <b>or forge</b> a crystal block on an empty cell.</li>
-          <li>A block can't fully cut off anyone's route.</li>
-          <li>Rival right next to you? <b>Vault</b> straight over them.</li>
-          <li><b>✦ Sparks</b> give +1 block when you step on them.</li>
+          <li><b class="c0">Cyan</b> reaches the <b>top row</b>. <b class="c1">Magenta</b> reaches the <b>bottom row</b>.</li>
+          <li>Each turn: <b>move</b> one cell (up, down, left, right), <b>or place a blocker</b> on an empty cell.</li>
+          <li>A blocker can never cut off every route to a goal.</li>
+          <li>Rival right next to you? <b>Vault</b> straight over them if the cell behind is free.</li>
+          <li><b>✦ Sparks</b> give +1 blocker when you step on them.</li>
+          <li>Keys: arrows or WASD move · <b>B</b> blocker mode · <b>H</b> path · <b>U</b> undo. Two players on one keyboard: Cyan uses <b>WASD</b>, Magenta uses the <b>arrow keys</b>.</li>
         </ul>
       </details>
     </div>
@@ -46,17 +53,41 @@
 
   <!-- Game -->
   <section class="screen" id="game" hidden>
-    <div class="hud">
-      <div class="side p0" id="hud0"><span class="dot"></span><span class="who">You</span><span class="stock" aria-label="Blocks left"></span></div>
+    <div class="hud" id="hud">
+      <div class="side p0" id="hud0">
+        <span class="token-mini" aria-hidden="true"></span>
+        <span class="who">You</span>
+        <span class="stock" aria-label="Blockers available"><span class="cube" aria-hidden="true"></span><b class="n">0</b><small>blockers</small></span>
+      </div>
       <div class="turn" id="turn" role="status" aria-live="polite"></div>
-      <div class="side p1" id="hud1"><span class="stock" aria-label="Blocks left"></span><span class="who">AI</span><span class="dot"></span></div>
+      <div class="side p1" id="hud1">
+        <span class="stock" aria-label="Blockers available"><span class="cube" aria-hidden="true"></span><b class="n">0</b><small>blockers</small></span>
+        <span class="who">AI</span>
+        <span class="token-mini" aria-hidden="true"></span>
+      </div>
     </div>
-    <div class="board-wrap"><div class="board" id="board" role="grid" aria-label="Game board"></div></div>
-    <div class="controls">
-      <button type="button" class="ctl mode" id="mode" aria-pressed="false"><span class="ico">◆</span><span class="lbl">Forge</span></button>
-      <button type="button" class="ctl" id="hint" aria-pressed="false"><span class="ico">⇢</span><span class="lbl">Path</span></button>
-      <button type="button" class="ctl" id="undo"><span class="ico">↶</span><span class="lbl">Undo</span></button>
-      <button type="button" class="ctl" id="tomenu"><span class="ico">☰</span><span class="lbl">Menu</span></button>
+    <p class="opp-off" id="oppOff" role="status" hidden>Your opponent disconnected. Waiting for them to come back (about a minute)…</p>
+    <div class="board-wrap" id="boardWrap">
+      <div class="board" id="board" role="grid" aria-label="Game board" tabindex="0">
+        <div class="cells" id="cells"></div>
+        <div class="tokens" aria-hidden="true"><span class="pawn p0" id="pawn0"></span><span class="pawn p1" id="pawn1"></span></div>
+        <div class="fx" id="fx" aria-hidden="true"></div>
+      </div>
+    </div>
+    <div class="controls" id="controls">
+      <button type="button" class="ctl mode" id="mode" aria-pressed="false"><span class="ico cube" aria-hidden="true"></span><span class="lbl">Blocker</span></button>
+      <button type="button" class="ctl" id="hint" aria-pressed="false"><span class="ico" aria-hidden="true">⇢</span><span class="lbl">Path</span></button>
+      <button type="button" class="ctl" id="undo"><span class="ico" aria-hidden="true">↶</span><span class="lbl">Undo</span></button>
+      <button type="button" class="ctl" id="tomenu"><span class="ico" aria-hidden="true">☰</span><span class="lbl">Menu</span></button>
+    </div>
+    <div class="replay-bar" id="replayBar" hidden>
+      <button type="button" class="ctl" id="rpRestart" aria-label="Restart replay">⏮</button>
+      <button type="button" class="ctl" id="rpBack" aria-label="Step back">◀</button>
+      <button type="button" class="ctl play" id="rpPlay" aria-label="Play">▶</button>
+      <button type="button" class="ctl" id="rpFwd" aria-label="Step forward">▶|</button>
+      <input type="range" id="rpTime" min="0" max="0" value="0" aria-label="Replay position">
+      <span class="rp-pos" id="rpPos">0 / 0</span>
+      <button type="button" class="ctl" id="rpExit" aria-label="Close replay">✕</button>
     </div>
     <p class="msg" id="msg" role="status" aria-live="polite"></p>
   </section>
@@ -67,11 +98,31 @@
       <h2 id="result-title"></h2>
       <p id="result-text" class="tag"></p>
       <button type="button" class="big" id="again">Play again</button>
-      <button type="button" class="ghost" id="result-menu">Change settings</button>
+      <div class="row2">
+        <button type="button" class="ghost" id="viewReplay">▶ View replay</button>
+        <button type="button" class="ghost" id="dlVideo">⬇ Download video</button>
+      </div>
+      <button type="button" class="ghost small" id="dlData">⬇ Download replay file</button>
+      <p class="dl-status" id="dlStatus" role="status" aria-live="polite"></p>
+      <button type="button" class="ghost" id="result-menu">Back to menu</button>
     </div>
   </div>
-  <noscript><p class="msg">Pathforge needs JavaScript enabled.</p></noscript>
+
+  <!-- Leave confirmation -->
+  <div class="overlay" id="confirmLeave" hidden role="alertdialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="menu-card">
+      <h2 id="confirm-title">Are you sure you want to leave this match?</h2>
+      <p class="tag" id="confirm-text">The current match will be lost.</p>
+      <button type="button" class="big" id="stay">Continue playing</button>
+      <button type="button" class="ghost danger" id="leave">Leave match</button>
+    </div>
+  </div>
+  <noscript><p class="msg">WAYBLOCKER needs JavaScript enabled.</p></noscript>
 </div>
+<canvas id="videoCanvas" width="720" height="840" hidden></canvas>
+<script src="../_kit/gl-kit.js"></script>
+<script src="../_kit/mp-config.js"></script>
+<script src="../_kit/gl-mp.js"></script>
 <script src="pathforge-core.js"></script>
 <script src="game.js"></script>
 </body>

@@ -4,7 +4,7 @@
  * then send every player in the room their own snapshot.
  *
  * Client -> server (each with an acknowledgement callback that receives {ok, error?, ...}):
- *   room:create  {gameId, name, password?}        -> {ok, roomId, playerId, token, room}
+ *   room:create  {gameId, name, password?, options?} -> {ok, roomId, playerId, token, room}  (options: per-game, whitelisted)
  *   room:join    {roomId, gameId, name, password?}-> {ok, roomId, playerId, token, room}
  *   room:resume  {roomId, token}                  -> {ok, roomId, playerId, room}
  *   room:ready   {ready: boolean}
@@ -91,7 +91,7 @@ function attach(io, rm, opts = {}) {
 
     on('room:create', (p, ack) => {
       leaveCurrent(socket);
-      const r = rm.create({ gameId: p.gameId, name: p.name, password: p.password });
+      const r = rm.create({ gameId: p.gameId, name: p.name, password: p.password, options: p.options });
       if (!r.ok) return ack(err(r.error));
       bind(socket, r.room, r.player);
       ack({ ok: true, roomId: r.room.id, playerId: r.player.id, token: r.player.token, room: rm.view(r.room, r.player.id) });

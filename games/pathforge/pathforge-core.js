@@ -150,7 +150,7 @@
       if (n.sparks[a.to]) { n.sparks[a.to] = 0; n.stock[p]++; }
       if (Math.floor(a.to / n.size) === n.goals[p]) n.winner = p;
     } else if (a.type === 'block') {
-      n.blocks[a.at] = 1; n.stock[p]--;
+      n.blocks[a.at] = p + 1; n.stock[p]--; // remembers who placed it (truthy either way)
     }
     n.last = { player: p, type: a.type, cell: a.type === 'move' ? a.to : a.at };
     n.ply++;
@@ -195,7 +195,152 @@
     return top[Math.floor(rng() * top.length)].a;
   }
 
-  function chooseAction(s, level, rng) {
+  /* ---------------------------- Expert AI ----------------------------
+   * Iterative-deepening negamax with alpha-beta pruning on a time budget. It sees exactly what a human sees
+   * (the public board); nothing is hidden in this game, so there is nothing to cheat with.
+   * Candidate actions per node: every move, plus the most damaging legal blocks on ANY of the rival's
+   * shortest routes (and next to the rival), ranked by how much they lengthen the rival's route versus
+   * our own. Evaluation: race lead (route lengths, with tempo), remaining blocks weighted by how close the
+   * race is, and a small pull toward sparks that are on the way. */
+  function distField(s, p) {
+    // distance from every cell to player p's goal row (multi-source BFS from the goal row)
+    var size = s.size, n = size * size, d = new Array(n).fill(Infinity), q = [], head = 0, g = s.goals[p];
+    for (var c = 0; c < size; c++) { var gi = g * size + c; if (!s.blocks[gi]) { d[gi] = 0; q.push(gi); } }
+    while (head < q.length) {
+      var cur = q[head++], r = Math.floor(cur / size), cc = cur % size;
+      for (var k = 0; k < 4; k++) {
+        var nr = r + DIRS[k][0], nc = cc + DIRS[k][1];
+        if (nr < 0 || nc < 0 || nr >= size || nc >= size) continue;
+        var ni = nr * size + nc;
+        if (s.blocks[ni] || d[ni] !== Infinity) continue;
+        d[ni] = d[cur] + 1; q.push(ni);
+      }
+    }
+    return d;
+  }
+  function fromField(s, start) {
+    var size = s.size, d = new Array(size * size).fill(Infinity), q = [start], head = 0;
+    d[start] = 0;
+    while (head < q.length) {
+      var cur = q[head++], r = Math.floor(cur / size), c = cur % size;
+      for (var k = 0; k < 4; k++) {
+        var nr = r + DIRS[k][0], nc = c + DIRS[k][1];
+        if (nr < 0 || nc < 0 || nr >= size || nc >= size) continue;
+        var ni = nr * size + nc;
+        if (s.blocks[ni] || d[ni] !== Infinity) continue;
+        d[ni] = d[cur] + 1; q.push(ni);
+      }
+    }
+    return d;
+  }
+  /** Cells that lie on at least one shortest route of player p (pawns ignored, like the rules). */
+  function shortestRouteCells(s, p) {
+    var toGoal = distField(s, p), from = fromField(s, s.pawns[p]), D = toGoal[s.pawns[p]], out = [];
+    if (D === Infinity) return out;
+    for (var i = 0; i < toGoal.length; i++) if (i !== s.pawns[p] && from[i] + toGoal[i] === D) out.push(i);
+    return out;
+  }
+  // Apply an action already known to be legal (search only: skips the legality BFS).
+  function applyFast(s, a) {
+    var n = clone(s), p = s.turn;
+    if (a.type === 'move') {
+      n.pawns[p] = a.to;
+      if (n.sparks[a.to]) { n.sparks[a.to] = 0; n.stock[p]++; }
+      if (Math.floor(a.to / n.size) === n.goals[p]) n.winner = p;
+    } else if (a.type === 'block') { n.blocks[a.at] = p + 1; n.stock[p]--; }
+    n.last = { player: p, type: a.type, cell: a.type === 'move' ? a.to : a.at };
+    n.ply++;
+    if (n.winner === null && n.ply >= n.maxPly) n.winner = 'draw';
+    n.turn = 1 - p;
+    return n;
+  }
+  // tuned with tools/tune.js (Expert vs Hard tournaments): a blocker in hand is worth ~1.5 steps of race lead
+  var TUNE = { lead: 30, stockBase: 45, stockClose: 0, spark: 2, minGain: 1, width7: 7, width9: 6 };
+  function evaluateX(s, me) {
+    if (s.winner === me) return 100000 - s.ply;
+    if (s.winner === 1 - me) return -100000 + s.ply;
+    if (s.winner === 'draw') return 0;
+    var dm = dist(s, me), dop = dist(s, 1 - me);
+    var lead = dop - dm + (s.turn === me ? 1 : 0);              // the side to move is one step ahead
+    var close = Math.max(1, Math.min(dm, dop));                 // blocks matter more the closer the race
+    var stockV = (s.stock[me] - s.stock[1 - me]) * (TUNE.stockBase + TUNE.stockClose / close);
+    var v = lead * TUNE.lead + stockV;
+    // small pull toward a spark that is (almost) on our way
+    var best = Infinity, size = s.size;
+    for (var i = 0; i < s.sparks.length; i++) if (s.sparks[i]) {
+      var m = Math.abs(Math.floor(i / size) - Math.floor(s.pawns[me] / size)) + Math.abs(i % size - s.pawns[me] % size);
+      if (m < best) best = m;
+    }
+    if (best < 3) v += (3 - best) * TUNE.spark;
+    return v;
+  }
+  function searchCandidates(s, maxBlocks) {
+    var p = s.turn, o = 1 - p, acts = [];
+    moveTargets(s, p).forEach(function (t) { acts.push({ type: 'move', to: t, k: 0 }); });
+    if (s.stock[p] > 0 && maxBlocks > 0) {
+      var set = {}, list = shortestRouteCells(s, o), size = s.size, op = s.pawns[o];
+      var r0 = Math.floor(op / size), c0 = op % size;
+      DIRS.forEach(function (d) { var r = r0 + d[0], c = c0 + d[1]; if (inb(s, r, c)) list.push(r * size + c); });
+      var d0o = dist(s, o), d0m = dist(s, p), scored = [];
+      list.forEach(function (x) {
+        if (set[x] || !canBlock(s, x, p)) return; set[x] = 1;
+        s.blocks[x] = p + 1;
+        var gain = dist(s, o) - d0o - (dist(s, p) - d0m);
+        s.blocks[x] = 0;
+        if (gain >= TUNE.minGain) scored.push({ type: 'block', at: x, k: gain });
+      });
+      scored.sort(function (a, b) { return b.k - a.k; });
+      acts = acts.concat(scored.slice(0, maxBlocks));
+    }
+    if (!acts.length) acts = legalActions(s);
+    // order: winning/approaching moves first, then the strongest blocks
+    var dm = distField(s, p);
+    acts.forEach(function (a) { if (a.type === 'move') a.k = 50 - dm[a.to] * 2; else if (a.type === 'block') a.k = 20 + a.k * 5; else a.k = -99; });
+    acts.sort(function (a, b) { return b.k - a.k; });
+    return acts;
+  }
+  function expertAction(s, opts) {
+    opts = opts || {};
+    var me = s.turn, budget = opts.timeMs || (s.size === 9 ? 900 : 600), deadline = Date.now() + budget;
+    var maxDepth = opts.maxDepth || 8, width = opts.width || (s.size === 9 ? TUNE.width9 : TUNE.width7);
+    var nodes = 0, timeUp = false;
+    function negamax(n, depth, alpha, beta) {
+      if ((++nodes & 255) === 0 && Date.now() > deadline) { timeUp = true; }
+      if (timeUp) return 0;
+      if (n.winner !== null || depth === 0) { var v = evaluateX(n, n.turn); return v; }
+      var acts = searchCandidates(n, width), best = -Infinity;
+      for (var i = 0; i < acts.length; i++) {
+        var val = -negamax(applyFast(n, acts[i]), depth - 1, -beta, -alpha);
+        if (timeUp) return 0;
+        if (val > best) best = val;
+        if (val > alpha) alpha = val;
+        if (alpha >= beta) break;
+      }
+      return best;
+    }
+    var rootActs = searchCandidates(s, width + 2), bestAct = rootActs[0], bestDepth = 0;
+    for (var depth = 1; depth <= maxDepth; depth++) {
+      var alpha = -Infinity, beta = Infinity, cur = null, curVal = -Infinity, scores = [];
+      for (var i = 0; i < rootActs.length; i++) {
+        var v = -negamax(applyFast(s, rootActs[i]), depth - 1, -beta, -alpha);
+        if (timeUp) break;
+        scores.push({ a: rootActs[i], v: v });
+        if (v > curVal) { curVal = v; cur = rootActs[i]; }
+        if (v > alpha) alpha = v;
+      }
+      if (timeUp) break;
+      bestAct = cur; bestDepth = depth;
+      // principal variation first at the next depth
+      scores.sort(function (a, b) { return b.v - a.v; });
+      rootActs = scores.map(function (x) { return x.a; });
+      if (Math.abs(curVal) > 50000) break; // forced win/loss found
+    }
+    expertAction.lastInfo = { depth: bestDepth, nodes: nodes };
+    var a = bestAct;
+    return a.type === 'move' ? { type: 'move', to: a.to } : a.type === 'block' ? { type: 'block', at: a.at } : { type: 'pass' };
+  }
+
+  function chooseAction(s, level, rng, opts) {
     rng = rng || Math.random;
     var me = s.turn, acts;
     // Always take an immediate win.
@@ -203,6 +348,7 @@
     for (var i = 0; i < moves.length; i++) {
       if (Math.floor(moves[i] / s.size) === s.goals[me]) return { type: 'move', to: moves[i] };
     }
+    if (level === 'expert') return expertAction(s, opts);
     if (level === 'easy') {
       var path = bfs(s, me).path, roll = rng();
       if (roll < 0.12 && s.stock[me] > 0) {
@@ -235,7 +381,9 @@
   var api = {
     createState: createState, clone: clone, bfs: bfs, dist: dist, moveTargets: moveTargets,
     canBlock: canBlock, blockTargets: blockTargets, legalActions: legalActions, isLegal: isLegal,
-    apply: apply, evaluate: evaluate, chooseAction: chooseAction, rc: rc, idx: idx
+    apply: apply, evaluate: evaluate, chooseAction: chooseAction, rc: rc, idx: idx,
+    evaluateX: evaluateX, shortestRouteCells: shortestRouteCells, expertAction: expertAction,
+    LEVELS: ['easy', 'normal', 'hard', 'expert'], TUNE: TUNE
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.PathforgeCore = api;

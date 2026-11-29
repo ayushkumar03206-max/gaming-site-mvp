@@ -43,7 +43,7 @@ class RoomManager {
   }
 
   // ------------------------------------------------------------ create / join / leave
-  create({ gameId, name, password }) {
+  create({ gameId, name, password, options }) {
     const adapter = registry.get(gameId);
     if (!adapter) return { ok: false, error: 'unknown-game' };
     const n = V.cleanName(name); if (!n) return { ok: false, error: 'bad-name' };
@@ -53,7 +53,9 @@ class RoomManager {
     do { id = this.genId(); } while ((this.rooms.has(id) || this.closed.has(id)) && ++tries < 50);
     if (this.rooms.has(id) || this.closed.has(id)) return { ok: false, error: 'server-full' };
     const t = this.now();
-    const room = { id, gameId, adapter, status: 'waiting', createdAt: t, lastActive: t, pw: pw.password ? V.hashPassword(pw.password) : null,
+    // per-room settings chosen by the host (e.g. board size); each adapter whitelists its own, unknown keys are dropped
+    const roomOptions = adapter.cleanOptions ? adapter.cleanOptions(options) : {};
+    const room = { id, gameId, adapter, options: roomOptions, status: 'waiting', createdAt: t, lastActive: t, pw: pw.password ? V.hashPassword(pw.password) : null,
       players: [], hostId: null, match: null, matchNo: 0, startsAt: null, result: null, scores: [0, 0, 0] /* seat0, seat1, draws */ };
     const player = this._addPlayer(room, n);
     room.hostId = player.id;
@@ -135,7 +137,7 @@ class RoomManager {
     if (room.status === 'playing') return { ok: false, error: 'game-started' };
     if (!this.canStart(room)) return { ok: false, error: 'not-ready' };
     room.matchNo++;
-    room.match = room.adapter.createMatch(room.matchNo);
+    room.match = room.adapter.createMatch(room.matchNo, room.options);
     room.status = 'playing'; room.result = null; room.startsAt = this.now() + this.cfg.countdownMs;
     room.players.forEach(p => { p.ready = false; });
     this._touch(room);
@@ -219,7 +221,7 @@ class RoomManager {
   view(room, viewerId) {
     const me = room.players.find(p => p.id === viewerId);
     return {
-      id: room.id, gameId: room.gameId, status: room.status, hasPassword: !!room.pw, closeReason: room.closeReason || null,
+      id: room.id, gameId: room.gameId, options: room.options || {}, status: room.status, hasPassword: !!room.pw, closeReason: room.closeReason || null,
       hostId: room.hostId, you: me ? { id: me.id, seat: me.seat, isHost: room.hostId === me.id } : null,
       players: room.players.map(p => ({ id: p.id, name: p.name, seat: p.seat, ready: p.ready, connected: p.connected, isHost: room.hostId === p.id })),
       minPlayers: room.adapter.minPlayers, maxPlayers: room.adapter.maxPlayers, canStart: this.canStart(room),

@@ -8,7 +8,8 @@
  *
  * Adapter interface:
  *   id, title, minPlayers, maxPlayers, model
- *   createMatch(matchNo)            -> state      (seat 0 = room host's seat, seats swap roles each rematch)
+ *   cleanOptions(options)?          -> whitelisted per-room settings chosen by the host (optional)
+ *   createMatch(matchNo, options)   -> state      (seat 0 = room host's seat, seats swap roles each rematch)
  *   applyAction(state, seat, action)-> {ok, reason?}
  *   publicState(state)              -> JSON-safe snapshot sent to everyone in the room
  *   result(state)                   -> null while playing, else {winnerSeat: number|null, reason}
@@ -16,8 +17,9 @@
  */
 const ticTacToe = require('./ticTacToe');
 const chess = require('./chess');
+const wayblocker = require('./wayblocker');
 
-const ADAPTERS = { [ticTacToe.id]: ticTacToe, [chess.id]: chess };
+const ADAPTERS = { [ticTacToe.id]: ticTacToe, [chess.id]: chess, [wayblocker.id]: wayblocker };
 
 function get(gameId) { return Object.prototype.hasOwnProperty.call(ADAPTERS, gameId) ? ADAPTERS[gameId] : null; }
 function list() { return Object.values(ADAPTERS).map(a => ({ id: a.id, title: a.title, minPlayers: a.minPlayers, maxPlayers: a.maxPlayers, model: a.model })); }

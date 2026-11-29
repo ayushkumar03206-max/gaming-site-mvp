@@ -120,15 +120,17 @@
   }
   if (fsBtn) fsBtn.addEventListener('click', function () { if (inFs()) exitFullscreen(); else enterFullscreen(); });
   if (exitFs) exitFs.addEventListener('click', exitFullscreen);
-  document.addEventListener('fullscreenchange', syncFsBtn);
-  document.addEventListener('webkitfullscreenchange', syncFsBtn);
+  // leaving fullscreen (button or Esc) hands the keyboard back to the game, so arrow keys don't scroll the page
+  document.addEventListener('fullscreenchange', function () { syncFsBtn(); focusGame(); });
+  document.addEventListener('webkitfullscreenchange', function () { syncFsBtn(); focusGame(); });
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && el.classList.contains('is-pseudo-fs')) setPseudo(false); });
 
   if (shareBtn) shareBtn.addEventListener('click', function () {
     var url = location.href.split('#')[0];
     var data = { title: title, text: 'Play ' + title + ' free in your browser', url: url };
-    function said(t) { if (shareMsg) { shareMsg.textContent = t; setTimeout(function () { shareMsg.textContent = ''; }, 5000); } }
-    if (navigator.share) { navigator.share(data).catch(function () {}); return; }
+    function said(t) { if (shareMsg) { shareMsg.textContent = t; setTimeout(function () { shareMsg.textContent = ''; }, 5000); } focusGame(); }
+    focusGame(); // don't leave the keyboard on the Share button (arrow keys would scroll the page)
+    if (navigator.share) { navigator.share(data).then(focusGame, focusGame); return; }
     if (navigator.clipboard && window.isSecureContext) {
       navigator.clipboard.writeText(url).then(function () { said('Link copied to clipboard.'); }, function () { said('Copy this link: ' + url); });
     } else said('Copy this link: ' + url);

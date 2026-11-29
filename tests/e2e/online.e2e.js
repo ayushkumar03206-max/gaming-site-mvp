@@ -221,3 +221,70 @@ test('sleeping server (free host cold start): button shows a waking state, then 
     assert.strictEqual((await frame.textContent('#onlineBtn')).trim(), 'Play with a friend online');
   } finally { await ctx.close(); }
 });
+
+test('online WAYBLOCKER: 9x9 room, same board on both devices, turn ownership, blocker sync, reconnect, result and replay', { skip }, async () => {
+  const url = BASE + 'games/pathforge/index.html';
+  const host = await person('desktop', url), guest = await person('mobile', url);
+  const wst = f => f.evaluate(() => GLDebug.state());
+  try {
+    await host.frame.click('[data-size="9"]');
+    await host.frame.waitForSelector('#onlineBtn:not([hidden]):not([disabled])', { timeout: 15000 });
+    await host.frame.click('#onlineBtn');
+    await host.frame.click('[data-mp="create-form"]');
+    await host.frame.fill('input[name=name]', 'Host');
+    await host.frame.click('form[data-mp-form=create] button[type=submit]');
+    const code = (await host.frame.textContent('[data-mp-code]', { timeout: 8000 })).trim();
+    assert.match(await host.frame.textContent('[data-mp-options]'), /Board 9 × 9/);
+    await guest.frame.waitForSelector('#onlineBtn:not([hidden]):not([disabled])', { timeout: 15000 });
+    await guest.frame.click('#onlineBtn');
+    await guest.frame.click('[data-mp="join-form"]');
+    await guest.frame.fill('input[name=roomId]', code);
+    await guest.frame.fill('input[name=name]', 'Guest');
+    await guest.frame.click('form[data-mp-form=join] button[type=submit]');
+    await guest.frame.waitForSelector('[data-mp-code]');
+    await guest.frame.click('[data-mp="ready"]');
+    await host.frame.click('[data-mp="ready"]');
+    await host.frame.waitForSelector('[data-mp="start"]:not([disabled])');
+    await host.frame.click('[data-mp="start"]');
+    await host.frame.waitForFunction(() => GLDebug.state().kind === 'online' && GLDebug.state().mode === 'play', null, { timeout: 10000 });
+    await guest.frame.waitForFunction(() => GLDebug.state().kind === 'online', null, { timeout: 10000 });
+    let h = await wst(host.frame), g = await wst(guest.frame);
+    assert.strictEqual(h.myColor, 0); assert.strictEqual(g.myColor, 1);
+    const hc = await host.frame.evaluate(() => GLDebug.core()), gc = await guest.frame.evaluate(() => GLDebug.core());
+    assert.strictEqual(hc.size, 9); assert.deepStrictEqual(hc.pawns, gc.pawns); assert.deepStrictEqual(hc.sparks, gc.sparks);
+    // wait for the countdown, then the guest may not move on the host's turn
+    await host.frame.waitForFunction(() => document.getElementById('turn').textContent === 'Your turn', null, { timeout: 8000 });
+    assert.strictEqual(await guest.frame.$$eval('.cell.target', c => c.length), 0, 'guest has no move targets on the host turn');
+    // host places a blocker: both counters update
+    await host.frame.click('#mode'); await host.frame.click('.cell.can-block');
+    await guest.frame.waitForFunction(() => GLDebug.state().blocks === 1, null, { timeout: 8000 });
+    g = await wst(guest.frame);
+    assert.deepStrictEqual(g.stock, [7, 8]);
+    assert.strictEqual(await guest.frame.textContent('#hud0 .stock .n'), '7');
+    // guest reloads mid-game and comes back to the same match
+    await guest.page.reload(); await guest.page.click('[data-play]');
+    guest.frame = await (await guest.page.waitForSelector('[data-player] iframe')).contentFrame();
+    await guest.frame.waitForFunction(() => window.GLDebug && GLDebug.state().kind === 'online' && GLDebug.state().blocks === 1, null, { timeout: 15000 });
+    // play it out: each side steps along its shortest path
+    for (let i = 0; i < 200; i++) {
+      const hs = await wst(host.frame); if (hs.winner !== null) break;
+      const who = hs.turn === 0 ? host.frame : guest.frame;
+      await who.waitForFunction(() => document.getElementById('turn').textContent === 'Your turn' || GLDebug.state().winner !== null, null, { timeout: 8000 });
+      if ((await wst(who)).winner !== null) break;
+      const n0 = (await wst(host.frame)).actions;
+      await who.evaluate(() => { const s = GLDebug.core(), p = PathforgeCore.bfs(s, s.turn).path; const t = PathforgeCore.moveTargets(s); const to = t.indexOf(p[0]) >= 0 ? p[0] : t[0]; document.querySelector('.cell[data-i="' + to + '"]').click(); });
+      await host.frame.waitForFunction(n => GLDebug.state().actions > n || GLDebug.state().winner !== null, n0, { timeout: 8000 });
+    }
+    await host.frame.waitForSelector('#result:not([hidden])', { timeout: 10000 });
+    await guest.frame.waitForSelector('#result:not([hidden])', { timeout: 10000 });
+    h = await wst(host.frame); g = await wst(guest.frame);
+    assert.strictEqual(h.winner, g.winner, 'both see the same result');
+    assert.match(await host.frame.textContent('#result-title'), h.winner === 0 ? /You win/ : /You lose/);
+    const rec = await host.frame.evaluate(() => GLDebug.replay());
+    assert.strictEqual(rec.kind, 'online'); assert.strictEqual(rec.size, 9); assert.strictEqual(rec.winner, h.winner);
+    await host.frame.click('#viewReplay');
+    await host.frame.waitForFunction(() => GLDebug.state().mode === 'replay');
+    assert.deepStrictEqual(host.problems.filter(p => !/favicon/.test(p)), []);
+    assert.deepStrictEqual(guest.problems.filter(p => !/favicon/.test(p)), []);
+  } finally { await host.ctx.close(); await guest.ctx.close(); }
+});

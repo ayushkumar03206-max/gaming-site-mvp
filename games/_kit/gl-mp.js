@@ -8,7 +8,9 @@
  *   GLMP.available('tic-tac-toe').then(function (yes) { button.hidden = !yes; });
  *   GLMP.open({ gameId: 'tic-tac-toe', title: 'Tic Tac Toe', howTo: '...',
  *     onMatch: function (room) { ... render room.match, room.you.seat ... },   // every server update while a match is on screen
- *     onExit:  function () { ... back to the game's own title screen ... } });
+ *     onExit:  function () { ... back to the game's own title screen ... },
+ *     roomOptions: {size: 9} or function () {...},   // optional: host's room settings, sent on create
+ *     describeOptions: function (o) { return 'Board 9 × 9'; } });  // optional: lobby line for those settings
  *   GLMP.act({type: 'move', cell: 4}).then(function (res) { ... res.ok / res.message ... });
  *
  * Nothing here decides a result: the server validates every action and sends the authoritative state.
@@ -92,6 +94,8 @@
     return m ? m[1].toUpperCase() : null;
   }
   M.inviteCode = inviteCode;
+  /** True when this browser tab is already in a room for gameId (e.g. the page was reloaded mid-match). */
+  M.hasSession = function (gameId) { var x = loadSession(); return !!(x && x.gameId === gameId && x.roomId); };
   function inviteUrl(code) {
     var base;
     try { base = window.parent.location.href.split('#')[0]; } catch (e) { base = (document.referrer || location.href).split('#')[0]; }
@@ -234,7 +238,8 @@
       }
       var res = r.result ? '<p class="mp-result">' + esc(resultText(r)) + '</p>' : '';
       var score = r.matchNo ? '<p class="mp-score">Score: ' + r.players.map(function (p) { return esc(p.name) + ' ' + r.scores[p.seat]; }).join(' · ') + (r.scores[2] ? ' · draws ' + r.scores[2] : '') + '</p>' : '';
-      return '<h2 id="mpTitle">Room <span class="mp-code" data-mp-code>' + esc(r.id) + '</span></h2>' + res + score +
+      var optLine = opts.describeOptions && r.options ? '<p class="mp-note" data-mp-options>' + esc(opts.describeOptions(r.options)) + '</p>' : '';
+      return '<h2 id="mpTitle">Room <span class="mp-code" data-mp-code>' + esc(r.id) + '</span></h2>' + optLine + res + score +
         '<div class="row"><button type="button" class="ghost" data-mp="copy">Copy room code</button><button type="button" class="ghost" data-mp="share">Share invite</button></div>' +
         (r.hasPassword ? '<p class="mp-note">This room has a password. Send it to your friend separately.</p>' : '') +
         '<ul class="mp-seats" aria-label="Players">' + seats + '</ul><p class="mp-err" data-mp-error role="alert" hidden></p>' +
@@ -299,7 +304,11 @@
     if (!name) return showError('Please enter a name.');
     K.save(NAME_KEY, name);
     busy(true);
-    if (f.getAttribute('data-mp-form') === 'create') ask('room:create', { gameId: opts.gameId, name: name, password: pw || undefined }).then(enterRoom);
+    if (f.getAttribute('data-mp-form') === 'create') {
+      // optional per-game room settings chosen by the host (e.g. board size); the server whitelists them
+      var ro = typeof opts.roomOptions === 'function' ? opts.roomOptions() : opts.roomOptions;
+      ask('room:create', { gameId: opts.gameId, name: name, password: pw || undefined, options: ro || undefined }).then(enterRoom);
+    }
     else {
       var code = f.roomId.value.toUpperCase().replace(/[\s-]/g, '');
       if (!/^[A-Z0-9]{6}$/.test(code)) { busy(false); return showError('Room codes have 6 letters and numbers.'); }

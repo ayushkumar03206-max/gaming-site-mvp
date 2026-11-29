@@ -1,0 +1,244 @@
+// WAYBLOCKER (slug "pathforge") end-to-end checks in the real site iframe:
+//   BASE_URL=http://localhost:8765/ node --test tests/e2e/wayblocker.e2e.js
+// Build locally with `--mp-server ""` (online play is covered by tests/e2e/online.e2e.js).
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('node:fs');
+const { chromium } = require('playwright-core');
+
+const BASE = (process.env.BASE_URL || 'http://localhost:8765/').replace(/\/?$/, '/');
+const CHANNEL = process.env.PW_CHANNEL || 'chrome';
+const AD_HOSTS = /^https:\/\/([a-z0-9-]+\.)*(googlesyndication\.com|doubleclick\.net|adtrafficquality\.google|google\.com\/recaptcha|googleadservices\.com|gstatic\.com)\//;
+
+let browser;
+test.before(async () => { browser = await chromium.launch({ channel: CHANNEL }); });
+test.after(async () => { if (browser) await browser.close(); });
+
+async function open(opts = {}) {
+  const ctx = opts.ctx || await browser.newContext(Object.assign({ viewport: { width: 1366, height: 768 }, acceptDownloads: true }, opts.ctxOpts || {}));
+  const page = await ctx.newPage();
+  const problems = [];
+  page.on('pageerror', e => problems.push('pageerror: ' + e.message));
+  page.on('console', m => { if (m.type() === 'error') problems.push('console: ' + m.text()); });
+  page.on('requestfailed', r => { if (!AD_HOSTS.test(r.url())) problems.push('requestfailed: ' + r.url()); });
+  await page.goto(BASE + 'games/pathforge/index.html');
+  await page.click('[data-play]');
+  const f = await (await page.waitForSelector('[data-player] iframe')).contentFrame();
+  await f.waitForFunction(() => !!window.GLDebug);
+  return { ctx, page, f, problems };
+}
+const st = f => f.evaluate(() => GLDebug.state());
+async function start(f, opp, size = 7) {
+  await f.click(`[data-opp="${opp}"]`); await f.click(`[data-size="${size}"]`); await f.click('#start');
+  await f.waitForFunction(() => GLDebug.state().mode === 'play');
+}
+const waitHuman = f => f.waitForFunction(() => { const s = GLDebug.state(); return s.mode !== 'play' || (s.turn === 0 && document.getElementById('turn').textContent === 'Your turn'); }, null, { timeout: 15000 });
+
+test('branding: WAYBLOCKER name on the site page and in the game, four AI levels', async () => {
+  const { ctx, page, f, problems } = await open();
+  assert.match(await page.textContent('h1'), /WAYBLOCKER/);
+  assert.match(await f.textContent('#menu-title'), /WAYBLOCKER/);
+  assert.deepStrictEqual(await f.$$eval('[data-opp]', b => b.map(x => x.dataset.opp)), ['easy', 'normal', 'hard', 'expert', 'human']);
+  assert.strictEqual(await f.title(), 'WAYBLOCKER');
+  assert.deepStrictEqual(problems, []);
+  await ctx.close();
+});
+
+for (const size of [7, 9]) {
+  test(`PF-01: every cell is the same square size on ${size}x${size}, also after collecting a spark`, async () => {
+    const { ctx, f, problems } = await open();
+    await start(f, 'human', size);
+    const sizes = () => f.evaluate(() => [...new Set(GLDebug.cellSizes().map(x => x.join('x')))]);
+    const s0 = await sizes();
+    assert.strictEqual(s0.length, 1, JSON.stringify(s0));
+    const [w, h] = s0[0].split('x').map(Number); assert.strictEqual(w, h, 'square');
+    // walk Cyan onto a spark (local 2P: Cyan = WASD, Magenta = arrows)
+    const core = await f.evaluate(() => GLDebug.core());
+    const n = core.size, sparkCells = core.sparks.map((v, i) => v ? i : -1).filter(i => i >= 0);
+    const target = sparkCells.sort((a, b) => b - a)[0]; // the spark nearest Cyan's side
+    let guard = 0;
+    while ((await st(f)).sparks === sparkCells.length && guard++ < 30) {
+      const s = await f.evaluate(() => GLDebug.core());
+      if (s.turn === 0) {
+        const p = s.pawns[0], pr = Math.floor(p / n), pc = p % n, tr = Math.floor(target / n), tc = target % n;
+        const key = pc < tc ? 'KeyD' : pc > tc ? 'KeyA' : pr > tr ? 'KeyW' : 'KeyS';
+        await f.press('#board', key);
+      } else {
+        const p = s.pawns[1], key = p % n > 0 ? 'ArrowLeft' : 'ArrowRight';
+        await f.press('#board', key);
+      }
+      await f.waitForTimeout(200);
+    }
+    const after = await st(f);
+    assert.strictEqual(after.sparks, sparkCells.length - 1, 'a spark was collected');
+    assert.strictEqual(after.stock[0], (size === 9 ? 8 : 5) + 1, 'collecting a spark adds exactly one blocker');
+    assert.deepStrictEqual(await sizes(), s0, 'cells did not change size');
+    assert.strictEqual(await f.textContent('#hud0 .stock .n'), String(after.stock[0]), 'counter shows the real number');
+    assert.deepStrictEqual(problems, []);
+    await ctx.close();
+  });
+}
+
+test('block counter: placing a blocker uses exactly one, the AI counter follows the same rules, undo restores', async () => {
+  const { ctx, f, problems } = await open();
+  await start(f, 'normal', 7);
+  await f.click('.cell.target'); await waitHuman(f);
+  const before = await st(f);
+  await f.click('#mode');
+  assert.ok(await f.$$eval('.cell.can-block', c => c.length) > 10);
+  await f.evaluate(() => document.getElementById('pawn1') && document.querySelectorAll('.cell')[GLDebug.core().pawns[1]].click());
+  assert.match(await f.textContent('#msg'), /not empty/);
+  await f.click('.cell.can-block');
+  await waitHuman(f);
+  const after = await st(f);
+  assert.strictEqual(after.stock[0], before.stock[0] - 1);
+  assert.strictEqual(await f.textContent('#hud0 .stock .n'), String(after.stock[0]));
+  assert.strictEqual(await f.textContent('#hud1 .stock .n'), String(after.stock[1]));
+  assert.ok(after.stock.every(x => x >= 0));
+  assert.ok(await f.$('.cell.block.b0'), 'blocker drawn in the placing player\'s colour');
+  await f.click('#undo');
+  assert.strictEqual((await st(f)).stock[0], before.stock[0], 'undo gives the blocker back');
+  assert.deepStrictEqual(problems, []);
+  await ctx.close();
+});
+
+test('local 2 players: Cyan uses WASD, Magenta the arrows, one move per key press, correct end state (PF-04)', async () => {
+  const { ctx, f, problems } = await open();
+  await start(f, 'human', 7);
+  assert.match(await f.textContent('#turn'), /Cyan to play/);
+  await f.press('#board', 'ArrowUp');                     // Magenta's keys on Cyan's turn: ignored
+  assert.strictEqual((await st(f)).actions, 0);
+  await f.press('#board', 'KeyW');
+  assert.strictEqual((await st(f)).turn, 1, 'turn passed to Magenta');
+  await f.press('#board', 'KeyW');                        // Cyan's keys on Magenta's turn: ignored
+  assert.strictEqual((await st(f)).actions, 1);
+  // race: Cyan straight up; Magenta sidesteps then down
+  const seq = ['ArrowLeft', 'KeyW', 'ArrowDown', 'KeyW', 'ArrowDown', 'KeyW', 'ArrowDown', 'KeyW', 'ArrowDown', 'KeyW'];
+  for (const k of seq) { await f.press('#board', k); await f.waitForTimeout(180); if ((await st(f)).winner !== null) break; }
+  const s = await st(f);
+  assert.strictEqual(s.winner, 0, JSON.stringify(s));
+  assert.strictEqual(await f.textContent('#turn'), 'Game over');
+  assert.match(await f.textContent('#msg'), /Cyan reached the goal/);
+  for (const id of ['mode', 'hint', 'undo']) assert.ok(await f.$eval('#' + id, b => b.disabled), id + ' disabled after the end');
+  await f.press('#board', 'ArrowDown');
+  assert.strictEqual((await st(f)).actions, s.actions, 'no moves after the end');
+  await f.waitForSelector('#result:not([hidden])');
+  assert.match(await f.textContent('#result-title'), /Cyan wins/);
+  await f.click('#again');
+  assert.match(await f.textContent('#turn'), /Cyan to play/);
+  assert.deepStrictEqual(problems, []);
+  await ctx.close();
+});
+
+test('PF-05: Menu during a match asks first; Continue keeps the match, Leave ends it', async () => {
+  const { ctx, f, problems } = await open();
+  await start(f, 'human', 7);
+  await f.click('#tomenu');                                // no move yet: nothing to lose, goes straight to the menu
+  assert.ok(await f.isVisible('#menu'));
+  await f.click('#start'); await f.press('#board', 'KeyW');
+  await f.click('#tomenu');
+  assert.ok(await f.isVisible('#confirmLeave'));
+  assert.match(await f.textContent('#confirmLeave'), /Are you sure you want to leave this match\?/);
+  await f.click('#stay');
+  assert.strictEqual((await st(f)).actions, 1, 'match kept');
+  await f.click('#tomenu'); await f.click('#leave');
+  assert.ok(await f.isVisible('#menu'));
+  assert.deepStrictEqual(problems, []);
+  await ctx.close();
+});
+
+test('replay: after a match it can be viewed step by step, downloaded as a file and as a video, and dies with the tab', async () => {
+  const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 }, acceptDownloads: true });
+  const { page, f, problems } = await open({ ctx });
+  await start(f, 'human', 7);
+  for (const k of ['KeyW', 'ArrowLeft', 'KeyW', 'ArrowDown', 'KeyW', 'ArrowDown', 'KeyW', 'ArrowDown', 'KeyW', 'ArrowDown', 'KeyW']) { await f.press('#board', k); await f.waitForTimeout(170); }
+  await f.waitForSelector('#result:not([hidden])');
+  const rec = await f.evaluate(() => GLDebug.replay());
+  assert.strictEqual(rec.format, 'wayblocker-replay'); assert.strictEqual(rec.winner, 0); assert.ok(rec.actions.length >= 9);
+  // viewer
+  await f.click('#viewReplay');
+  await f.waitForFunction(() => GLDebug.state().mode === 'replay');
+  await f.click('#rpPlay');                                // pause
+  await f.click('#rpRestart');
+  assert.strictEqual((await st(f)).replayIdx, 0);
+  await f.click('#rpFwd'); await f.click('#rpFwd');
+  assert.strictEqual((await st(f)).replayIdx, 2);
+  await f.click('#rpBack');
+  assert.strictEqual((await st(f)).replayIdx, 1);
+  await f.fill('#rpTime', String(rec.actions.length));
+  assert.strictEqual((await st(f)).winner, 0, 'last frame shows the real result');
+  await f.click('#rpExit');
+  await f.waitForSelector('#result:not([hidden])');
+  // replay file download
+  const [dl1] = await Promise.all([page.waitForEvent('download'), f.click('#dlData')]);
+  assert.match(dl1.suggestedFilename(), /^wayblocker-replay-.*\.json$/);
+  const saved = JSON.parse(fs.readFileSync(await dl1.path(), 'utf8'));
+  assert.deepStrictEqual(saved.actions, rec.actions);
+  // video download (real MediaRecorder recording)
+  const [dl2] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), f.click('#dlVideo')]);
+  assert.match(dl2.suggestedFilename(), /^wayblocker-replay-.*\.(mp4|webm)$/);
+  assert.ok(fs.statSync(await dl2.path()).size > 10000, 'video has content');
+  // same tab: still there after a reload; a new tab (new session) has none
+  await page.reload(); await page.click('[data-play]');
+  const f2 = await (await page.waitForSelector('[data-player] iframe')).contentFrame(); await f2.waitForFunction(() => !!window.GLDebug);
+  assert.ok(await f2.isVisible('#lastReplay'), 'kept for this tab');
+  const fresh = await browser.newContext();
+  const p3 = await fresh.newPage(); await p3.goto(BASE + 'games/pathforge/index.html'); await p3.click('[data-play]');
+  const f3 = await (await p3.waitForSelector('[data-player] iframe')).contentFrame(); await f3.waitForFunction(() => !!window.GLDebug);
+  assert.ok(await f3.isHidden('#lastReplay'), 'a new session starts without a replay');
+  assert.strictEqual(await f3.evaluate(() => localStorage.getItem('gl_wayblocker_replay')), null, 'never in permanent storage');
+  // the downloaded file opens again from the menu
+  await f3.setInputFiles('#replayFile', await dl1.path());
+  await f3.waitForFunction(() => GLDebug.state().mode === 'replay');
+  await fresh.close();
+  assert.deepStrictEqual(problems, []);
+  await ctx.close();
+});
+
+test('replay file: a tampered file with an illegal move is refused', async () => {
+  const { ctx, f } = await open();
+  const bad = { format: 'wayblocker-replay', v: 1, size: 7, actions: [{ type: 'move', to: 0 }], winner: null };
+  await f.setInputFiles('#replayFile', { name: 'bad.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(bad)) });
+  await f.waitForFunction(() => /valid WAYBLOCKER replay/.test(document.getElementById('record').textContent));
+  assert.strictEqual((await st(f)).mode, 'menu');
+  await ctx.close();
+});
+
+for (const lvl of ['easy', 'normal', 'hard', 'expert']) {
+  test(`AI ${lvl}: a full game ends with a result and the right status`, async () => {
+    const { ctx, f, problems } = await open();
+    await start(f, lvl, 7);
+    for (let i = 0; i < 120; i++) {
+      await waitHuman(f);
+      if ((await st(f)).mode !== 'play') break;
+      const to = await f.evaluate(() => { let best = null; document.querySelectorAll('.cell.target').forEach(c => { if (!best || +c.dataset.i < +best.dataset.i) best = c; }); return best ? +best.dataset.i : -1; });
+      if (to < 0) break;
+      await f.click(`.cell[data-i="${to}"]`);
+    }
+    await f.waitForSelector('#result:not([hidden])', { timeout: 15000 });
+    assert.match(await f.textContent('#result-title'), /win|Draw/i);
+    assert.ok(/Game over|Draw/.test(await f.textContent('#turn')));
+    assert.deepStrictEqual(problems, []);
+    await ctx.close();
+  });
+}
+
+test('PF-03: after Share, Restart and Fullscreen the keyboard still drives the game and the page does not scroll', async () => {
+  const { ctx, page, f, problems } = await open();
+  await start(f, 'human', 7);
+  for (let sel of ['[data-share]', '[data-restart]', '[data-fullscreen]', 'exit-fullscreen']) {
+    // leaving fullscreen: the ✕ button in pseudo-fullscreen (it covers the page), else the Fullscreen button again
+    if (sel === 'exit-fullscreen') sel = (await page.isVisible('[data-exit-fs]')) ? '[data-exit-fs]' : '[data-fullscreen]';
+    if (!(await page.$(sel))) continue;
+    await page.click(sel); await page.waitForTimeout(250);
+    const y0 = await page.evaluate(() => scrollY);
+    const s0 = await st(f);
+    await page.keyboard.press(s0.turn === 0 ? 'KeyW' : 'ArrowDown');   // the key of whoever's turn it is
+    assert.strictEqual((await st(f)).actions, s0.actions + 1, 'key reached the game after ' + sel);
+    await page.keyboard.press('ArrowDown');                             // arrow keys scrolled the site in PF-03
+    assert.strictEqual(await page.evaluate(() => scrollY), y0, 'page did not scroll after ' + sel);
+  }
+  assert.deepStrictEqual(problems.filter(p => !/share|clipboard/i.test(p)), []);
+  await ctx.close();
+});
