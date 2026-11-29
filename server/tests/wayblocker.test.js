@@ -37,14 +37,17 @@ test('wayblocker: turn ownership, legality and block counts are enforced by the 
   assert.strictEqual(W.applyAction(m, 1, { type: 'move', to: 3 * 7 + 3 }).reason, 'not-your-turn');
   assert.strictEqual(W.applyAction(m, 0, { type: 'move', to: 0 }).reason, 'illegal', 'not adjacent');
   assert.strictEqual(W.applyAction(m, 0, { type: 'teleport' }).reason, 'bad-action');
-  assert.strictEqual(W.applyAction(m, 0, { type: 'block', at: m.game.pawns[1] }).reason, 'illegal', 'cannot block a pawn');
+  assert.strictEqual(W.applyAction(m, 0, { type: 'block', at: 13 }).reason, 'bad-action', 'a wall needs an orientation');
+  assert.strictEqual(W.applyAction(m, 0, { type: 'block', o: 'h', at: 99 }).reason, 'illegal', 'slot outside the board');
   const before = m.game.stock[0];
-  assert.ok(W.applyAction(m, 0, { type: 'block', at: 2 * 7 + 3 }).ok);
-  assert.strictEqual(m.game.stock[0], before - 1, 'exactly one block used');
-  assert.strictEqual(m.game.blocks[2 * 7 + 3], 1, 'block remembers its owner (player 0 -> 1)');
+  assert.ok(W.applyAction(m, 0, { type: 'block', o: 'h', at: 2 * 6 + 3 }).ok);
+  assert.strictEqual(m.game.stock[0], before - 1, 'exactly one wall used');
+  assert.strictEqual(m.game.hw[2 * 6 + 3], 1, 'wall remembers its owner (player 0 -> 1)');
+  assert.strictEqual(W.applyAction(m, 1, { type: 'block', o: 'h', at: 2 * 6 + 2 }).reason, 'illegal', 'overlapping wall refused');
   assert.strictEqual(W.applyAction(m, 0, { type: 'move', to: 5 * 7 + 3 }).reason, 'not-your-turn', 'no double move');
   const pub = W.publicState(m);
-  assert.deepStrictEqual(pub.actions, [{ type: 'block', at: 17 }]);
+  assert.deepStrictEqual(pub.actions, [{ type: 'block', o: 'h', at: 15 }]);
+  assert.strictEqual(pub.hw[15], 1); assert.ok(!('blocks' in pub));
   assert.strictEqual(pub.turn, 1);
 });
 
@@ -62,7 +65,7 @@ test('wayblocker: a full match ends with the right winner and colours swap on re
   // replaying the recorded actions from a fresh board reproduces the final state exactly
   let g = C.createState({ size: 7 });
   W.publicState(m).actions.forEach(a => { g = C.apply(g, a); });
-  assert.deepStrictEqual(g.pawns, m.game.pawns); assert.deepStrictEqual(g.blocks, m.game.blocks); assert.strictEqual(g.winner, m.game.winner);
+  assert.deepStrictEqual(g.pawns, m.game.pawns); assert.deepStrictEqual(g.hw, m.game.hw); assert.deepStrictEqual(g.vw, m.game.vw); assert.strictEqual(g.winner, m.game.winner);
   const next = W.createMatch(2, { size: 7 });
   assert.strictEqual(W.colorOf(next, 0), 1, 'host plays Magenta in match 2');
 });

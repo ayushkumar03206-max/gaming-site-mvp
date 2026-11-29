@@ -33,6 +33,22 @@ async function start(f, opp, size = 7) {
   await f.click(`[data-opp="${opp}"]`); await f.click(`[data-size="${size}"]`); await f.click('#start');
   await f.waitForFunction(() => GLDebug.state().mode === 'play');
 }
+/** Position (relative to #cells) of the grid point at the bottom-right corner of cell (r, c): the centre of wall slot (r, c). */
+async function gridPoint(f, r, c) {
+  return f.evaluate(([r, c]) => {
+    const n = GLDebug.core().size, cs = document.querySelectorAll('.cell'), box = document.getElementById('cells').getBoundingClientRect();
+    const a = cs[r * n + c].getBoundingClientRect(), d = cs[(r + 1) * n + c + 1].getBoundingClientRect();
+    return { x: (a.right + d.left) / 2 - box.left, y: (a.bottom + d.top) / 2 - box.top };
+  }, [r, c]);
+}
+/** Enter wall mode (if needed), choose the orientation and place a wall at slot (r, c) the way a player would. */
+async function placeWall(f, o, r, c, touch) {
+  if (!(await st(f)).forge) await (touch ? f.tap('#mode') : f.click('#mode'));
+  if ((await st(f)).wallO !== o) await (touch ? f.tap('#hint') : f.click('#hint'));
+  const position = await gridPoint(f, r, c);
+  if (touch) { await f.locator('#cells').tap({ position }); await f.locator('#cells').tap({ position }); } // aim, then place
+  else await f.locator('#cells').click({ position });
+}
 const waitHuman = f => f.waitForFunction(() => { const s = GLDebug.state(); return s.mode !== 'play' || (s.turn === 0 && document.getElementById('turn').textContent === 'Your turn'); }, null, { timeout: 15000 });
 
 test('branding: WAYBLOCKER name on the site page and in the game, four AI levels', async () => {
@@ -80,23 +96,33 @@ for (const size of [7, 9]) {
   });
 }
 
-test('block counter: placing a blocker uses exactly one, the AI counter follows the same rules, undo restores', async () => {
+test('walls + counter: a 2-cell wall uses exactly one blocker, overlaps are refused, the AI follows the same rules, undo restores', async () => {
   const { ctx, f, problems } = await open();
   await start(f, 'normal', 7);
   await f.click('.cell.target'); await waitHuman(f);
   const before = await st(f);
   await f.click('#mode');
-  assert.ok(await f.$$eval('.cell.can-block', c => c.length) > 10);
-  await f.evaluate(() => document.getElementById('pawn1') && document.querySelectorAll('.cell')[GLDebug.core().pawns[1]].click());
-  assert.match(await f.textContent('#msg'), /not empty/);
-  await f.click('.cell.can-block');
+  assert.ok(await f.$('.wall.preview'), 'wall mode shows where the wall will go');
+  assert.match(await f.textContent('#hint'), /Horizontal/);
+  await f.click('#hint');
+  assert.match(await f.textContent('#hint'), /Vertical/, 'the second button turns the wall');
+  await placeWall(f, 'h', 2, 1);
   await waitHuman(f);
   const after = await st(f);
   assert.strictEqual(after.stock[0], before.stock[0] - 1);
   assert.strictEqual(await f.textContent('#hud0 .stock .n'), String(after.stock[0]));
   assert.strictEqual(await f.textContent('#hud1 .stock .n'), String(after.stock[1]));
   assert.ok(after.stock.every(x => x >= 0));
-  assert.ok(await f.$('.cell.block.b0'), 'blocker drawn in the placing player\'s colour');
+  assert.ok(await f.$('.wall.h.w0:not(.preview)'), 'wall drawn horizontally in the placing player colour');
+  const core = await f.evaluate(() => GLDebug.core());
+  assert.strictEqual(core.hw[2 * 6 + 1], 1, 'cyan wall between rows 2 and 3, columns 1-2');
+  // overlapping it (shifted by one cell) or crossing it is refused with a reason
+  await placeWall(f, 'h', 2, 2);
+  assert.match(await f.textContent('#msg'), /overlap or cross/);
+  await placeWall(f, 'v', 2, 1);
+  assert.match(await f.textContent('#msg'), /overlap or cross/);
+  assert.strictEqual((await st(f)).stock[0], after.stock[0], 'refused walls cost nothing');
+  await f.click('#mode');                                  // leave wall mode
   await f.click('#undo');
   assert.strictEqual((await st(f)).stock[0], before.stock[0], 'undo gives the blocker back');
   assert.deepStrictEqual(problems, []);
@@ -152,10 +178,13 @@ test('replay: after a match it can be viewed step by step, downloaded as a file 
   const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 }, acceptDownloads: true });
   const { page, f, problems } = await open({ ctx });
   await start(f, 'human', 7);
+  await placeWall(f, 'v', 0, 0);                         // a wall in the match, so the replay and the video must show it
+  await f.press('#board', 'ArrowRight'); await f.waitForTimeout(260);
   for (const k of ['KeyW', 'ArrowLeft', 'KeyW', 'ArrowDown', 'KeyW', 'ArrowDown', 'KeyW', 'ArrowDown', 'KeyW', 'ArrowDown', 'KeyW']) { await f.press('#board', k); await f.waitForTimeout(260); }
   await f.waitForSelector('#result:not([hidden])');
   const rec = await f.evaluate(() => GLDebug.replay());
-  assert.strictEqual(rec.format, 'wayblocker-replay'); assert.strictEqual(rec.winner, 0); assert.ok(rec.actions.length >= 9);
+  assert.strictEqual(rec.format, 'wayblocker-replay'); assert.strictEqual(rec.v, 2); assert.strictEqual(rec.winner, 0); assert.ok(rec.actions.length >= 9);
+  assert.deepStrictEqual(rec.actions[0], { type: 'block', o: 'v', at: 0 }, 'the wall is in the replay');
   // viewer
   await f.click('#viewReplay');
   await f.waitForFunction(() => GLDebug.state().mode === 'replay');

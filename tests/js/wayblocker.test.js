@@ -1,36 +1,81 @@
 'use strict';
-// WAYBLOCKER (pathforge-core.js): block counters, owner colours and the four AI levels.
+// WAYBLOCKER (pathforge-core.js, wall rules): wall placement, counters, movement across walls and the four AI levels.
 const test = require('node:test');
 const assert = require('node:assert');
 const path = require('node:path');
 const C = require(path.resolve(__dirname, '..', '..', 'games', 'pathforge', 'pathforge-core.js'));
 const T = require(path.resolve(__dirname, '..', '..', 'tools', 'wayblocker-tournament.js'));
 
-test('blocks: count down by exactly one, never below zero, sparks add exactly one, owner is remembered', () => {
+const m7 = 6; // slots per row on 7x7
+const W = (o, r, c, m = m7) => ({ type: 'block', o, at: r * m + c });
+
+test('walls: a horizontal wall stops up/down moves under two cells, a vertical one stops left/right beside two cells', () => {
+  let s = C.createState({ size: 7 });             // cyan at (6,3) = 45
+  s = C.apply(s, W('h', 5, 2));                   // between rows 5 and 6, under columns 2 and 3
+  assert.ok(C.wallBetween(s, 6, 3, -1, 0) && C.wallBetween(s, 6, 2, -1, 0), 'both columns blocked');
+  assert.ok(!C.wallBetween(s, 6, 4, -1, 0), 'column 4 open');
+  assert.deepStrictEqual(C.moveTargets(s, 0).sort((a, b) => a - b), [44, 46], 'cyan cannot step up');
+  s = C.apply(s, W('v', 0, 3));                   // magenta: between columns 3 and 4, rows 0 and 1
+  assert.ok(C.wallBetween(s, 0, 3, 0, 1) && C.wallBetween(s, 1, 3, 0, 1) && !C.wallBetween(s, 2, 3, 0, 1));
+  assert.ok(C.wallBetween(s, 0, 4, 0, -1), 'blocks both directions');
+});
+
+test('walls: no overlap, no crossing, inside the board only, orientation required', () => {
+  let s = C.createState({ size: 7 });
+  s = C.apply(s, W('h', 3, 2));
+  for (const [o, r, c, why] of [['h', 3, 2, 'same place'], ['h', 3, 1, 'overlaps left half'], ['h', 3, 3, 'overlaps right half'], ['v', 3, 2, 'crosses']]) {
+    assert.strictEqual(C.canWall(s, o, r * m7 + c, 1), false, why);
+  }
+  assert.strictEqual(C.canWall(s, 'h', 3 * m7 + 4, 1), true, 'touching end to end is fine');
+  assert.strictEqual(C.canWall(s, 'v', 2 * m7 + 2, 1), true, 'a T-junction (not crossing) is fine');
+  assert.strictEqual(C.canWall(s, 'h', 36, 1), false, 'slot outside the board');
+  assert.strictEqual(C.canWall(s, 'x', 0, 1), false, 'bad orientation');
+  assert.strictEqual(C.isLegal(s, { type: 'block', at: 0 }), false, 'orientation is required');
+});
+
+test('walls: a wall that would seal a route is refused, for either player', () => {
+  let s = C.createState({ size: 7 });
+  // build a horizontal line across row-gap 2 except the last two columns, then try to close it
+  s.hw[2 * m7 + 0] = 1; s.hw[2 * m7 + 2] = 1; s.vw[1 * m7 + 3] = 2; // irrelevant extra
+  s.hw[2 * m7 + 4] = 1;                                               // columns 0-5 closed; column 6 open
+  assert.ok(C.dist(s, 1) < Infinity);
+  // closing column 6 needs a wall at slot (2,5) which overlaps (2,4): refused; a vertical seal elsewhere is checked by BFS
+  assert.strictEqual(C.canWall(s, 'h', 2 * m7 + 5, 0), false);
+  s.hw[2 * m7 + 4] = 0; s.hw[2 * m7 + 5] = 1;                          // now columns 0-3 and 5-6 closed, column 4 open
+  assert.strictEqual(C.canWall(s, 'h', 2 * m7 + 3, 0), false, 'would overlap');
+  assert.strictEqual(C.canWall(s, 'v', 2 * m7 + 3, 0) || C.canWall(s, 'v', 2 * m7 + 4, 0), true, 'side walls still allowed while a route exists');
+  // every legal wall keeps both routes open
+  const t = C.createState({ size: 9 });
+  C.wallTargets(t, 0).forEach(w => { (w.o === 'h' ? t.hw : t.vw)[w.at] = 1; assert.ok(C.dist(t, 0) < Infinity && C.dist(t, 1) < Infinity, JSON.stringify(w)); (w.o === 'h' ? t.hw : t.vw)[w.at] = 0; });
+});
+
+test('walls: counters go down by exactly one, never below zero, sparks add exactly one, owner is remembered', () => {
   let s = C.createState({ size: 7 });
   assert.deepStrictEqual(s.stock, [5, 5]);
-  s = C.apply(s, { type: 'block', at: 2 * 7 + 3 });
-  assert.deepStrictEqual(s.stock, [4, 5]); assert.strictEqual(s.blocks[17], 1, 'cyan block');
-  s = C.apply(s, { type: 'block', at: 4 * 7 + 3 });
-  assert.deepStrictEqual(s.stock, [4, 4]); assert.strictEqual(s.blocks[31], 2, 'magenta block');
-  // empty the stock: no further block is legal
+  s = C.apply(s, W('h', 1, 0));
+  assert.deepStrictEqual(s.stock, [4, 5]); assert.strictEqual(s.hw[1 * m7 + 0], 1, 'cyan wall');
+  s = C.apply(s, W('v', 4, 4));
+  assert.deepStrictEqual(s.stock, [4, 4]); assert.strictEqual(s.vw[4 * m7 + 4], 2, 'magenta wall');
   s.stock = [0, 4];
-  assert.strictEqual(C.canBlock(s, 0, 0), false); assert.strictEqual(C.blockTargets(s, 0).length, 0);
-  assert.throws(() => C.apply(s, { type: 'block', at: 0 }));
-  // a spark adds exactly one
+  assert.strictEqual(C.wallTargets(s, 0).length, 0);
+  assert.throws(() => C.apply(s, W('h', 0, 0)));
   let t = C.createState({ size: 7 });
-  const spark = t.sparks.indexOf(1); t.pawns[0] = spark + 7; // stand right below a spark
+  const spark = t.sparks.indexOf(1); t.pawns[0] = spark + 7;
   const before = t.stock[0]; t = C.apply(t, { type: 'move', to: spark });
   assert.strictEqual(t.stock[0], before + 1); assert.strictEqual(t.sparks[spark], 0);
+  assert.deepStrictEqual(C.createState({ size: 9 }).stock, [8, 8]);
 });
 
-test('blocks: the same counting on 9x9 and route protection still holds for every legal block', () => {
-  const s = C.createState({ size: 9 });
-  assert.deepStrictEqual(s.stock, [8, 8]);
-  C.blockTargets(s, 0).forEach(i => { s.blocks[i] = 1; assert.ok(C.dist(s, 0) < Infinity && C.dist(s, 1) < Infinity, 'no route sealed by ' + i); s.blocks[i] = 0; });
+test('vault: over an adjacent rival only when no wall is in the way', () => {
+  let s = C.createState({ size: 7 });
+  s.pawns = [3 * 7 + 3, 2 * 7 + 3];               // rival directly above cyan
+  assert.ok(C.moveTargets(s, 0).includes(1 * 7 + 3), 'vault available');
+  s.hw[1 * m7 + 3] = 2;                            // wall between rows 1 and 2 behind the rival
+  assert.ok(!C.moveTargets(s, 0).includes(1 * 7 + 3), 'wall behind the rival stops the vault');
+  assert.ok(!C.moveTargets(s, 0).includes(2 * 7 + 3), 'and you never land on the rival');
 });
 
-test('expert: only legal actions, sees only the public board, answers within its time budget', () => {
+test('expert: only legal actions, answers within its time budget', () => {
   for (const size of [7, 9]) {
     let s = C.createState({ size });
     for (let i = 0; i < 12 && s.winner === null; i++) {
@@ -42,16 +87,15 @@ test('expert: only legal actions, sees only the public board, answers within its
   }
 });
 
-test('expert takes an immediate win and blocks a rival who is one step from winning', () => {
+test('expert takes an immediate win and walls off a rival who is one step from winning', () => {
   const s = C.createState({ size: 7 });
-  s.pawns[0] = 1 * 7 + 2; // one step from the top row (magenta stands on column 3 of that row)
+  s.pawns[0] = 1 * 7 + 2;
   assert.deepStrictEqual(C.chooseAction(s, 'expert'), { type: 'move', to: 2 });
   const t = C.createState({ size: 7 });
-  t.turn = 0; t.pawns[1] = 5 * 7 + 0; t.pawns[0] = 6 * 7 + 6; // magenta one step from the bottom row, far from cyan
+  t.turn = 0; t.pawns[1] = 5 * 7 + 0; t.pawns[0] = 6 * 7 + 6;
   const a = C.chooseAction(t, 'expert');
   assert.strictEqual(a.type, 'block', 'expert must stop the immediate threat: ' + JSON.stringify(a));
-  const after = C.apply(t, a);
-  assert.ok(C.dist(after, 1) > 1, 'the rival is no longer one step away');
+  assert.ok(C.dist(C.apply(t, a), 1) > 1, 'the rival is no longer one step away');
 });
 
 test('difficulty ladder: each level beats the one below it (short tournaments, both colours)', () => {

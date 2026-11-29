@@ -194,22 +194,22 @@ test('pathforge: vs AI, move, forge, invalid block, undo, host restart [mobile]'
   assert.ok(before >= 2, 'move targets highlighted');
   await f.tap('.cell.target');
   await f.waitForFunction(() => document.getElementById('turn').textContent === 'Your turn', null, { timeout: 5000 });
-  // forge mode: valid cells must be visibly marked (touch has no hover)
+  // wall mode on touch: the first tap aims (a preview shows where the wall goes), the second tap places it
   await f.tap('#mode');
-  const marked = await f.$$eval('.cell.can-block', c => c.length);
-  assert.ok(marked > 10, 'forgeable cells marked');
   const stock0 = await f.textContent('#hud0 .stock');
-  // a pawn cell is an invalid block target
-  await f.evaluate(() => document.querySelectorAll('.cell')[GLDebug.core().pawns[1]].click());
-  assert.match(await f.textContent('#msg'), /not empty/);
-  await f.tap('.cell.can-block');
+  const pos = await f.evaluate(() => { const cs = document.querySelectorAll('.cell'), b = document.getElementById('cells').getBoundingClientRect(), a = cs[2 * 7 + 1].getBoundingClientRect(), d = cs[3 * 7 + 2].getBoundingClientRect(); return { x: (a.right + d.left) / 2 - b.left, y: (a.bottom + d.top) / 2 - b.top }; });
+  await f.locator('#cells').tap({ position: pos });
+  assert.ok(await f.$('.wall.preview'), 'first tap shows the preview');
+  assert.match(await f.textContent('#msg'), /Tap again/);
+  assert.strictEqual(await f.textContent('#hud0 .stock'), stock0, 'nothing placed yet');
+  await f.locator('#cells').tap({ position: pos });
   await f.waitForFunction(s => document.querySelector('#hud0 .stock').textContent !== s, stock0);
   await f.waitForFunction(() => document.getElementById('turn').textContent === 'Your turn', null, { timeout: 5000 });
   await f.tap('#undo');
   assert.strictEqual(await f.textContent('#hud0 .stock'), stock0, 'undo restores the block');
   // host restart resets the board
   await page.click('[data-restart]');
-  await f.waitForFunction(() => document.querySelectorAll('.cell.block').length === 0);
+  await f.waitForFunction(() => GLDebug.state().walls === 0 && GLDebug.state().actions === 0);
   assert.deepStrictEqual(problems, []);
   await ctx.close();
 });

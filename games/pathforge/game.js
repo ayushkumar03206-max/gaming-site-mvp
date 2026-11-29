@@ -66,7 +66,7 @@
     var w = wrap.clientWidth, h = wrap.clientHeight;
     var bw = Math.max(200, Math.floor(Math.min(w, h)));
     var pad = Math.round(Math.max(6, Math.min(14, bw * 0.024)));
-    var gap = Math.round(Math.max(3, Math.min(7, bw * 0.012)));
+    var gap = Math.round(Math.max(5, Math.min(11, bw * 0.022))); // walls sit in these gaps
     var cell = Math.floor((bw - 2 * pad - (n - 1) * gap) / n);
     bw = cell * n + gap * (n - 1) + 2 * pad;
     var root = document.documentElement.style;
@@ -101,42 +101,51 @@
   }
   function viewState() { return mode === 'replay' && rp ? rp.states[rp.idx] : state; }
 
-  /** A blocker is drawn as an energy barrier: horizontal on its own or in a row, vertical in a column, and
-   *  joined to blocked neighbours so lines of blockers read as one wall. Purely visual: rules are per cell. */
-  function blockMarkup(s, i) {
-    var n = s.size, r = Math.floor(i / n), c = i % n;
-    var L = c > 0 && s.blocks[i - 1], R = c < n - 1 && s.blocks[i + 1], U = r > 0 && s.blocks[i - n], D = r < n - 1 && s.blocks[i + n];
-    var o = (U || D) && !(L || R) ? 'v' : (U || D) ? 'x' : 'h';
-    var h = '<span class="bar core ' + o + '"></span>';
-    if (L) h += '<span class="bar j jl"></span>';
-    if (R) h += '<span class="bar j jr"></span>';
-    if (U) h += '<span class="bar j ju"></span>';
-    if (D) h += '<span class="bar j jd"></span>';
-    return h;
+  function owner(v) { return v === 2 ? 1 : 0; } // walls store owner+1
+  var wallO = 'h', wallSlot = -1, freshWall = '', lastPointer = 'mouse';
+  /** Pixel box of a wall (orientation o, slot k) inside the board's inner area: centred on the grid point
+   *  between four cells, two cells long, lying in the gap between rows (h) or columns (v). */
+  function wallBox(o, k, n) {
+    var m = n - 1, r = Math.floor(k / m), c = k % m, step = layout.cell + layout.gap;
+    var th = Math.max(6, layout.gap + 2), len = 2 * layout.cell + layout.gap - 4;
+    var cx = (c + 1) * step - layout.gap / 2, cy = (r + 1) * step - layout.gap / 2;
+    return o === 'h' ? { x: cx - len / 2, y: cy - th / 2, w: len, h: th } : { x: cx - th / 2, y: cy - len / 2, w: th, h: len };
   }
-  function owner(v) { return v === 2 ? 1 : 0; } // blocks store owner+1 (older states stored 1)
+  function wallHtml(o, k, n, cls) {
+    var b = wallBox(o, k, n);
+    return '<span class="wall ' + o + ' ' + cls + '" style="left:' + b.x + 'px;top:' + b.y + 'px;width:' + b.w + 'px;height:' + b.h + 'px"></span>';
+  }
+  function renderWalls(s) {
+    if (!layout.cell) return;
+    var n = s.size, m = n - 1, html = '';
+    for (var k = 0; k < m * m; k++) {
+      if (s.hw[k]) html += wallHtml('h', k, n, 'w' + owner(s.hw[k]) + (freshWall === 'h' + k ? ' fresh' : ''));
+      if (s.vw[k]) html += wallHtml('v', k, n, 'w' + owner(s.vw[k]) + (freshWall === 'v' + k ? ' fresh' : ''));
+    }
+    if (forge && wallSlot >= 0 && humanTurn()) {
+      var ok = Core.canWall(state, wallO, wallSlot);
+      html += wallHtml(wallO, wallSlot, n, 'preview w' + state.turn + (ok ? ' ok' : ' bad'));
+    }
+    var key = html + '|' + layout.cell + '|' + layout.gap;
+    var layer = $('walls');
+    if (layer._key !== key) { layer.innerHTML = html; layer._key = key; }
+  }
+  function wallCount(s) { var c = 0; for (var k = 0; k < s.hw.length; k++) { if (s.hw[k]) c++; if (s.vw[k]) c++; } return c; }
 
   function render() {
     var s = viewState(); if (!s) return;
     var n = s.size, me = humanTurn() ? state.turn : -1;
     var targets = me >= 0 && !forge ? Core.moveTargets(s) : [];
-    var blockable = me >= 0 && forge ? Core.blockTargets(s) : [];
-    var path = hint && me >= 0 ? Core.bfs(s, s.turn).path : [];
+    var path = hint && me >= 0 && !forge ? Core.bfs(s, s.turn).path : [];
     for (var i = 0; i < cells.length; i++) {
       var el = cells[i], r = Math.floor(i / n), col = i % n, cls = 'cell';
       if (r === s.goals[0]) cls += ' goal0';
       if (r === s.goals[1]) cls += ' goal1';
-      if (s.blocks[i]) cls += ' block b' + owner(s.blocks[i]) + (i === freshBlock ? ' fresh' : '');
-      else if (s.sparks[i]) cls += ' spark';
+      if (s.sparks[i]) cls += ' spark';
       if (targets.indexOf(i) >= 0) cls += ' target';
-      if (blockable.indexOf(i) >= 0) cls += ' can-block';
-      if (path.indexOf(i) >= 0 && !s.blocks[i]) cls += ' path';
-      if (forge && i === cursor) cls += ' cursor';
-      if (s.last && s.last.cell === i && s.last.type === 'block' && i !== freshBlock) cls += ' lastmove';
+      if (path.indexOf(i) >= 0) cls += ' path';
       if (el.className !== cls) el.className = cls;
-      var sig = s.blocks[i] ? blockMarkup(s, i) : '';
-      if (el._sig !== sig) { el.innerHTML = sig; el._sig = sig; }
-      var label = 'Row ' + (r + 1) + ', column ' + (col + 1) + (s.blocks[i] ? ', ' + colorName(owner(s.blocks[i])) + ' blocker' : s.sparks[i] ? ', spark' : '');
+      var label = 'Row ' + (r + 1) + ', column ' + (col + 1) + (s.sparks[i] ? ', spark' : '');
       if (s.pawns[0] === i) label += ', cyan runner';
       if (s.pawns[1] === i) label += ', magenta runner';
       el.setAttribute('aria-label', label);
@@ -145,7 +154,7 @@
     board.classList.toggle('replaying', mode === 'replay');
     var mine = isOnline() ? myColor : (state ? state.turn : 0);
     document.documentElement.style.setProperty('--mine', mine === 1 ? 'var(--c1)' : 'var(--c0)');
-    placePawns(s);
+    placePawns(s); renderWalls(s);
     // HUD: exact counters (the number is the number of blockers that player can still place)
     for (var p = 0; p < 2; p++) {
       var side = $('hud' + p), st = side.querySelector('.stock');
@@ -169,8 +178,12 @@
     $('mode').disabled = !(canForge || forge);
     $('mode').setAttribute('aria-pressed', String(forge));
     $('mode').querySelector('.lbl').textContent = forge ? 'Cancel' : 'Blocker';
+    // in wall mode the second button turns the wall (horizontal / vertical); otherwise it shows the shortest path
     $('hint').disabled = !humanTurn();
-    $('hint').setAttribute('aria-pressed', String(hint && humanTurn()));
+    $('hint').setAttribute('aria-pressed', String(!forge && hint && humanTurn()));
+    $('hint').querySelector('.lbl').textContent = forge ? (wallO === 'h' ? 'Horizontal' : 'Vertical') : 'Path';
+    $('hint').querySelector('.ico').textContent = forge ? (wallO === 'h' ? '⇔' : '⇕') : '⇢';
+    $('hint').setAttribute('aria-label', forge ? 'Turn the wall (now ' + (wallO === 'h' ? 'horizontal' : 'vertical') + ')' : 'Show my shortest path');
     $('undo').disabled = !canUndo();
   }
   function say(t) { $('msg').textContent = t || ''; }
@@ -182,7 +195,7 @@
       fx.className = 'burst plus'; fx.style.transform = 'translate(' + xy[0] + 'px,' + xy[1] + 'px)';
       $('fx').appendChild(fx); setTimeout(function () { fx.remove(); }, 900);
       K.sound.play('coin');
-    } else if (a.type === 'block') { freshBlock = a.at; K.sound.play('place'); setTimeout(function () { if (freshBlock === a.at) { freshBlock = -1; } }, 600); }
+    } else if (a.type === 'block') { var fk = a.o + a.at; freshWall = fk; K.sound.play('place'); setTimeout(function () { if (freshWall === fk) freshWall = ''; }, 600); }
     else if (a.type === 'move') K.sound.play('blip');
   }
 
@@ -195,7 +208,7 @@
     say(isAI() ? 'Your move. Reach the top row.' : 'Cyan starts (WASD). Magenta uses the arrow keys.');
   }
   function startWith(s) {
-    state = s; history = []; actions = []; forge = false; hint = false; cursor = -1; busy = false; freshBlock = -1;
+    state = s; history = []; actions = []; forge = false; hint = false; cursor = -1; busy = false; freshBlock = -1; freshWall = ''; wallSlot = -1;
     mode = 'play';
     ['menu', 'result', 'confirmLeave'].forEach(function (id) { $(id).hidden = true; });
     $('game').hidden = false; $('controls').hidden = false; $('replayBar').hidden = true;
@@ -231,7 +244,7 @@
       if (mode !== 'play' || state.winner !== null) { busy = false; return; }
       var a = Core.chooseAction(state, match.level);
       act(a); busy = false; render();
-      if (state.winner === null && mode === 'play') say(a.type === 'block' ? 'AI placed a blocker. Your move.' : 'Your move.');
+      if (state.winner === null && mode === 'play') say(a.type === 'block' ? 'AI placed a wall. Your move.' : 'Your move.');
     }, 380);
   }
 
@@ -241,7 +254,7 @@
     clearTimeout(aiTimer);
     var h = history.pop();
     while (isAI() && h.state.turn !== 0 && history.length) h = history.pop();
-    state = h.state; actions.length = h.n; forge = false; cursor = -1; freshBlock = -1;
+    state = h.state; actions.length = h.n; forge = false; cursor = -1; freshBlock = -1; freshWall = ''; wallSlot = -1;
     render(); say('Move undone.'); focusBoard();
   }
 
@@ -250,9 +263,28 @@
     if (on === undefined) on = !forge;
     if (on && state.stock[state.turn] <= 0) { say('No blockers left. Step on a ✦ spark to earn one.'); return; }
     forge = on;
-    cursor = forge ? state.pawns[1 - state.turn] : -1;
-    say(forge ? 'Blocker mode: choose an outlined cell. Dimmed cells are occupied or would seal a route.' : '');
+    if (forge) {                                    // start the preview next to the rival
+      var n = state.size, m = n - 1, rv = state.pawns[1 - state.turn];
+      wallSlot = Math.min(m - 1, Math.max(0, Math.floor(rv / n) - (state.turn === 0 ? 0 : 1))) * m + Math.min(m - 1, rv % n);
+    } else wallSlot = -1;
+    say(forge ? (K.isTouch ? 'Wall mode: tap between cells to aim, tap again to place. A wall covers two cells.' : 'Wall mode: point between cells and click to place. A wall covers two cells.') + ' Turn it with the ' + (wallO === 'h' ? 'Horizontal' : 'Vertical') + ' button or R.' : '');
     render();
+  }
+  function rotateWall() { wallO = wallO === 'h' ? 'v' : 'h'; render(); say(wallO === 'h' ? 'Horizontal wall: stops moves up and down.' : 'Vertical wall: stops moves left and right.'); }
+  /** The grid point (wall slot) nearest to a point on screen. */
+  function slotFromPoint(x, y) {
+    var rect = $('cells').getBoundingClientRect(), step = layout.cell + layout.gap, m = state.size - 1;
+    var c = Math.round((x - rect.left + layout.gap / 2) / step) - 1, r = Math.round((y - rect.top + layout.gap / 2) / step) - 1;
+    return Math.max(0, Math.min(m - 1, r)) * m + Math.max(0, Math.min(m - 1, c));
+  }
+  function whyNotWall(o, k) {
+    var m = state.size - 1, r = Math.floor(k / m), c = k % m, hw = state.hw, vw = state.vw;
+    if (hw[k] || vw[k] || (o === 'h' && ((c > 0 && hw[k - 1]) || (c < m - 1 && hw[k + 1]))) || (o === 'v' && ((r > 0 && vw[k - m]) || (r < m - 1 && vw[k + m])))) return 'Walls cannot overlap or cross.';
+    return 'Not allowed: that wall would seal off a route to a goal.';
+  }
+  function placeWall() {
+    if (wallSlot < 0) return;
+    if (!act({ type: 'block', o: wallO, at: wallSlot })) say(whyNotWall(wallO, wallSlot));
   }
 
   // ------------------------------------------------------------------ end of match (PF-04) + replay record
@@ -286,7 +318,7 @@
 
   function keepReplay() {
     lastReplay = {
-      format: 'wayblocker-replay', v: 1, size: state.size, kind: match.kind, level: match.level || null,
+      format: 'wayblocker-replay', v: 2, rules: 'walls', size: state.size, kind: match.kind, level: match.level || null,
       names: match.names.slice(), actions: actions.slice(), winner: state.winner, ply: state.ply, date: new Date().toISOString()
     };
     try { sessionStorage.setItem(REPLAY_KEY, JSON.stringify(lastReplay)); } catch (e) { /* replay still works for this page */ }
@@ -299,7 +331,8 @@
     return out;
   }
   function validReplay(rec) {
-    if (!rec || rec.format !== 'wayblocker-replay' || (rec.size !== 7 && rec.size !== 9) || !Array.isArray(rec.actions) || rec.actions.length > 2000) return null;
+    // v2 = wall rules (2026-11-29). Older cell-blocker replays can't be replayed with today's rules.
+    if (!rec || rec.format !== 'wayblocker-replay' || rec.v !== 2 || (rec.size !== 7 && rec.size !== 9) || !Array.isArray(rec.actions) || rec.actions.length > 2000) return null;
     try { var st = replayStates(rec); if (st[st.length - 1].winner !== rec.winner) return null; } catch (e) { return null; }
     return rec;
   }
@@ -322,7 +355,7 @@
     if (!rp) return;
     rp.idx = Math.max(0, Math.min(rp.states.length - 1, i));
     var s = rp.states[rp.idx], a = rp.idx ? rp.rec.actions[rp.idx - 1] : null;
-    freshBlock = a && a.type === 'block' ? a.at : -1;
+    freshWall = a && a.type === 'block' ? a.o + a.at : '';
     if (a && rp.idx) effects(rp.states[rp.idx - 1], s, a);
     $('rpTime').value = String(rp.idx);
     $('rpPos').textContent = 'Move ' + rp.idx + ' / ' + (rp.states.length - 1);
@@ -386,16 +419,20 @@
       var r = Math.floor(i / n), c = i % n, x = ox + c * (cell + gap), y = oy + r * (cell + gap);
       g.fillStyle = r === s.goals[0] ? 'rgba(41,240,255,.32)' : r === s.goals[1] ? 'rgba(255,63,180,.32)' : '#1a1f48';
       roundRect(g, x, y, cell, cell, cell * 0.16); g.fill();
-      if (s.blocks[i]) {
-        var col = owner(s.blocks[i]) ? '#ff3fb4' : '#29f0ff';
-        g.shadowColor = col; g.shadowBlur = 18; g.fillStyle = col;
-        roundRect(g, x + cell * 0.18, y + cell * 0.18, cell * 0.64, cell * 0.64, cell * 0.14); g.fill();
-        g.shadowBlur = 0; g.fillStyle = 'rgba(255,255,255,.55)'; roundRect(g, x + cell * 0.32, y + cell * 0.32, cell * 0.36, cell * 0.36, cell * 0.1); g.fill();
-        if (c < n - 1 && s.blocks[i + 1]) { g.fillStyle = col; g.fillRect(x + cell * 0.8, y + cell * 0.38, cell * 0.2 + gap + cell * 0.2, cell * 0.24); }
-        if (r < n - 1 && s.blocks[i + n]) { g.fillStyle = col; g.fillRect(x + cell * 0.38, y + cell * 0.8, cell * 0.24, cell * 0.2 + gap + cell * 0.2); }
-      } else if (s.sparks[i]) {
+      if (s.sparks[i]) {
         g.fillStyle = '#ffd23f'; g.shadowColor = '#ffd23f'; g.shadowBlur = 14; star(g, x + cell / 2, y + cell / 2, cell * 0.22); g.shadowBlur = 0;
       }
+    }
+    // walls: glowing bars in the gaps, two cells long
+    var m = n - 1, th = Math.max(7, gap + 3);
+    for (var k = 0; k < m * m; k++) for (var oi = 0; oi < 2; oi++) {
+      var wv = oi ? s.vw[k] : s.hw[k]; if (!wv) continue;
+      var wr = Math.floor(k / m), wc = k % m, gx = ox + (wc + 1) * (cell + gap) - gap / 2, gy = oy + (wr + 1) * (cell + gap) - gap / 2, len = 2 * cell + gap - 6;
+      var wcol = owner(wv) ? '#ff3fb4' : '#29f0ff';
+      g.shadowColor = wcol; g.shadowBlur = 16; g.fillStyle = wcol;
+      if (oi) roundRect(g, gx - th / 2, gy - len / 2, th, len, th / 2); else roundRect(g, gx - len / 2, gy - th / 2, len, th, th / 2);
+      g.fill(); g.shadowBlur = 0; g.fillStyle = 'rgba(255,255,255,.8)';
+      if (oi) g.fillRect(gx - 1, gy - len / 2 + 6, 2, len - 12); else g.fillRect(gx - len / 2 + 6, gy - 1, len - 12, 2);
     }
     for (var p = 0; p < 2; p++) {
       var pi = s.pawns[p], px = ox + (pi % n) * (cell + gap) + cell / 2, py = oy + Math.floor(pi / n) * (cell + gap) + cell / 2;
@@ -473,7 +510,7 @@
     var names = ['', ''];
     room.players.forEach(function (p) { names[m.colors[p.seat]] = p.id === room.you.id ? 'You' : p.name; });
     match = { kind: 'online', names: names };
-    var s = { size: m.size, blocks: m.blocks, sparks: m.sparks, pawns: m.pawns, goals: m.goals, stock: m.stock, turn: m.turn, winner: m.winner, ply: m.ply, maxPly: m.maxPly, last: m.last };
+    var s = { size: m.size, hw: m.hw, vw: m.vw, sparks: m.sparks, pawns: m.pawns, goals: m.goals, stock: m.stock, turn: m.turn, winner: m.winner, ply: m.ply, maxPly: m.maxPly, last: m.last };
     if (room.status === 'finished' && s.winner === null) s.winner = room.result && room.result.winnerSeat !== null ? m.colors[room.result.winnerSeat] : 'draw';
     if (first) {
       startWith(s); actions = m.actions.slice();
@@ -511,15 +548,25 @@
   $('leave').addEventListener('click', leaveNow);
 
   // ------------------------------------------------------------------ input
+  $('cells').addEventListener('pointerdown', function (ev) { lastPointer = ev.pointerType || 'mouse'; });
+  $('cells').addEventListener('pointermove', function (ev) {
+    if (!forge || ev.pointerType === 'touch' || !humanTurn()) return;
+    var k = slotFromPoint(ev.clientX, ev.clientY);
+    if (k !== wallSlot) { wallSlot = k; renderWalls(state); }
+  });
   $('cells').addEventListener('click', function (ev) {
-    var c = ev.target.closest('.cell'); if (!c || !humanTurn()) return;
-    var i = +c.dataset.i;
+    if (!humanTurn()) return;
     if (forge) {
-      if (!act({ type: 'block', at: i })) say(state.blocks[i] || state.sparks[i] || state.pawns.indexOf(i) >= 0 ? 'That cell is not empty.' : 'Not allowed: that would seal off a route to a goal.');
-    } else if (!act({ type: 'move', to: i })) say('Move to a highlighted cell, or press Blocker to place one.');
+      var k = slotFromPoint(ev.clientX, ev.clientY);
+      // touch: the first tap aims (shows the preview), a second tap on the same spot places
+      if (lastPointer === 'touch' && k !== wallSlot) { wallSlot = k; render(); say('Tap again to place the wall here, or tap elsewhere to move it.'); return; }
+      wallSlot = k; placeWall(); return;
+    }
+    var c = ev.target.closest('.cell'); if (!c) return;
+    if (!act({ type: 'move', to: +c.dataset.i })) say('Move to a highlighted cell, or press Blocker to place a wall.');
   });
   $('mode').addEventListener('click', function () { toggleForge(); focusBoard(); });
-  $('hint').addEventListener('click', function () { hint = !hint; render(); focusBoard(); });
+  $('hint').addEventListener('click', function () { if (forge) rotateWall(); else { hint = !hint; render(); } focusBoard(); });
   $('undo').addEventListener('click', undo);
   $('tomenu').addEventListener('click', askLeave);
   $('start').addEventListener('click', newGame);
@@ -562,9 +609,9 @@
       if (match.kind === 'local' && ((state.turn === 0 && !d0) || (state.turn === 1 && !d1))) { say(colorName(state.turn) + ' plays with ' + (state.turn === 0 ? 'W A S D' : 'the arrow keys') + '.'); return; }
       var now = Date.now(); if (now < moveLock) return; // ignore accidental double presses
       var n = state.size;
-      if (forge) {
-        var r = Math.floor(cursor / n) + d[0], c = cursor % n + d[1];
-        if (r >= 0 && c >= 0 && r < n && c < n) { cursor = r * n + c; render(); }
+      if (forge) {                                   // keys move the wall preview between grid points
+        var m = n - 1, wr = Math.floor(wallSlot / m) + d[0], wc = wallSlot % m + d[1];
+        if (wr >= 0 && wc >= 0 && wr < m && wc < m) { wallSlot = wr * m + wc; render(); }
         return;
       }
       var me = state.pawns[state.turn], r0 = Math.floor(me / n) + d[0], c0 = me % n + d[1];
@@ -581,7 +628,8 @@
     }
     if (ev.code === 'KeyF' || ev.code === 'KeyB') toggleForge();
     else if (ev.code === 'Escape') { if (forge) toggleForge(false); }
-    else if ((ev.code === 'Enter' || ev.code === 'Space') && forge && humanTurn()) { ev.preventDefault(); if (!act({ type: 'block', at: cursor })) say("Can't place a blocker there."); }
+    else if (ev.code === 'KeyR' && forge && humanTurn()) rotateWall();
+    else if ((ev.code === 'Enter' || ev.code === 'Space') && forge && humanTurn()) { ev.preventDefault(); placeWall(); }
     else if (ev.code === 'KeyH' && humanTurn()) { hint = !hint; render(); }
     else if (ev.code === 'KeyU') undo();
   });
@@ -599,7 +647,7 @@
     state: function () {
       var s = viewState();
       return { mode: mode, kind: match.kind, level: match.level || null, turn: s && s.turn, winner: s ? s.winner : null, stock: s && s.stock.slice(),
-        pawns: s && s.pawns.slice(), blocks: s ? s.blocks.filter(Boolean).length : 0, sparks: s ? s.sparks.filter(Boolean).length : 0,
+        pawns: s && s.pawns.slice(), blocks: s ? wallCount(s) : 0, walls: s ? wallCount(s) : 0, wallO: wallO, wallSlot: wallSlot, sparks: s ? s.sparks.filter(Boolean).length : 0,
         actions: actions.length, forge: forge, myColor: isOnline() ? myColor : null, replayIdx: rp ? rp.idx : null };
     },
     core: function () { return state; },

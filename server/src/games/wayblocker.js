@@ -28,7 +28,7 @@ module.exports = {
     if (!action || typeof action !== 'object') return { ok: false, reason: 'bad-action' };
     let a;
     if (action.type === 'move' && Number.isInteger(action.to)) a = { type: 'move', to: action.to };
-    else if (action.type === 'block' && Number.isInteger(action.at)) a = { type: 'block', at: action.at };
+    else if (action.type === 'block' && Number.isInteger(action.at) && (action.o === 'h' || action.o === 'v')) a = { type: 'block', o: action.o, at: action.at };
     else if (action.type === 'pass') a = { type: 'pass' };
     else return { ok: false, reason: 'bad-action' };
     if (!C.isLegal(state.game, a)) return { ok: false, reason: 'illegal' };
@@ -45,7 +45,7 @@ module.exports = {
   publicState(state) {
     const g = state.game;
     return {
-      size: g.size, blocks: g.blocks.slice(), sparks: g.sparks.slice(), pawns: g.pawns.slice(), goals: g.goals.slice(),
+      size: g.size, hw: g.hw.slice(), vw: g.vw.slice(), sparks: g.sparks.slice(), pawns: g.pawns.slice(), goals: g.goals.slice(),
       stock: g.stock.slice(), turn: g.turn, winner: g.winner, ply: g.ply, maxPly: g.maxPly, last: g.last,
       colors: [colorOf(state, 0), colorOf(state, 1)], actions: state.actions.slice()
     };

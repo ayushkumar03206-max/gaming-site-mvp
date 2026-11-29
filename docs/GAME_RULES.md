@@ -44,8 +44,9 @@ it. Most pairs wins; equal pairs is a draw.
 - 2 players. The host picks the board (7×7 or 9×9) when creating the room; the server accepts only those two values.
 - Match 1: host plays Cyan (moves first, bottom row); colours swap every rematch.
 - The server runs `games/pathforge/pathforge-core.js` (the same engine as the browser): it accepts an action only from
-  the player whose turn it is, refuses illegal moves, blocks on occupied cells and blocks that would seal a route, and
-  keeps the blocker counts. A player with no legal action passes automatically.
+  the player whose turn it is, refuses illegal moves, walls that overlap or cross another wall, walls that would seal a
+  route, and keeps the wall counts. Walls (since 2026-11-29) lie between cells, are two cells long, horizontal or
+  vertical; action `{type: 'block', o: 'h'|'v', at: slot}`. A player with no legal action passes automatically.
 - First to the goal row wins; the turn limit is a draw. Leaving or not reconnecting within the grace period loses.
 - The full action list is part of the match state, so both players get the same replay.
 

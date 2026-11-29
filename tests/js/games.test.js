@@ -19,28 +19,33 @@ test('pathforge: initial state', () => {
   assert.deepStrictEqual(s.stock, [5, 5]);
 });
 
-test('pathforge: moves are orthogonal and respect blocks', () => {
+test('pathforge (walls): moves are orthogonal and respect walls', () => {
   let s = PF.createState({ size: 7 });
   const me = s.pawns[0];
   assert.deepStrictEqual(PF.moveTargets(s).sort((a, b) => a - b), [me - 7, me - 1, me + 1].sort((a, b) => a - b));
-  s.blocks[me - 7] = 1;
+  s.hw[5 * 6 + 3] = 1; // horizontal wall above cyan (between rows 5 and 6, columns 3-4)
   assert.ok(!PF.moveTargets(s).includes(me - 7));
 });
 
-test('pathforge: cannot seal a route', () => {
+test('pathforge (walls): cannot seal a route', () => {
   const s = PF.createState({ size: 7 });
-  // wall row 3 except column 6, then the last gap must be refused
-  for (let c = 0; c < 6; c++) s.blocks[3 * 7 + c] = 1;
-  assert.strictEqual(PF.canBlock(s, 3 * 7 + 6), false);
+  // horizontal walls between rows 3 and 4 over columns 0-5; only column 6 stays open
+  s.hw[3 * 6 + 0] = 1; s.hw[3 * 6 + 2] = 1; s.hw[3 * 6 + 4] = 1;
   assert.ok(PF.dist(s, 0) < Infinity);
+  // a vertical wall at the right edge closing column 6 from both sides would seal it: column 6 needs a
+  // horizontal wall, which would overlap (3,4) - refused; so does any wall that cuts the last route
+  assert.strictEqual(PF.canWall(s, 'h', 3 * 6 + 5, 0), false);
+  PF.wallTargets(s, 0).forEach(w => { const a = w.o === 'h' ? s.hw : s.vw; a[w.at] = 1; assert.ok(PF.dist(s, 0) < Infinity && PF.dist(s, 1) < Infinity); a[w.at] = 0; });
 });
 
-test('pathforge: cannot block occupied cells, sparks, or with empty stock', () => {
+test('pathforge (walls): walls need stock and may not overlap', () => {
   const s = PF.createState({ size: 7 });
-  assert.strictEqual(PF.canBlock(s, s.pawns[1]), false);
-  assert.strictEqual(PF.canBlock(s, 2 * 7 + 1), false); // spark
+  assert.strictEqual(PF.canWall(s, 'h', 10, 0), true);
+  s.hw[10] = 1;
+  assert.strictEqual(PF.canWall(s, 'h', 11, 0), false, 'overlap');
+  assert.strictEqual(PF.canWall(s, 'v', 10, 0), false, 'cross');
   s.stock[0] = 0;
-  assert.strictEqual(PF.canBlock(s, 10), false);
+  assert.strictEqual(PF.canWall(s, 'h', 20, 0), false, 'empty stock');
 });
 
 test('pathforge: vault over adjacent rival', () => {

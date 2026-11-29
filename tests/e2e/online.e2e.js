@@ -261,15 +261,15 @@ test('online WAYBLOCKER: 9x9 room, same board on both devices, turn ownership, b
     await host.frame.waitForFunction(() => document.getElementById('turn').textContent === 'Your turn', null, { timeout: 8000 });
     assert.strictEqual(await guest.frame.$$eval('.cell.target', c => c.length), 0, 'guest has no move targets on the host turn');
     // host places a blocker: both counters update
-    await host.frame.click('#mode'); await host.frame.click('.cell.can-block');
-    await guest.frame.waitForFunction(() => GLDebug.state().blocks === 1, null, { timeout: 8000 });
+    await host.frame.click('#mode'); await host.page.keyboard.press('Enter'); // wall mode starts aimed next to the rival; Enter places it
+    await guest.frame.waitForFunction(() => GLDebug.state().walls === 1, null, { timeout: 8000 });
     g = await wst(guest.frame);
     assert.deepStrictEqual(g.stock, [7, 8]);
     assert.strictEqual(await guest.frame.textContent('#hud0 .stock .n'), '7');
     // guest reloads mid-game and comes back to the same match
     await guest.page.reload(); await guest.page.click('[data-play]');
     guest.frame = await (await guest.page.waitForSelector('[data-player] iframe')).contentFrame();
-    await guest.frame.waitForFunction(() => window.GLDebug && GLDebug.state().kind === 'online' && GLDebug.state().blocks === 1, null, { timeout: 15000 });
+    await guest.frame.waitForFunction(() => window.GLDebug && GLDebug.state().kind === 'online' && GLDebug.state().walls === 1, null, { timeout: 15000 });
     // play it out: each side steps along its shortest path
     for (let i = 0; i < 200; i++) {
       const hs = await wst(host.frame); if (hs.winner !== null) break;

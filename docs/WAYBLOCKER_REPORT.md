@@ -172,3 +172,35 @@ What changed visually:
 - **Pending external configuration:** none.
 - **Remaining known bugs:** none confirmed.
 - **Released:** yes, live on 2026-11-29. The only remaining check is one real-phone play-through by the owner.
+
+## 12. Update 2026-11-29: two-cell walls replace cell blockers (owner's request)
+
+The owner asked for blockers that lie **between** cells, horizontal or vertical, each blocking **two cells at once**,
+and chose to replace the cell blockers completely.
+
+**Rules now (engine `games/pathforge/pathforge-core.js`, used by the browser, the AI and the server):**
+- **What you can do on a turn:** move one cell, or place a wall from your stock (5 on 7×7, 8 on 9×9; sparks give +1).
+- **Placement:** a wall sits on the grid lines between cells, is two cells long, and is horizontal (stops up/down moves) or vertical (stops left/right moves).
+- **What's not allowed:** walls may not overlap or cross another wall, and may never cut off either player's last route.
+- **Vault:** you may vault an adjacent rival only if no wall stands between you, or between the rival and the landing cell.
+- **Replay files:** they are now version 2. Old replay files from the cell-blocker version can't be replayed with the new rules and are refused with a message.
+
+**How to place a wall:**
+- **Mouse:** press **Blocker**, a pulsing preview follows the pointer between cells, click to place.
+- **Touch:** first tap aims, second tap on the same spot places.
+- **Keyboard:** **B**, then the arrows aim, **R** turns, **Enter** places.
+- **Turning the wall:** in wall mode the second button switches between **Horizontal** and **Vertical**.
+- **Not allowed spots:** the preview turns red with ✕, and the message says why ("Walls cannot overlap or cross" / "would seal off a route").
+
+**AI with walls** (all four levels reworked to choose walls that cut the rival's shortest routes):
+
+| Pairing | 7×7 | 9×9 |
+|---|---|---|
+| Easy vs Normal | Normal 10–0 | Normal 10–0 |
+| Normal vs Hard | Hard 10–0 | Hard 9–1 |
+| Hard vs Expert | **Expert 20–0** | **Expert 18–1 (1 draw)** |
+
+**Tests added or changed:**
+- **Unit tests:** walls block exactly two cell edges, no overlap or crossing, route protection, counters, vault blocked by walls, and Expert legality and speed. The difficulty ladder runs too.
+- **Server tests:** wall actions need an orientation; overlapping walls are refused.
+- **Browser tests:** placing walls with the mouse (desktop) and with two taps (touch), turning the wall, reasons shown for refused walls, a wall in the replay and in the MP4 video, and online wall sync between two browsers.

@@ -131,6 +131,25 @@ html.has-touch .board:focus-visible { outline: none; }
 .cell.block.fresh .bar { animation: forge .5s cubic-bezier(.2, 1.6, .4, 1); }
 @keyframes forge { 0% { transform: scale(.2); opacity: 0; filter: brightness(3); } 60% { opacity: 1; } }
 
+/* walls: glowing bars in the gaps between cells, two cells long, in the colour of the player who placed them */
+.walls { position: absolute; inset: var(--pad); pointer-events: none; z-index: 3; }
+.wall { position: absolute; border-radius: 999px; --wc: var(--c0); --wd: var(--c0d);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--wc) 50%, #fff), var(--wc) 45%, var(--wd));
+  box-shadow: 0 0 14px var(--wc), 0 0 4px var(--wc), inset 0 1px 0 rgba(255, 255, 255, .7); }
+.wall.v { background: linear-gradient(90deg, color-mix(in srgb, var(--wc) 50%, #fff), var(--wc) 45%, var(--wd)); }
+.wall::after { content: ""; position: absolute; border-radius: 999px; background: rgba(255, 255, 255, .85); box-shadow: 0 0 6px #fff; }
+.wall.h::after { left: 8%; right: 8%; top: calc(50% - 1px); height: 2px; }
+.wall.v::after { top: 8%; bottom: 8%; left: calc(50% - 1px); width: 2px; }
+.wall.w1 { --wc: var(--c1); --wd: var(--c1d); }
+.wall.fresh { animation: wallin .45s cubic-bezier(.2, 1.5, .4, 1); }
+@keyframes wallin { 0% { transform: scale(.2); opacity: 0; filter: brightness(3); } }
+.wall.preview { opacity: .55; animation: wallpv 1s ease-in-out infinite; }
+.wall.preview.bad { --wc: #ff4d4d; --wd: #7a1010; opacity: .5; }
+.wall.preview.bad::before { content: "✕"; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); color: #fff; font-weight: 900; font-size: 12px; text-shadow: 0 0 4px #000; }
+@keyframes wallpv { 50% { opacity: .9; } }
+.forge .cells { cursor: crosshair; }
+.forge .cell { opacity: .8; }
+
 /* tokens: a separate layer so moves glide between cells */
 .tokens, .fx { position: absolute; inset: var(--pad); pointer-events: none; }
 .pawn { position: absolute; left: 0; top: 0; width: var(--cell); height: var(--cell); transition: transform .26s cubic-bezier(.3, 1.3, .5, 1); z-index: 2; }
