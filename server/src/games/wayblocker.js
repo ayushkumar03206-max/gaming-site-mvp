@@ -1,5 +1,5 @@
 'use strict';
-// WAYBLOCKER (game slug "pathforge"): the server keeps the authoritative match and validates every action with
+// Wayblocker (game slug "pathforge"): the server keeps the authoritative match and validates every action with
 // the same rules engine the browser uses (games/pathforge/pathforge-core.js).
 const C = require('../../../games/pathforge/pathforge-core.js');
 
@@ -8,7 +8,7 @@ function colorOf(state, seat) { return (seat + state.matchNo + 1) % 2; }
 
 module.exports = {
   id: 'pathforge',
-  title: 'WAYBLOCKER',
+  title: 'Wayblocker',
   minPlayers: 2,
   maxPlayers: 2,
   model: 'turn-based',

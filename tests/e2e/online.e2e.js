@@ -222,7 +222,7 @@ test('sleeping server (free host cold start): button shows a waking state, then 
   } finally { await ctx.close(); }
 });
 
-test('online WAYBLOCKER: 9x9 room, same board on both devices, turn ownership, blocker sync, reconnect, result and replay', { skip }, async () => {
+test('online Wayblocker: 9x9 room, same board on both devices, turn ownership, blocker sync, reconnect, result and replay', { skip }, async () => {
   const url = BASE + 'games/pathforge/index.html';
   const host = await person('desktop', url), guest = await person('mobile', url);
   const wst = f => f.evaluate(() => GLDebug.state());
@@ -264,8 +264,8 @@ test('online WAYBLOCKER: 9x9 room, same board on both devices, turn ownership, b
     await host.frame.click('#mode'); await host.page.keyboard.press('Enter'); // wall mode starts aimed next to the rival; Enter places it
     await guest.frame.waitForFunction(() => GLDebug.state().walls === 1, null, { timeout: 8000 });
     g = await wst(guest.frame);
-    assert.deepStrictEqual(g.stock, [7, 8]);
-    assert.strictEqual(await guest.frame.textContent('#hud0 .stock .n'), '7');
+    assert.deepStrictEqual(g.stock, [9, 10]);
+    assert.strictEqual(await guest.frame.textContent('#hud0 .stock .n'), '9');
     // guest reloads mid-game and comes back to the same match
     await guest.page.reload(); await guest.page.click('[data-play]');
     guest.frame = await (await guest.page.waitForSelector('[data-player] iframe')).contentFrame();

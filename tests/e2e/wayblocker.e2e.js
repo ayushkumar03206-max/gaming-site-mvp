@@ -1,4 +1,4 @@
-// WAYBLOCKER (slug "pathforge") end-to-end checks in the real site iframe:
+// Wayblocker (slug "pathforge") end-to-end checks in the real site iframe:
 //   BASE_URL=http://localhost:8765/ node --test tests/e2e/wayblocker.e2e.js
 // Build locally with `--mp-server ""` (online play is covered by tests/e2e/online.e2e.js).
 'use strict';
@@ -51,12 +51,14 @@ async function placeWall(f, o, r, c, touch) {
 }
 const waitHuman = f => f.waitForFunction(() => { const s = GLDebug.state(); return s.mode !== 'play' || (s.turn === 0 && document.getElementById('turn').textContent === 'Your turn'); }, null, { timeout: 15000 });
 
-test('branding: WAYBLOCKER name on the site page and in the game, four AI levels', async () => {
+test('branding: Wayblocker name on the site page and in the game, four AI levels', async () => {
   const { ctx, page, f, problems } = await open();
-  assert.match(await page.textContent('h1'), /WAYBLOCKER/);
-  assert.match(await f.textContent('#menu-title'), /WAYBLOCKER/);
+  assert.match(await page.textContent('h1'), /Wayblocker/);
+  assert.match(await f.textContent('#menu-title'), /Wayblocker/);
   assert.deepStrictEqual(await f.$$eval('[data-opp]', b => b.map(x => x.dataset.opp)), ['easy', 'normal', 'hard', 'expert', 'human']);
-  assert.strictEqual(await f.title(), 'WAYBLOCKER');
+  assert.strictEqual(await f.title(), 'Wayblocker');
+  assert.doesNotMatch(await page.textContent('body'), /WAYBLOCKER/, 'name written as Wayblocker, not in capitals');
+  assert.doesNotMatch(await f.textContent('body'), /WAYBLOCKER/);
   assert.deepStrictEqual(problems, []);
   await ctx.close();
 });
@@ -69,7 +71,10 @@ for (const size of [7, 9]) {
     const s0 = await sizes();
     assert.strictEqual(s0.length, 1, JSON.stringify(s0));
     const [w, h] = s0[0].split('x').map(Number); assert.strictEqual(w, h, 'square');
-    // walk Cyan onto a spark (local 2P: Cyan = WASD, Magenta = arrows)
+    // Cyan first uses one wall (a spark only refills used walls, max 10), Magenta replies, then Cyan walks onto a spark
+    await placeWall(f, 'v', 0, 0);
+    await f.press('#board', 'ArrowRight'); await f.waitForTimeout(200);
+    assert.deepStrictEqual((await st(f)).stock, [9, 10]);
     const core = await f.evaluate(() => GLDebug.core());
     const n = core.size, sparkCells = core.sparks.map((v, i) => v ? i : -1).filter(i => i >= 0);
     const target = sparkCells.sort((a, b) => b - a)[0]; // the spark nearest Cyan's side
@@ -88,7 +93,7 @@ for (const size of [7, 9]) {
     }
     const after = await st(f);
     assert.strictEqual(after.sparks, sparkCells.length - 1, 'a spark was collected');
-    assert.strictEqual(after.stock[0], (size === 9 ? 8 : 5) + 1, 'collecting a spark adds exactly one blocker');
+    assert.strictEqual(after.stock[0], 10, 'collecting a spark gives back exactly one wall (max 10)');
     assert.deepStrictEqual(await sizes(), s0, 'cells did not change size');
     assert.strictEqual(await f.textContent('#hud0 .stock .n'), String(after.stock[0]), 'counter shows the real number');
     assert.deepStrictEqual(problems, []);
@@ -229,7 +234,7 @@ test('replay file: a tampered file with an illegal move is refused', async () =>
   const { ctx, f } = await open();
   const bad = { format: 'wayblocker-replay', v: 1, size: 7, actions: [{ type: 'move', to: 0 }], winner: null };
   await f.setInputFiles('#replayFile', { name: 'bad.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(bad)) });
-  await f.waitForFunction(() => /valid WAYBLOCKER replay/.test(document.getElementById('record').textContent));
+  await f.waitForFunction(() => /valid Wayblocker replay/.test(document.getElementById('record').textContent));
   assert.strictEqual((await st(f)).mode, 'menu');
   await ctx.close();
 });

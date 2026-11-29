@@ -1,4 +1,4 @@
-/* WAYBLOCKER rules engine + AI (file name kept from Pathforge). No DOM. Works in browsers and Node (tests, server).
+/* Wayblocker rules engine + AI (file name kept from Pathforge). No DOM. Works in browsers and Node (tests, server).
  *
  * Rules (walls edition, 2026-11-29)
  *  - Square board (7x7 or 9x9). Player 0 (cyan) starts bottom-centre, goal = top row.
@@ -16,13 +16,15 @@
  *              Horizontal at (r, c): between rows r and r+1, under columns c and c+1.
  *              Vertical   at (r, c): between columns c and c+1, beside rows r and r+1.
  *      pass  : only legal when you have no move and no legal wall.
- *  - Stepping onto a spark consumes it and gives +1 wall.
+ *  - Each player has 10 walls (both board sizes) and can never hold more than MAX_WALLS (10). Stepping onto a
+ *    spark gives +1 wall back only when you hold fewer than 10; with a full hand the spark stays on the board.
  *  - First to reach the goal row wins. After maxPly turns the game is a draw.
  */
 (function (root) {
   'use strict';
 
   var DIRS = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+  var MAX_WALLS = 10;
 
   function createState(opts) {
     opts = opts || {};
@@ -32,7 +34,7 @@
     // Sparks are 180°-rotationally symmetric so both sides get the same chances.
     var sp = size === 9 ? [[3, 1], [5, 7], [4, 4], [2, 6], [6, 2]] : [[2, 1], [4, 5], [3, 3]];
     sp.forEach(function (rc) { sparks[rc[0] * size + rc[1]] = 1; });
-    var stock = opts.blocks != null ? opts.blocks : (size === 9 ? 8 : 5);
+    var stock = opts.blocks != null ? opts.blocks : MAX_WALLS;
     return {
       size: size,
       hw: new Array(m).fill(0),      // horizontal walls by slot: 0 = none, 1 = cyan's, 2 = magenta's
@@ -170,7 +172,7 @@
   function applyTo(n, a, p) {
     if (a.type === 'move') {
       n.pawns[p] = a.to;
-      if (n.sparks[a.to]) { n.sparks[a.to] = 0; n.stock[p]++; }
+      if (n.sparks[a.to] && n.stock[p] < MAX_WALLS) { n.sparks[a.to] = 0; n.stock[p]++; } // a full hand leaves the spark
       if (Math.floor(a.to / n.size) === n.goals[p]) n.winner = p;
       n.last = { player: p, type: 'move', cell: a.to };
     } else if (a.type === 'block') {
@@ -419,7 +421,7 @@
     canWall: canWall, canBlock: canBlock, wallTargets: wallTargets, blockTargets: blockTargets, wallsCutting: wallsCutting,
     legalActions: legalActions, isLegal: isLegal, apply: apply, evaluate: evaluate, chooseAction: chooseAction,
     rc: rc, idx: idx, slot: slot, evaluateX: evaluateX, shortestRouteCells: shortestRouteCells, expertAction: expertAction,
-    LEVELS: ['easy', 'normal', 'hard', 'expert'], TUNE: TUNE, RULES: 'walls'
+    LEVELS: ['easy', 'normal', 'hard', 'expert'], TUNE: TUNE, RULES: 'walls', MAX_WALLS: MAX_WALLS
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.PathforgeCore = api;

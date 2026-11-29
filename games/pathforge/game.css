@@ -1,4 +1,4 @@
-/* WAYBLOCKER. Loaded after ../_kit/gl-kit.css (used by the online-play panels); this file wins for the game itself. */
+/* Wayblocker. Loaded after ../_kit/gl-kit.css (used by the online-play panels); this file wins for the game itself. */
 :root {
   --bg: #070915; --panel: rgba(20, 24, 54, .92); --line: #2b3266; --text: #eef0ff; --muted: #a3a9d6;
   --c0: #29f0ff; --c0d: #0a8fa0; --c1: #ff3fb4; --c1d: #9c1468; --spark: #ffd23f; --ok: #b6ff3b;

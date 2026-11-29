@@ -1,11 +1,11 @@
-/* WAYBLOCKER (formerly Pathforge) UI. Rules and AI live in pathforge-core.js (also used by the multiplayer server).
+/* Wayblocker (formerly Pathforge) UI. Rules and AI live in pathforge-core.js (also used by the multiplayer server).
  * Modes: vs AI (easy/normal/hard/expert), 2 players on one device, online (via GLMP, server-authoritative).
  * Every finished match keeps ONE replay for this browser tab (sessionStorage): watch it, download it as a video
  * or as a replay file. Closing the tab removes it. */
 (function () {
   'use strict';
   var K = window.GLKit, Core = window.PathforgeCore, $ = function (id) { return document.getElementById(id); };
-  var NAME = 'WAYBLOCKER';
+  var NAME = 'Wayblocker';
   if (K) K.init(NAME);
   function post(m) { try { if (window.parent !== window) window.parent.postMessage(m, '*'); } catch (e) { /* ignore */ } }
   if (!Core || !K) { post({ type: 'gl:error', message: 'Game files are missing.' }); return; }
@@ -190,7 +190,7 @@
 
   function effects(before, after, a) {
     if (!a || !layout.cell) return;
-    if (a.type === 'move' && before.sparks[a.to]) {
+    if (a.type === 'move' && before.sparks[a.to] && !after.sparks[a.to]) {
       var xy = cellXY(a.to, after.size), fx = document.createElement('span');
       fx.className = 'burst plus'; fx.style.transform = 'translate(' + xy[0] + 'px,' + xy[1] + 'px)';
       $('fx').appendChild(fx); setTimeout(function () { fx.remove(); }, 900);
@@ -227,7 +227,7 @@
     state = Core.apply(state, a); actions.push(a);
     forge = false; cursor = -1;
     effects(before, state, a);
-    if (a.type === 'move' && before.sparks[a.to]) say(colorName(before.turn) + ' grabbed a spark: +1 blocker!');
+    if (a.type === 'move' && before.sparks[a.to]) say(state.sparks[a.to] ? colorName(before.turn) + ' already has 10 walls, so the spark stays.' : colorName(before.turn) + ' grabbed a spark: +1 wall!');
     render();
     if (state.winner !== null) { finish(); return true; }
     var acts = Core.legalActions(state);
@@ -408,7 +408,8 @@
     var bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#1d1b4f'); bg.addColorStop(1, '#070915');
     g.fillStyle = bg; g.fillRect(0, 0, W, H);
     g.textAlign = 'center'; g.font = 'italic 900 46px system-ui, sans-serif';
-    g.fillStyle = '#29f0ff'; g.fillText('WAY', W / 2 - 112, 64); g.fillStyle = '#fff'; g.fillText('BLOCKER', W / 2 + 70, 64);
+    var w1 = g.measureText('Way').width, w2 = g.measureText('blocker').width, x0 = W / 2 - (w1 + w2) / 2;
+    g.textAlign = 'left'; g.fillStyle = '#29f0ff'; g.fillText('Way', x0, 64); g.fillStyle = '#fff'; g.fillText('blocker', x0 + w1, 64); g.textAlign = 'center';
     g.font = '700 22px system-ui, sans-serif'; g.fillStyle = '#a3a9d6';
     g.fillText(info.title, W / 2, 98);
     // board
@@ -579,10 +580,10 @@
   $('replayFile').addEventListener('change', function () {
     var f = this.files && this.files[0]; this.value = '';
     if (!f) return;
-    if (f.size > 200000) { $('record').textContent = 'That file is too large to be a WAYBLOCKER replay.'; return; }
+    if (f.size > 200000) { $('record').textContent = 'That file is too large to be a Wayblocker replay.'; return; }
     f.text().then(function (txt) {
       var rec = null; try { rec = validReplay(JSON.parse(txt)); } catch (e) { rec = null; }
-      if (!rec) { $('record').textContent = "That isn't a valid WAYBLOCKER replay file."; return; }
+      if (!rec) { $('record').textContent = "That isn't a valid Wayblocker replay file."; return; }
       lastReplay = rec; openReplay(rec, 'menu');
     });
   });

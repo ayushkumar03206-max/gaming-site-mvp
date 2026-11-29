@@ -42,7 +42,7 @@
 
 | Model | How it will work | Games |
 |---|---|---|
-| Turn-based | Server validates each move, broadcasts full state | Tic Tac Toe ✅, Chess ✅, WAYBLOCKER ✅, Memory Match |
+| Turn-based | Server validates each move, broadcasts full state | Tic Tac Toe ✅, Chess ✅, Wayblocker ✅, Memory Match |
 | Shared challenge | Server picks one seed; each client plays locally with that seed; server receives only *inputs/moves* and replays them with the shared logic to compute the score | Chroma Shift, Tile Fusion, Car Parking |
 | Score competition | Same seed + fixed duration; server re-simulates submitted input logs where the game is deterministic; otherwise results are labelled "unverified" | Fruit Slice, Brick Breaker, Bubble Shooter, Neon Dodge |
 | Competitive real-time | Server-run simulation at a fixed tick (e.g. 15 Hz), clients send inputs, server broadcasts snapshots | Snake Arena, Highway Rush |

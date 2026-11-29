@@ -16,7 +16,7 @@ test('pathforge: initial state', () => {
   assert.strictEqual(s.pawns[1], 3);
   assert.strictEqual(PF.dist(s, 0), 6);
   assert.strictEqual(PF.dist(s, 1), 6);
-  assert.deepStrictEqual(s.stock, [5, 5]);
+  assert.deepStrictEqual(s.stock, [10, 10]);
 });
 
 test('pathforge (walls): moves are orthogonal and respect walls', () => {
@@ -59,6 +59,7 @@ test('pathforge: vault over adjacent rival', () => {
 test('pathforge: spark gives a block, reaching goal wins', () => {
   let s = PF.createState({ size: 7 });
   s.pawns[0] = 2 * 7 + 2; // next to spark at (2,1)
+  s.stock[0] = 5;          // a spark only refills used walls (max 10)
   s = PF.apply(s, { type: 'move', to: 2 * 7 + 1 });
   assert.strictEqual(s.stock[0], 6);
   assert.strictEqual(s.sparks[2 * 7 + 1], 0);

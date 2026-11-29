@@ -81,7 +81,7 @@ Each `room:update` is personalised (`you` = your seat and host flag) and never c
 
 ## Room options (host settings)
 
-`room:create` may carry `options` (for example `{size: 9}` for WAYBLOCKER). Each adapter whitelists its own settings
+`room:create` may carry `options` (for example `{size: 9}` for Wayblocker). Each adapter whitelists its own settings
 with `cleanOptions()`; unknown keys and bad values are dropped, and games without `cleanOptions` get `{}`. The cleaned
 options are stored on the room, passed to `createMatch(matchNo, options)` and shown in the room view
 (`room.options`). In the browser, `GLMP.open({ roomOptions, describeOptions })` sends them and shows them in the lobby.

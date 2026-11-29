@@ -1,5 +1,5 @@
 'use strict';
-// WAYBLOCKER (pathforge-core.js, wall rules): wall placement, counters, movement across walls and the four AI levels.
+// Wayblocker (pathforge-core.js, wall rules): wall placement, counters, movement across walls and the four AI levels.
 const test = require('node:test');
 const assert = require('node:assert');
 const path = require('node:path');
@@ -51,19 +51,23 @@ test('walls: a wall that would seal a route is refused, for either player', () =
 
 test('walls: counters go down by exactly one, never below zero, sparks add exactly one, owner is remembered', () => {
   let s = C.createState({ size: 7 });
-  assert.deepStrictEqual(s.stock, [5, 5]);
+  assert.deepStrictEqual(s.stock, [10, 10], 'ten walls each');
   s = C.apply(s, W('h', 1, 0));
-  assert.deepStrictEqual(s.stock, [4, 5]); assert.strictEqual(s.hw[1 * m7 + 0], 1, 'cyan wall');
+  assert.deepStrictEqual(s.stock, [9, 10]); assert.strictEqual(s.hw[1 * m7 + 0], 1, 'cyan wall');
   s = C.apply(s, W('v', 4, 4));
-  assert.deepStrictEqual(s.stock, [4, 4]); assert.strictEqual(s.vw[4 * m7 + 4], 2, 'magenta wall');
+  assert.deepStrictEqual(s.stock, [9, 9]); assert.strictEqual(s.vw[4 * m7 + 4], 2, 'magenta wall');
   s.stock = [0, 4];
   assert.strictEqual(C.wallTargets(s, 0).length, 0);
   assert.throws(() => C.apply(s, W('h', 0, 0)));
+  // a spark gives a used wall back, but nobody ever holds more than 10
   let t = C.createState({ size: 7 });
   const spark = t.sparks.indexOf(1); t.pawns[0] = spark + 7;
-  const before = t.stock[0]; t = C.apply(t, { type: 'move', to: spark });
-  assert.strictEqual(t.stock[0], before + 1); assert.strictEqual(t.sparks[spark], 0);
-  assert.deepStrictEqual(C.createState({ size: 9 }).stock, [8, 8]);
+  const full = C.apply(t, { type: 'move', to: spark });
+  assert.strictEqual(full.stock[0], 10, 'full hand stays at 10'); assert.strictEqual(full.sparks[spark], 1, 'spark left for later');
+  t.stock[0] = 7; t = C.apply(t, { type: 'move', to: spark });
+  assert.strictEqual(t.stock[0], 8); assert.strictEqual(t.sparks[spark], 0);
+  assert.strictEqual(C.MAX_WALLS, 10);
+  assert.deepStrictEqual(C.createState({ size: 9 }).stock, [10, 10]);
 });
 
 test('vault: over an adjacent rival only when no wall is in the way', () => {

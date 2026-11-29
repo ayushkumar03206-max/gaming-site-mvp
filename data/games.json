@@ -4,7 +4,7 @@
     {
       "id": "gl-001",
       "slug": "pathforge",
-      "title": "WAYBLOCKER",
+      "title": "Wayblocker",
       "status": "published",
       "categories": [
         "strategy",
@@ -20,14 +20,14 @@
         "strategy"
       ],
       "short_description": "Race your runner across a neon grid while placing glowing two-cell walls to reroute your rival.",
-      "description": "WAYBLOCKER (formerly Pathforge) is a turn-based strategy race on a glowing grid. Each turn you choose: step your runner one cell, or place a glowing wall between the cells to lengthen your rival's route. Each wall is two cells long and lies horizontally or vertically. You can never seal a runner in completely, so every wall is a trade-off between slowing them down now and saving it for later. Grab sparks to earn extra walls. Play against four AI levels from Easy to Expert, challenge a friend on the same device, or play a friend online with a room code. After every match you can watch the replay and download it.",
+      "description": "Wayblocker (formerly Pathforge) is a turn-based strategy race on a glowing grid. Each turn you choose: step your runner one cell, or place a glowing wall between the cells to lengthen your rival's route. Each wall is two cells long and lies horizontally or vertically. You can never seal a runner in completely, so every wall is a trade-off between slowing them down now and saving it for later. Each player has 10 walls; sparks give a used wall back. Play against four AI levels from Easy to Expert, challenge a friend on the same device, or play a friend online with a room code. After every match you can watch the replay and download it.",
       "instructions": [
         "Cyan starts at the bottom and must reach the top row. Magenta starts at the top and must reach the bottom row.",
         "On your turn either move one cell (up, down, left or right) or place one wall between cells.",
         "A wall is two cells long: horizontal walls stop moves up and down, vertical walls stop moves left and right. Walls cannot overlap or cross.",
         "A wall can never cut off every route to a goal. The preview turns red where a wall is not allowed.",
         "If your rival stands directly next to you, you may vault straight over them when nothing blocks the way.",
-        "Step on a spark to collect it and gain one extra wall. First runner to reach their goal row wins."
+        "Each player has 10 walls and can never hold more than 10. Step on a spark to get a used wall back (+1). First runner to reach their goal row wins."
       ],
       "controls": {
         "desktop": "Click a highlighted cell to move, or use the arrow keys / WASD. Press B (or the Blocker button) for wall mode, point at the gap between cells and click to place; R (or the Horizontal/Vertical button) turns the wall. H shows your shortest path, U undoes. Two players on one keyboard: Cyan uses WASD, Magenta uses the arrow keys.",

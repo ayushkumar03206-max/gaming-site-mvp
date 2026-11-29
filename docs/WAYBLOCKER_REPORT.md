@@ -1,13 +1,13 @@
-# WAYBLOCKER: development report (2026-11-29)
+# Wayblocker: development report (2026-11-29)
 
-Upgrade of the existing **Pathforge** game into **WAYBLOCKER**. Only this game was changed, plus three small shared
+Upgrade of the existing **Pathforge** game into **Wayblocker**. Only this game was changed, plus three small shared
 pieces it needs (listed under "Other files touched"). **Live on https://gridlightarcade.games/games/pathforge/ since 2026-11-29.**
 
 ## 1. Development summary
 
 | Area | What changed |
 |---|---|
-| Name and look | WAYBLOCKER everywhere the player sees a name (menu, page title, site page, HUD, result, replay, video). Neon board with a gradient frame, glowing goal rows, 3D-style tokens that glide between cells, golden sparks, energy-barrier blockers. |
+| Name and look | Wayblocker everywhere the player sees a name (menu, page title, site page, HUD, result, replay, video). Neon board with a gradient frame, glowing goal rows, 3D-style tokens that glide between cells, golden sparks, energy-barrier blockers. |
 | Bugs PF-01 to PF-05 | All fixed and covered by automated tests (section 2). |
 | Block counter | Cube icon in the player's colour + the exact number + the word "blockers"; animates on every change (section 3). |
 | Blockers | Glowing bars in the colour of the player who placed them; horizontal on their own or in a row, vertical in a column, and joined into continuous walls. The rules are unchanged (section 6). |
@@ -23,7 +23,7 @@ pieces it needs (listed under "Other files touched"). **Live on https://gridligh
 
 **Other files touched (shared, small):**
 - `site_src/player.js`: after Share and after leaving fullscreen, the keyboard goes back to the game (PF-03).
-- `site_src/site.css`: the WAYBLOCKER box fits the screen height (rules scoped to this game only, PF-02).
+- `site_src/site.css`: the Wayblocker box fits the screen height (rules scoped to this game only, PF-02).
 - `games/_kit/gl-mp.js` + `server/`:
   - Optional room settings: board size, whitelisted by the server.
   - `GLMP.hasSession()` for rejoin after reload.
@@ -204,3 +204,17 @@ and chose to replace the cell blockers completely.
 - **Unit tests:** walls block exactly two cell edges, no overlap or crossing, route protection, counters, vault blocked by walls, and Expert legality and speed. The difficulty ladder runs too.
 - **Server tests:** wall actions need an orientation; overlapping walls are refused.
 - **Browser tests:** placing walls with the mouse (desktop) and with two taps (touch), turning the wall, reasons shown for refused walls, a wall in the replay and in the MP4 video, and online wall sync between two browsers.
+
+## 13. Update 2026-11-29: 10 walls each, name written "Wayblocker"
+
+- **Walls:** every player has **10 walls** on both boards and can never hold more than 10. A spark gives back one used wall; with a full hand the spark stays on the board.
+- **Name:** written **Wayblocker** everywhere (site, page title, game logo, video, server). A test fails if "WAYBLOCKER" in capitals appears on the page.
+- **AI ladder with 10 walls:**
+
+| Pairing | 7×7 | 9×9 |
+|---|---|---|
+| Easy vs Normal | Normal 10–0 | Normal 10–0 |
+| Normal vs Hard | Hard 10–0 | Hard 9–1 |
+| Hard vs Expert | Expert 17–3 | Expert 19–0 (1 draw) |
+
+- **Tests:** logic 105/105, server 26/26, Python 30/30, and online 6/6 (local server). Browser tests: 79/81 in the long run. The 2 failures were in Bubble Shooter and Highway Rush, whose code this change doesn't touch; both passed 2/2 when rerun.
