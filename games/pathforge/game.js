@@ -601,5 +601,5 @@
     replay: function () { return lastReplay; },
     cellSizes: function () { return cells.map(function (c) { var r = c.getBoundingClientRect(); return [Math.round(r.width * 10) / 10, Math.round(r.height * 10) / 10]; }); }
   };
-  post({ type: 'gl:ready' });
+  K.ready(); // tells the site player the game loaded (gl:ready)
 })();

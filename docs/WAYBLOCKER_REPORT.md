@@ -1,0 +1,174 @@
+# WAYBLOCKER: development report (2026-11-29)
+
+Upgrade of the existing **Pathforge** game into **WAYBLOCKER**. Only this game was changed, plus three small shared
+pieces it needs (listed under "Other files touched"). Branch: `feature/wayblocker`. Not deployed yet.
+
+## 1. Development summary
+
+| Area | What changed |
+|---|---|
+| Name and look | WAYBLOCKER everywhere the player sees a name (menu, page title, site page, HUD, result, replay, video). Neon board with a gradient frame, glowing goal rows, 3D-style tokens that glide between cells, golden sparks, energy-barrier blockers. |
+| Bugs PF-01 to PF-05 | All fixed and covered by automated tests (section 2). |
+| Block counter | Cube icon in the player's colour + the exact number + the word "blockers"; animates on every change (section 3). |
+| Blockers | Glowing bars in the colour of the player who placed them; horizontal on their own or in a row, vertical in a column, and joined into continuous walls. The rules are unchanged (section 6). |
+| AI | Four levels: Easy, Normal, Hard and a new Expert (alpha-beta search). Tested by tournaments (section 4). |
+| Local 2 players | Cyan = W A S D, Magenta = arrow keys; the other player's keys are ignored; one move per key press. |
+| Online | Real server-side multiplayer: create a room, share the code, ready, start; the server checks every action. The host picks 7×7 or 9×9. A reload rejoins the match. |
+| Replay | After every match (AI, local, online): watch it step by step, download it as a video (MP4 in Chrome, otherwise WebM) or as a replay file. One replay per browser tab; it is gone when the tab closes. |
+
+**Kept on purpose:**
+- The page address stays `/games/pathforge/`. Old links, Google's index and the AdSense review keep working.
+- The rules are unchanged: move or block, vaulting, sparks (+1), route protection, 7×7 / 9×9, turn limit.
+- Saved win/loss records are kept (same storage key); Expert gets its own record.
+
+**Other files touched (shared, small):**
+- `site_src/player.js`: after Share and after leaving fullscreen, the keyboard goes back to the game (PF-03).
+- `site_src/site.css`: the WAYBLOCKER box fits the screen height (rules scoped to this game only, PF-02).
+- `games/_kit/gl-mp.js` + `server/`:
+  - Optional room settings: board size, whitelisted by the server.
+  - `GLMP.hasSession()` for rejoin after reload.
+  - New server adapter `server/src/games/wayblocker.js`.
+  - Tic Tac Toe and Chess behave exactly as before (their online tests pass).
+
+## 2. Bug fix report
+
+| ID | Problem | Cause | Fix | Status |
+|---|---|---|---|---|
+| PF-01 | Rows with sparks were taller (7×7: 104 vs 60 px; 9×9: 76 vs 41 px) | The spark ✦ was text sized from the board width, so it stretched its grid row | Fixed square grid tracks (`--cell` px); sparks, tokens and blockers are absolutely positioned and can't change a cell. Cell size is computed from the space available. | **Fixed.** Test: one cell size on 7×7 and 9×9, unchanged after collecting a spark. All 14 screen/board combinations show one square size. |
+| PF-02 | Part of the game was off-screen on a laptop | The site box was 760 px tall regardless of the window; the board was sized from `innerHeight − 150` | Box height capped to the window (`100svh − 150px`) on desktop and uses the phone's height on phones. Inside, the board takes exactly the space left between HUD and controls. | **Fixed.** HUD, whole board, controls and message fit at all 7 sizes; no horizontal overflow (section 8). |
+| PF-03 | After Share / Restart / Fullscreen, arrow keys scrolled the page | Focus stayed on the site's button outside the game | Focus returns to the game after Share (also with the system share sheet) and when fullscreen ends (button or Esc). The game also refocuses its board when the frame regains focus. Arrow keys never scroll while the game is open. | **Fixed.** Test: after Share, Restart, Fullscreen and exit, the next key moves the runner and arrows don't scroll the page. |
+| PF-04 | After the end, the status still said "Your move" / "Cyan to play" | Status text was not refreshed at the end | "Game over" (or "Draw") status, a message naming the winner, the winning token pulses. Blocker / Path / Undo are disabled and greyed out; clicks and keys do nothing. | **Fixed.** Test: controls disabled, no move accepted after the end. |
+| PF-05 | Menu dropped an active match with no warning | Menu went straight to the menu | "Are you sure you want to leave this match?" with **Continue playing** / **Leave match**. Online it warns that leaving gives the win to the opponent. Before the first move, Menu leaves directly. | **Fixed.** Test: Continue keeps the match, Leave ends it. |
+
+## 3. Block counter report ("5 that looks like 6")
+
+- **The counting logic was correct.** Automated tests confirm that the stock starts at 5 (7×7) or 8 (9×9) and that placing a blocker removes exactly one. A spark adds exactly one, the count never goes below zero, and the AI follows the same rule.
+- **The mismatch was visual.** The old HUD showed a small purple `◆` glyph squeezed against the digit. Purple was the same colour as every block on the board, for both players, with no label. At small sizes the glyph reads like an extra character or digit, and nothing said that the number meant "blockers left".
+- **Now:**
+  - A cube icon in the player's own colour and a bold number with tabular digits.
+  - The word "blockers", hidden only on very narrow HUDs.
+  - An accessible label ("5 blockers available").
+  - The number bumps when it rises (spark) and dips when it falls (blocker placed).
+  - Sparks are gold stars, so the two can't be confused.
+- **Tests:** unit tests for the counts, and a browser test that checks the number shown equals the real stock.
+
+## 4. AI intelligence report
+
+All levels see only the public board; nothing in this game is hidden, so there is nothing to cheat with. All levels always take an immediate win.
+
+| Level | How it decides |
+|---|---|
+| Easy | Mostly follows its shortest route, sometimes a random move, places a block only ~12% of the time. Beatable. |
+| Normal | Looks one move ahead. Scores race lead (route lengths), blockers in hand, small randomness so games differ. |
+| Hard | Looks two moves ahead (its move + your best reply) over moves and blocks on and next to your shortest route. |
+| Expert | Iterative-deepening **alpha-beta search** on a time budget (≈0.6 s on 7×7, ≈0.9 s on 9×9; usually answers in 0.1–0.35 s). Candidate blocks are taken from **every** shortest route of the rival plus the cells next to the rival, ranked by how much they lengthen the rival's route versus its own. The evaluation weighs route lengths with tempo, and blockers in hand (tuned: a blocker in hand ≈ 1.5 steps of lead, so it saves them for the decisive moment). It also counts a small pull toward nearby sparks. It "adapts" by evaluating the actual position each turn; it does not learn across games. |
+
+**Tournaments** (both colours equally, fixed seeds, `tools/wayblocker-tournament.js`):
+
+| Pairing | 7×7 | 9×9 |
+|---|---|---|
+| Easy vs Normal | Normal 18–2 | Normal 19–1 |
+| Normal vs Hard | Hard 20–0 | Hard 20–0 |
+| Hard vs Expert | **Expert 20–0** | **Expert 19–1** |
+
+- The first Expert version only edged Hard (6–4 and 5–4). The problem was that it valued blockers too low and spent them early.
+- Tuning with `tools/tune.js` fixed that.
+- A short version of this ladder runs in the unit tests on every CI run.
+- Unit tests also check that Expert:
+  - Plays only legal actions.
+  - Answers within budget.
+  - Wins in one move when it can.
+  - Blocks a rival who is one step from winning.
+
+## 5. Multiplayer report
+
+**Same device (tested, local):**
+- 2-player mode with turn indicator, player names and colours, separate keys (WASD / arrows), one move per key press, and correct counters.
+- Winner screen, Play again, and the leave confirmation.
+- Covered by browser tests on desktop and the phone viewport.
+
+**Different devices (tested with two separate browsers against a local copy of the server):**
+- **Room flow:** create room with board 9×9, then join by code, ready and start; the lobby shows "Board 9 × 9".
+- **Same match on both devices:** both see the same board, size, sparks and pawns. Host = Cyan, guest = Magenta; colours swap on rematch.
+- **Server enforces the rules:**
+  - The guest has no move targets on the host's turn.
+  - Moves out of turn, illegal moves, blocks on occupied cells, route-sealing blocks and unknown actions are refused by the server (unit tests).
+- **Blocker counter sync:** a blocker placed by the host appears on the guest's board, and both counters update (8 → 7).
+- **Reconnection:** the guest reloads mid-match and is back in the same match automatically.
+- **End of match:** played to the end, both devices show the same result and the online replay works.
+- **Disconnects:** a "your opponent disconnected" notice appears; the existing room system gives about 60 s to come back before forfeiting.
+- **Pending:** this has **not** run on the hosted server yet. The Render server redeploys itself when this branch is merged into `main` (its build filter includes `server/**` and the rules file). After that, the same online test must be run against `https://gridlight-mp.onrender.com`.
+
+## 6. Graphics report
+
+Screenshots are in `docs/wayblocker/`:
+- **Before:** `before-menu.png`, `before-game-9x9.png`. These show the uneven rows and the cut-off bottom.
+- **After:** `after-menu.png`, `after-game-9x9.png`, `after-mobile.png`, `after-result.png`, `after-replay-mobile.png`.
+
+What changed visually:
+- **Board:** equal square cells, rounded with depth, a cyan-to-magenta glowing frame, and clearer goal rows (cyan top, magenta bottom).
+- **Tokens:** glossy 3D spheres with glow and a soft shadow. They glide to the new cell; the active token pulses and the winning token pulses brighter.
+- **Sparks:** gold four-point stars with glow; on pickup a ring bursts with "+1" and the counter bumps.
+- **Blockers:** neon energy bars in the placing player's colour, with a bright core line. They animate in when placed and are horizontal alone or in a row, vertical in a column, with joints that bridge the gaps.
+  - **Design decision:** in this game blockers occupy *cells*, not the edges between cells as in your third reference screenshot. Switching to edge walls would change the rules, so the look follows the reference while the rules stay the same.
+- **Menus:** premium buttons, a confirmation dialog, a result screen with replay and download buttons, and fade/pop animations.
+- **Reduced motion:** with "reduce motion" switched on in the system settings, the animations turn off.
+
+## 7. Replay report
+
+- **Recording:** the game records the list of actions from the starting position. A replay is rebuilt by re-applying those actions with the real rules engine, so it is the actual match, not a new game. On loading, a replay file whose moves don't follow the rules, or whose result doesn't match, is refused (tested with a tampered file).
+- **Viewer:** play/pause, restart, step back/forward and a timeline slider, with a move counter and a short caption per move ("Cyan placed a blocker"). Keyboard: ←/→ step, Space play/pause, Esc close.
+- **Download video:** the replay is drawn frame by frame on a hidden canvas and recorded with the browser's MediaRecorder (about 0.65 s per move plus a final hold). Chrome 158 (tested) produces **MP4**; browsers without MP4 recording produce **WebM**, with a note saying so. If a browser can't record video at all, the replay file is saved instead.
+- **Download replay file:** a small `.json` file. "Open a replay file" in the menu plays it again on any device.
+- **Temporary storage:**
+  - Exactly one replay is kept, the latest, in `sessionStorage` for this tab only.
+  - It survives a reload of the same tab and disappears when the tab or browser is closed.
+  - A new tab starts with none, and nothing goes to `localStorage` or any server.
+  - All of this is covered by a browser test.
+
+## 8. Responsive testing (automated, Chrome, 7×7 and 9×9)
+
+| Screen | 7×7 cell | 9×9 cell | HUD / board / controls fit, no overlap, no horizontal overflow, one cell size |
+|---|---|---|---|
+| 1920×1080 | 78 px | 59 px | ✅ |
+| 1366×768 | 59 px | 44 px | ✅ |
+| 1280×720 | 53 px | 40 px | ✅ |
+| 1024×768 | 59 px | 44 px | ✅ |
+| 768×1024 | 74 px | 56 px | ✅ |
+| 390×844 (touch) | 42 px | 32 px | ✅ |
+| 360×800 (touch) | 38 px | 29 px | ✅ |
+
+- These are emulated viewports in desktop Chrome, not real phones.
+- On a 360 px phone the 9×9 cells are 29 px, below the usual 44 px touch target. It's usable but tight, and 7×7 is the comfortable choice on small phones.
+
+## 9. Remaining issues / not verified
+
+- **Online on the hosted server:** needs the merge to `main` (Render redeploys), then the online test against Render. Not done yet.
+- **Real devices:** no real phone or tablet tests (iPhone Safari, Android Chrome); everything above ran in desktop Chrome with emulation.
+- **Video:** in this run MP4 was verified only in Chrome. Safari and Firefox are expected to record MP4 or WebM respectively, but this was not tested.
+- **AdSense review:** you asked to avoid big changes during review. This is a large change to one game page (the URL is unchanged). Deploy timing is your decision.
+- **Expert "adapts to the player"** by evaluating each position, not by learning a player's style across games.
+- **No clocks or timers** in online matches (none existed before either).
+
+## 10. Quality score (my assessment, out of 10)
+
+| Category | Score | Note |
+|---|---|---|
+| Gameplay | 9 | Rules unchanged and fully tested; faster, clearer feedback |
+| AI intelligence | 9 | Four clearly separated levels, proven by tournaments |
+| Board design | 9 | Equal cells, depth, glow |
+| Blocker design | 8 | Joined neon walls; cells, not edge walls (rules) |
+| Play zone UI | 9 | Fits every tested size; confirm dialog; disabled states |
+| Multiplayer | 8 | Full flow tested locally with two browsers; hosted server not yet |
+| Replay system | 9 | Viewer, MP4/WebM video, file, session-only storage |
+| Performance | 9 | Expert ≈0.1–0.35 s per move; no frame drops seen |
+| Mobile responsiveness | 7 | Fits and works; 9×9 cells small on 360 px; no real-device test |
+| **Overall** | **8.5** | |
+
+## 11. Final release status
+
+- **Development completed:** yes.
+- **Testing completed:** the automated suites pass (see the test log in the delivery message). Not covered: real devices, and the hosted online server.
+- **Pending external configuration:** none. The Render server redeploys from `main` automatically. Only the post-deploy online check is pending.
+- **Remaining known bugs:** none confirmed.
+- **Ready for final production release:** **NO, not until** the branch is merged, the online test passes against the hosted Render server, and the game has been tried once on a real phone. After those three steps: yes.

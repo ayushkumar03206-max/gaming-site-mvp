@@ -78,3 +78,10 @@ Each `room:update` is personalised (`you` = your seat and host flag) and never c
 - Horizontal scaling: one server process. Several instances would need a shared store (e.g. Redis adapter).
 - Accounts, friends, match history, leaderboards: not built (guest names only, by design for this phase).
 - Spectators and more than 2 players per room.
+
+## Room options (host settings)
+
+`room:create` may carry `options` (for example `{size: 9}` for WAYBLOCKER). Each adapter whitelists its own settings
+with `cleanOptions()`; unknown keys and bad values are dropped, and games without `cleanOptions` get `{}`. The cleaned
+options are stored on the room, passed to `createMatch(matchNo, options)` and shown in the room view
+(`room.options`). In the browser, `GLMP.open({ roomOptions, describeOptions })` sends them and shows them in the lobby.

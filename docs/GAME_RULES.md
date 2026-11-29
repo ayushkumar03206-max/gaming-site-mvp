@@ -8,7 +8,8 @@
 | Tower Builder | 2–4 | One shared tower. Players drop blocks in turn; each drop's points go to the player who dropped it. | The player whose block misses the tower loses; the others rank by their points. |
 | Car Parking | 2–4 | Pick a level; each player gets one attempt on it, passing the device in between. | Fastest clean park; crashes rank last together. |
 | Snake Arena | 2 | Two snakes in one arena at the same time. Player 1: WASD or the left pad; Player 2: arrow keys or the right pad. | A snake dies on a wall, any snake body or a head-on collision; the survivor wins the round, both dying on the same tick is a draw. Round wins are tallied until you leave. |
-| Tic Tac Toe, Chess, Pathforge | 2 | Players alternate on one board. | Normal game rules. |
+| Tic Tac Toe, Chess | 2 | Players alternate on one board. | Normal game rules. |
+| WAYBLOCKER | 2 | Players alternate on one board. On one keyboard Cyan uses WASD and Magenta the arrow keys. | First to the goal row. |
 
 # Online game rules
 
@@ -38,10 +39,15 @@ Shared board dealt by the server from one seed. The server holds the card layout
 the player whose turn it is flips it (so clients cannot see unrevealed cards). A pair keeps the turn; a miss passes
 it. Most pairs wins; equal pairs is a draw.
 
-## Pathforge (turn-based): planned
+## WAYBLOCKER (turn-based): Live
 
-Server runs `pathforge-core.js`: move or forge validated per turn; path-sealing blocks refused; first to the goal
-row wins.
+- 2 players. The host picks the board (7×7 or 9×9) when creating the room; the server accepts only those two values.
+- Match 1: host plays Cyan (moves first, bottom row); colours swap every rematch.
+- The server runs `games/pathforge/pathforge-core.js` (the same engine as the browser): it accepts an action only from
+  the player whose turn it is, refuses illegal moves, blocks on occupied cells and blocks that would seal a route, and
+  keeps the blocker counts. A player with no legal action passes automatically.
+- First to the goal row wins; the turn limit is a draw. Leaving or not reconnecting within the grace period loses.
+- The full action list is part of the match state, so both players get the same replay.
 
 ## Chroma Shift, Tile Fusion, Car Parking (shared challenge): planned
 

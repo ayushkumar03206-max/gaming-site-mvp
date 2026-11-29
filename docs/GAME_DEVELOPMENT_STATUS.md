@@ -7,7 +7,7 @@ Status words: *Not Started*, *In Progress*, *Core Gameplay Complete*, *Multiplay
 
 | Game | Development | Single player | Local 2P | Online multiplayer | Status |
 |---|---|---|---|---|---|
-| Pathforge | Done (earlier batch, QA-audited) | Yes | Yes | Not started | Core Gameplay Complete |
+| WAYBLOCKER (was Pathforge) | Upgraded 2026-11-29 | Yes (4 AI levels) | Yes | Yes (server adapter) | See docs/WAYBLOCKER_REPORT.md |
 | Neon Dodge | Done (earlier batch, QA-audited) | Yes | – | Not started | Core Gameplay Complete |
 | Chroma Shift | Done (earlier batch, QA-audited) | Yes | – | Not started | Core Gameplay Complete |
 | Highway Rush | Done | Yes | – | Not started | Core Gameplay Complete |
