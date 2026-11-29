@@ -227,6 +227,11 @@ test('online WAYBLOCKER: 9x9 room, same board on both devices, turn ownership, b
   const host = await person('desktop', url), guest = await person('mobile', url);
   const wst = f => f.evaluate(() => GLDebug.state());
   try {
+    // the host's device clock is 5 minutes slow (common on real phones/PCs): the game must follow the server's clock
+    await host.ctx.addInitScript(() => { const real = Date.now.bind(Date); Date.now = () => real() - 5 * 60 * 1000; });
+    await host.page.reload(); await host.page.click('[data-play]');
+    host.frame = await (await host.page.waitForSelector('[data-player] iframe')).contentFrame();
+    await host.frame.waitForFunction(() => !!window.GLDebug);
     await host.frame.click('[data-size="9"]');
     await host.frame.waitForSelector('#onlineBtn:not([hidden]):not([disabled])', { timeout: 15000 });
     await host.frame.click('#onlineBtn');

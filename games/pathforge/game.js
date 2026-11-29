@@ -23,7 +23,7 @@
   var state = null, history = [], actions = [], forge = false, hint = false, cursor = -1, busy = false, aiTimer = null;
   var mode = 'menu';             // menu | play | over | replay
   var match = { kind: 'ai', level: 'normal', names: ['You', 'AI'] };  // kind: ai | local | online
-  var online = null, myColor = 0, sending = false;
+  var online = null, myColor = 0, sending = false, clockOffset = 0, startTimer = null;
   var cells = [], prevStock = null, freshBlock = -1, moveLock = 0, lastReplay = null, rp = null, resultFrom = null;
   var board = $('board');
 
@@ -32,7 +32,8 @@
   function humanTurn() {
     if (!state || mode !== 'play' || state.winner !== null || busy) return false;
     if (isAI()) return state.turn === 0;
-    if (isOnline()) return online && online.status === 'playing' && state.turn === myColor && !sending && Date.now() >= (online.startsAt || 0);
+    // server clock, not this device's: phones and PCs are often a few minutes off
+    if (isOnline()) return online && online.status === 'playing' && state.turn === myColor && !sending && Date.now() + clockOffset >= (online.startsAt || 0);
     return true;
   }
   function activeMatch() { return mode === 'play' && state && state.winner === null && (actions.length > 0 || isOnline()); }
@@ -465,6 +466,10 @@
     var first = !online || online.matchNo !== room.matchNo;
     var prev = state;
     online = room; myColor = m.colors[room.you.seat]; sending = false;
+    if (room.serverTime) clockOffset = room.serverTime - Date.now();
+    clearTimeout(startTimer);
+    var wait = (room.startsAt || 0) - (Date.now() + clockOffset);
+    if (room.status === 'playing' && wait > 0) startTimer = setTimeout(function () { render(); }, wait + 30); // unlock the controls when the countdown ends
     var names = ['', ''];
     room.players.forEach(function (p) { names[m.colors[p.seat]] = p.id === room.you.id ? 'You' : p.name; });
     match = { kind: 'online', names: names };
