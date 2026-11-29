@@ -115,7 +115,7 @@ test('local 2 players: Cyan uses WASD, Magenta the arrows, one move per key pres
   assert.strictEqual((await st(f)).actions, 1);
   // race: Cyan straight up; Magenta sidesteps then down
   const seq = ['ArrowLeft', 'KeyW', 'ArrowDown', 'KeyW', 'ArrowDown', 'KeyW', 'ArrowDown', 'KeyW', 'ArrowDown', 'KeyW'];
-  for (const k of seq) { await f.press('#board', k); await f.waitForTimeout(180); if ((await st(f)).winner !== null) break; }
+  for (const k of seq) { await f.press('#board', k); await f.waitForTimeout(260); if ((await st(f)).winner !== null) break; }
   const s = await st(f);
   assert.strictEqual(s.winner, 0, JSON.stringify(s));
   assert.strictEqual(await f.textContent('#turn'), 'Game over');
@@ -152,7 +152,7 @@ test('replay: after a match it can be viewed step by step, downloaded as a file 
   const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 }, acceptDownloads: true });
   const { page, f, problems } = await open({ ctx });
   await start(f, 'human', 7);
-  for (const k of ['KeyW', 'ArrowLeft', 'KeyW', 'ArrowDown', 'KeyW', 'ArrowDown', 'KeyW', 'ArrowDown', 'KeyW', 'ArrowDown', 'KeyW']) { await f.press('#board', k); await f.waitForTimeout(170); }
+  for (const k of ['KeyW', 'ArrowLeft', 'KeyW', 'ArrowDown', 'KeyW', 'ArrowDown', 'KeyW', 'ArrowDown', 'KeyW', 'ArrowDown', 'KeyW']) { await f.press('#board', k); await f.waitForTimeout(260); }
   await f.waitForSelector('#result:not([hidden])');
   const rec = await f.evaluate(() => GLDebug.replay());
   assert.strictEqual(rec.format, 'wayblocker-replay'); assert.strictEqual(rec.winner, 0); assert.ok(rec.actions.length >= 9);

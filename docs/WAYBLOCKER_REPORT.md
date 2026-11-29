@@ -1,7 +1,7 @@
 # WAYBLOCKER: development report (2026-11-29)
 
 Upgrade of the existing **Pathforge** game into **WAYBLOCKER**. Only this game was changed, plus three small shared
-pieces it needs (listed under "Other files touched"). Branch: `feature/wayblocker`. Not deployed yet.
+pieces it needs (listed under "Other files touched"). **Live on https://gridlightarcade.games/games/pathforge/ since 2026-11-29.**
 
 ## 1. Development summary
 
@@ -97,7 +97,8 @@ All levels see only the public board; nothing in this game is hidden, so there i
 - **Reconnection:** the guest reloads mid-match and is back in the same match automatically.
 - **End of match:** played to the end, both devices show the same result and the online replay works.
 - **Disconnects:** a "your opponent disconnected" notice appears; the existing room system gives about 60 s to come back before forfeiting.
-- **Pending:** this has **not** run on the hosted server yet. The Render server redeploys itself when this branch is merged into `main` (its build filter includes `server/**` and the rules file). After that, the same online test must be run against `https://gridlight-mp.onrender.com`.
+- **Hosted server, after deploy:** the same two-browser test passed on the live site against `https://gridlight-mp.onrender.com`, with all 6 online tests passing (Tic Tac Toe and Chess included).
+- **Clock bug found and fixed:** the live run exposed a real bug. A device whose clock ran behind the server kept the Blocker button disabled after the countdown. The game now follows the server's clock, and the test runs the host with a clock 5 minutes slow.
 
 ## 6. Graphics report
 
@@ -143,10 +144,9 @@ What changed visually:
 
 ## 9. Remaining issues / not verified
 
-- **Online on the hosted server:** needs the merge to `main` (Render redeploys), then the online test against Render. Not done yet.
 - **Real devices:** no real phone or tablet tests (iPhone Safari, Android Chrome); everything above ran in desktop Chrome with emulation.
 - **Video:** in this run MP4 was verified only in Chrome. Safari and Firefox are expected to record MP4 or WebM respectively, but this was not tested.
-- **AdSense review:** you asked to avoid big changes during review. This is a large change to one game page (the URL is unchanged). Deploy timing is your decision.
+- **Live-network test runs:** on the live site, two browser tests each failed once and passed on reruns (3/3 for one of them). The cause was test timing under load; the test now waits longer between key presses.
 - **Expert "adapts to the player"** by evaluating each position, not by learning a player's style across games.
 - **No clocks or timers** in online matches (none existed before either).
 
@@ -159,7 +159,7 @@ What changed visually:
 | Board design | 9 | Equal cells, depth, glow |
 | Blocker design | 8 | Joined neon walls; cells, not edge walls (rules) |
 | Play zone UI | 9 | Fits every tested size; confirm dialog; disabled states |
-| Multiplayer | 8 | Full flow tested locally with two browsers; hosted server not yet |
+| Multiplayer | 9 | Full flow tested with two browsers on the live site and the hosted server |
 | Replay system | 9 | Viewer, MP4/WebM video, file, session-only storage |
 | Performance | 9 | Expert ≈0.1–0.35 s per move; no frame drops seen |
 | Mobile responsiveness | 7 | Fits and works; 9×9 cells small on 360 px; no real-device test |
@@ -168,7 +168,7 @@ What changed visually:
 ## 11. Final release status
 
 - **Development completed:** yes.
-- **Testing completed:** the automated suites pass (see the test log in the delivery message). Not covered: real devices, and the hosted online server.
-- **Pending external configuration:** none. The Render server redeploys from `main` automatically. Only the post-deploy online check is pending.
+- **Testing completed:** yes for automated tests, locally and on the live site with the hosted server. Not covered: real devices.
+- **Pending external configuration:** none.
 - **Remaining known bugs:** none confirmed.
-- **Ready for final production release:** **NO, not until** the branch is merged, the online test passes against the hosted Render server, and the game has been tried once on a real phone. After those three steps: yes.
+- **Released:** yes, live on 2026-11-29. The only remaining check is one real-phone play-through by the owner.
