@@ -119,7 +119,7 @@ test('neon: difficulty ramps and stays bounded', () => {
   assert.strictEqual(a.level, 1); assert.ok(!a.shards && !a.lasers);
   assert.ok(b.level > a.level && b.barSpeed > a.barSpeed && b.barEvery < a.barEvery);
   assert.ok(b.shards && b.lasers);
-  assert.ok(c.barEvery >= 0.2 && c.laserWarn >= 0.65 && c.shardEvery >= 0.9);
+  assert.ok(c.barEvery >= 0.2 && c.laserWarn >= 0.75 && c.shardEvery >= 0.9 && c.barSpeed <= ND.BAR_SPEED_MAX);
   assert.strictEqual(ND.score(12.34, 50), 173);
 });
 

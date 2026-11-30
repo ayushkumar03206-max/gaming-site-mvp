@@ -11,7 +11,7 @@ refuses to publish them until then. See `docs/GAME_CATALOG.md` and `docs/GAME_DE
 | Game | Genre | Highlights |
 |---|---|---|
 | **Pathforge** | Strategy / board | Cell-blocking race, BFS pathfinding with path-sealing prevention, AI (Easy/Normal/Hard), local 2-player |
-| **Neon Dodge** | Arcade / action | Telegraphed lasers, difficulty ramp, saved high score, relative-drag touch |
+| **RUSH ARENA** (was Neon Dodge) | Arcade / action | Telegraphed lasers, difficulty ramp, saved high score, relative-drag touch, sound + music |
 | **Chroma Shift** | Puzzle / brain | 30 generated levels that are always solvable, stars, hints, colour-blind symbols |
 | Highway Rush | Racing | 4-lane traffic that always leaves a reachable gap, coins, near misses, 3 difficulties |
 | Brick Breaker | Arcade | 8 levels, multi-hit and steel bricks, 4 power-ups, lives |

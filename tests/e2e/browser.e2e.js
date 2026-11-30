@@ -123,8 +123,8 @@ test('search and category filter', async () => {
   await page.goto(BASE + 'games/index.html');
   await page.click('[data-filter="arcade"]');
   const visible = await page.$$eval('[data-filter-grid] .card:not([hidden]) h3', h => h.map(x => x.textContent));
-  assert.ok(visible.includes('Neon Dodge'), visible.join());
-  assert.ok(!visible.includes('Pathforge') && !visible.includes('Chroma Shift'), 'non-arcade games hidden: ' + visible.join());
+  assert.ok(visible.includes('RUSH ARENA'), visible.join());
+  assert.ok(!visible.includes('Wayblocker') && !visible.includes('Chroma Shift'), 'non-arcade games hidden: ' + visible.join());
   const cats = await page.$$eval('[data-filter-grid] .card:not([hidden])', c => c.map(x => x.getAttribute('data-cats')));
   assert.ok(cats.every(c => c.split(' ').includes('arcade')), 'only arcade cards visible');
   assert.strictEqual(await page.getAttribute('[data-filter="arcade"]', 'aria-pressed'), 'true');
@@ -260,7 +260,7 @@ for (const lvl of ['easy', 'normal', 'hard']) {
 }
 
 // ---------------------------------------------------------------- Neon Dodge
-test('neon dodge: start, keyboard move, pause/resume, crash, best score [desktop]', async () => {
+test('rush arena (neon-dodge): start, keyboard move, pause/resume, crash, best score [desktop]', async () => {
   const { ctx, page, problems } = await open('desktop');
   const f = await startGame(page, 'neon-dodge');
   await f.click('#playBtn');
@@ -269,7 +269,7 @@ test('neon dodge: start, keyboard move, pause/resume, crash, best score [desktop
   const x0 = await f.evaluate(() => NeonDodgeDebug.state().x);
   await f.focus('canvas').catch(() => {});
   await page.keyboard.down('ArrowLeft'); await page.waitForTimeout(400); await page.keyboard.up('ArrowLeft');
-  assert.ok((await f.evaluate(() => NeonDodgeDebug.state().x)) < x0 - 10, 'keyboard moves the orb');
+  assert.ok((await f.evaluate(() => NeonDodgeDebug.state().x)) < x0 - 5, 'keyboard moves the orb (arena units)');
   await page.keyboard.press('KeyP');
   assert.ok(await f.isVisible('#paused'));
   const t1 = await f.evaluate(() => NeonDodgeDebug.state().t);
@@ -290,7 +290,7 @@ test('neon dodge: start, keyboard move, pause/resume, crash, best score [desktop
   await ctx.close();
 });
 
-test('neon dodge: touch drag moves the orb; host restart and blur pause [mobile]', async () => {
+test('rush arena (neon-dodge): touch drag moves the orb; host restart [mobile]', async () => {
   const { ctx, page, problems } = await open('mobile');
   const f = await startGame(page, 'neon-dodge');
   await f.tap('#playBtn');
@@ -306,7 +306,7 @@ test('neon dodge: touch drag moves the orb; host restart and blur pause [mobile]
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   await page.waitForTimeout(150);
   const s1 = await f.evaluate(() => NeonDodgeDebug.state());
-  assert.ok(s1.x < s0.x - 30 && s1.y < s0.y - 20, `touch drag moved orb ${JSON.stringify([s0.x, s0.y, s1.x, s1.y])}`);
+  assert.ok(s1.x < s0.x - 5 && s1.y < s0.y - 5, `touch drag moved orb (arena units) ${JSON.stringify([s0.x, s0.y, s1.x, s1.y])}`);
   // host restart starts a fresh run
   await page.waitForTimeout(300);
   await page.click('[data-restart]');

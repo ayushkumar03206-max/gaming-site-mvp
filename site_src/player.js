@@ -59,10 +59,21 @@
     });
     frame.src = src;
     el.appendChild(frame);
+    revealPlayer();
     timer = setTimeout(function () { if (!ready) fail('The game is taking too long to load. Check your connection and try again.'); }, TIMEOUT);
     if (window.GLRecordPlay) window.GLRecordPlay(slug);
   }
-  function focusGame() { try { if (frame) { frame.focus(); frame.contentWindow.focus(); } } catch (e) { /* ignore */ } }
+  // preventScroll: focusing the frame must not make the browser scroll the page by itself. That jump ignored the
+  // sticky site header, which then covered the top of the game (score, Pause button): RUSH ARENA audit BUG-01.
+  function focusGame() { try { if (frame) { frame.focus({ preventScroll: true }); frame.contentWindow.focus(); } } catch (e) { /* ignore */ } }
+  /** If the game box is not fully visible, scroll once so it sits just below the sticky header. */
+  function revealPlayer() {
+    var hdr = document.querySelector('.site-header'), top = hdr ? hdr.getBoundingClientRect().bottom : 0;
+    var r = el.getBoundingClientRect();
+    if (r.top >= top + 4 && r.bottom <= window.innerHeight) return;            // already fully in view: don't move anything
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollBy({ top: r.top - top - 12, behavior: reduce ? 'auto' : 'smooth' });
+  }
   function onReady() {
     ready = true; clearTimers(); show('none');
     if (restartBtn) restartBtn.disabled = false;

@@ -8,7 +8,7 @@ Status words: *Not Started*, *In Progress*, *Core Gameplay Complete*, *Multiplay
 | Game | Development | Single player | Local 2P | Online multiplayer | Status |
 |---|---|---|---|---|---|
 | Wayblocker (was Pathforge) | Upgraded 2026-11-29 | Yes (4 AI levels) | Yes | Yes (server adapter) | See docs/Wayblocker_REPORT.md |
-| Neon Dodge | Done (earlier batch, QA-audited) | Yes | – | Not started | Core Gameplay Complete |
+| RUSH ARENA (was Neon Dodge) | Upgraded 2026-11-30 | Yes | – | – (out of scope) | See docs/RUSH_ARENA_REPORT.md |
 | Chroma Shift | Done (earlier batch, QA-audited) | Yes | – | Not started | Core Gameplay Complete |
 | Highway Rush | Done | Yes | – | Not started | Core Gameplay Complete |
 | Brick Breaker | Done | Yes | – | Not started | Core Gameplay Complete |

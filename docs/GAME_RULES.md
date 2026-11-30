@@ -56,7 +56,7 @@ Both players get the same level/seed. Each player's moves (or input log) are sen
 them with the shared logic. Winner: Chroma Shift and Tile Fusion by score then fewer moves; Car Parking by fastest
 valid park. A timeout ends the challenge; unfinished players rank by progress.
 
-## Fruit Slice, Brick Breaker, Bubble Shooter, Neon Dodge (score competition): planned
+## Fruit Slice, Brick Breaker, Bubble Shooter, RUSH ARENA (score competition): planned
 
 Same seed and the same fixed duration. Scores count only if the server can verify them by replaying the input log
 with the shared logic; until a game's simulation is fully deterministic, results are shown as "unverified" and not

@@ -7,7 +7,7 @@ Tic Tac Toe and Chess (server on Render, see `DEPLOYMENT_GUIDE.md`).
 | # | Game | Slug | Category | Modes today | Rights record |
 |---|---|---|---|---|---|
 | 01 | Wayblocker (was Pathforge) | `pathforge` | Strategy | Solo vs AI (Easy/Normal/Hard/Expert), local 2P, online 2P, replays | approved (initial import) |
-| 02 | Neon Dodge | `neon-dodge` | Arcade | Solo | approved (initial import) |
+| 02 | RUSH ARENA (was Neon Dodge) | `neon-dodge` | Arcade | Solo, endless survival | approved (initial import) |
 | 03 | Chroma Shift | `chroma-shift` | Puzzle | Solo, 30 levels | approved (initial import) |
 | 04 | Highway Rush | `highway-rush` | Racing | Solo, 3 difficulties | approved by owner (2026-11-18) |
 | 05 | Brick Breaker | `brick-breaker` | Arcade | Solo, 8 levels | approved by owner (2026-11-18) |
