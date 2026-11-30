@@ -222,3 +222,13 @@ No real touch device was used.
     - The site's search test still expected the old name "Neon Dodge". It was updated and now passes.
     - Tile Fusion on the narrowest screen timed out once (a slow machine during the long run) and passed on rerun. That game isn't changed here.
 - **Stability test** (60 s of play): 61 FPS, our work per frame 0.53 ms on average and 0.9 ms at p95, at most 10 objects on screen.
+
+### Live release (2026-11-30)
+- **Deploy:** merged to `main` (09c3db4). The GitHub Pages deploy and CI both succeeded.
+- **BUG-01 on the live site** at 1142×686:
+  - The game's top is at y = 130, below the header (65), and its bottom at 664, inside 686.
+  - At the Pause button the browser finds the game, not "About". Screenshot: `docs/rush-arena/live-1142x686-playing.png`.
+- **RUSH ARENA browser tests on the live site:** 20 / 20.
+  - On the first run only the branding test failed, because of console noise from Google's ad frames (AdSense is active). The tests now ignore that noise and pass.
+  - Live stability: 61 FPS, our work per frame 0.77 ms on average and 1.6 ms at p95.
+- **Site tests on the live site:** 21 / 22 on the first run. The Rush Arena touch test timed out once while the ads were loading, then passed 2 / 2 on rerun.
