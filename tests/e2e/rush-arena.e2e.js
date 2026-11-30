@@ -7,7 +7,8 @@ const { chromium } = require('playwright-core');
 
 const BASE = (process.env.BASE_URL || 'http://localhost:8765/').replace(/\/?$/, '/');
 const CHANNEL = process.env.PW_CHANNEL || 'chrome';
-const AD_HOSTS = /^https:\/\/([a-z0-9-]+\.)*(googlesyndication\.com|doubleclick\.net|adtrafficquality\.google|google\.com\/recaptcha|googleadservices\.com|gstatic\.com)\//;
+const AD_HOSTS = /^https:\/\/([a-z0-9-]+\.)*(googlesyndication\.com|doubleclick\.net|adtrafficquality\.google|google\.com\/recaptcha|googleadservices\.com|gstatic\.com|withgoogle\.com)\//;
+const AD_CONSOLE = /Framing 'https:\/\/www\.google\.com\/'|googlesyndication|adsbygoogle/; // messages from Google's ad frames, not from the site
 const SIZES = [[1920, 1080], [1366, 768], [1280, 720], [1142, 686], [1024, 768], [768, 1024], [390, 844], [360, 800]];
 
 let browser;
@@ -21,7 +22,7 @@ async function open(opts = {}) {
   const page = await ctx.newPage();
   const problems = [];
   page.on('pageerror', e => problems.push('pageerror: ' + e.message));
-  page.on('console', m => { if (m.type() === 'error') problems.push('console: ' + m.text()); });
+  page.on('console', m => { if (m.type() === 'error' && !AD_CONSOLE.test(m.text())) problems.push('console: ' + m.text()); });
   page.on('requestfailed', r => { if (!AD_HOSTS.test(r.url())) problems.push('requestfailed: ' + r.url()); });
   await page.goto(BASE + 'games/neon-dodge/index.html');
   await page.click('[data-play]');
