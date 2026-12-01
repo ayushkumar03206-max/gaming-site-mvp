@@ -110,7 +110,7 @@ test('difficulty ladder: each level beats the one below it (short tournaments, b
   assert.ok(easyNormal.normal > easyNormal.easy, 'normal > easy ' + JSON.stringify(easyNormal));
   const normalHard = T.match('normal', 'hard', 4, 7).res;
   assert.ok(normalHard.hard > normalHard.normal, 'hard > normal ' + JSON.stringify(normalHard));
-  const hardExpert = T.match('hard', 'expert', 4, 7).res;
+  const hardExpert = T.match('hard', 'expert', 8, 7).res;           // fixed node budgets: same result every run (20-game run: 16-4)
   assert.ok(hardExpert.expert > hardExpert.hard, 'expert > hard ' + JSON.stringify(hardExpert));
 });
 
@@ -154,5 +154,61 @@ test('erasers: Hard/Expert AI erase a wall that blocks their own route; only leg
   for (const lv of ['easy', 'normal', 'hard', 'expert']) {
     const a = C.chooseAction(s, lv);
     assert.ok(C.isLegal(s, a), lv + ' chose a legal action ' + JSON.stringify(a));
+  }
+});
+
+// ---- 2026-12-01: Expert variety, repetition avoidance (owner's AI/draw report) ----
+function seeded(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+
+test('Expert: different rng seeds give a different move at least sometimes; the same seed gives the same move', () => {
+  let differs = 0;
+  for (const size of [7, 9]) {
+    let s = C.createState({ size });
+    for (let ply = 0; ply < 8; ply++) {
+      const opts = seed => ({ maxNodes: 3000, rng: seeded(seed) });
+      const a = C.expertAction(s, opts(1)), b = C.expertAction(s, opts(1));
+      assert.deepStrictEqual(a, b, 'same seed, same node budget: reproducible');
+      const moves = new Set([1, 2, 3, 4, 5, 6].map(seed => JSON.stringify(C.expertAction(s, opts(seed)))));
+      if (moves.size > 1) differs++;
+      for (const m of moves) assert.ok(C.isLegal(s, JSON.parse(m)), 'every choice is legal');
+      s = C.apply(s, a);
+      if (s.winner !== null) break;
+    }
+  }
+  assert.ok(differs >= 2, 'Expert varied its move in ' + differs + ' positions');
+});
+
+test('Expert: never picks a move that makes the same position a third time when another move exists', () => {
+  let s = C.createState({ size: 7 });
+  for (let i = 0; i < 4; i++) s = C.apply(s, C.chooseAction(s, 'hard', seeded(i)));
+  const a0 = C.expertAction(s, { maxNodes: 3000, rng: () => 0 });
+  const k = C.posKey(C.apply(s, a0));
+  const t = C.clone(s); t.hist = Object.assign({}, s.hist, { [k]: 2 });   // that position already happened twice
+  const a1 = C.expertAction(t, { maxNodes: 3000, rng: () => 0 });
+  assert.notDeepStrictEqual(a1, a0, 'the move that would repeat the position a third time is avoided');
+  assert.ok(C.seenCount(t, C.posKey(C.apply(t, a1))) < 2);
+});
+
+test('position history: counts every position of the game, survives clone, not used by search', () => {
+  let s = C.createState({ size: 7 });
+  const start = C.posKey(s);
+  s = C.apply(s, { type: 'move', to: 5 * 7 + 3 }); s = C.apply(s, { type: 'move', to: 1 * 7 + 3 });
+  s = C.apply(s, { type: 'move', to: 6 * 7 + 3 }); s = C.apply(s, { type: 'move', to: 0 * 7 + 3 });   // back to the start
+  assert.strictEqual(C.seenCount(s, start), 2, 'start position seen twice');
+  assert.strictEqual(C.posKey(s), start);
+  assert.strictEqual(C.seenCount(C.clone(s), start), 2);
+});
+
+test('Expert vs Expert (small budget) on both boards: no position three times by choice, games finish without a draw', () => {
+  for (const size of [7, 9]) {
+    for (const seed of [11, 12]) {
+      const rng = seeded(seed); let s = C.createState({ size }), triple = 0;
+      while (s.winner === null) {
+        s = C.apply(s, C.chooseAction(s, 'expert', rng, { maxNodes: 1500 }));
+        if (C.seenCount(s, C.posKey(s)) >= 3) triple++;
+      }
+      assert.strictEqual(triple, 0, size + 'x' + size + ' seed ' + seed + ': a position came up 3 times');
+      assert.notStrictEqual(s.winner, 'draw', size + 'x' + size + ' seed ' + seed + ' ended in a draw after ' + s.ply + ' turns');
+    }
   }
 });

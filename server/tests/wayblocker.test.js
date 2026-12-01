@@ -90,3 +90,12 @@ test('wayblocker: the server accepts erasers, checks them and never refunds the 
   assert.strictEqual(pub.hw[15], 0);
   assert.deepStrictEqual(pub.actions[1], { type: 'erase', o: 'h', at: 15 });
 });
+
+test('wayblocker: the server tracks position history but never sends it to players', () => {
+  const { rm, clock } = setup();
+  const s = room(rm, clock, { size: 7 });
+  const m = s.room.match;
+  assert.ok(W.applyAction(m, 0, { type: 'move', to: 5 * 7 + 3 }).ok);
+  assert.ok(m.game.hist && Object.keys(m.game.hist).length === 2, 'start + one move');
+  assert.ok(!('hist' in W.publicState(m)));
+});
