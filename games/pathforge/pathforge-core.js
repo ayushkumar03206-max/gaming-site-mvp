@@ -62,7 +62,7 @@
     return {
       size: s.size, hw: s.hw.slice(), vw: s.vw.slice(), sparks: s.sparks.slice(), pawns: s.pawns.slice(),
       goals: s.goals.slice(), stock: s.stock.slice(), maxWalls: s.maxWalls || MAX_WALLS, erasers: (s.erasers || [0, 0]).slice(), turn: s.turn, winner: s.winner, ply: s.ply,
-      maxPly: s.maxPly, last: s.last
+      maxPly: s.maxPly, last: s.last, hist: s.hist
     };
   }
 
@@ -213,9 +213,23 @@
     return n;
   }
   /* Returns a NEW state. Throws on illegal actions. */
+  /** A key for "the same position": pawns, walls, sparks, stock, erasers and whose turn it is. */
+  function posKey(s) {
+    return s.pawns[0] + ',' + s.pawns[1] + '|' + s.hw.join('') + '|' + s.vw.join('') + '|' + s.sparks.join('') + '|' +
+      s.stock[0] + ',' + s.stock[1] + '|' + (s.erasers ? s.erasers[0] + ',' + s.erasers[1] : '') + '|' + s.turn;
+  }
+  /** How many times this position has already occurred in the game (state.hist counts every position played). */
+  function seenCount(s, key) { return s.hist && s.hist[key] || 0; }
   function apply(s, a) {
     if (!isLegal(s, a)) throw new Error('Illegal action: ' + JSON.stringify(a));
-    return applyTo(clone(s), a, s.turn);
+    var n = applyTo(clone(s), a, s.turn);
+    // position history (2026-12-01): copied on real moves only, so the AI can avoid going round in circles
+    var h = {}, k;
+    if (s.hist) for (k in s.hist) h[k] = s.hist[k];
+    else h[posKey(s)] = 1;                                   // the starting position counts once
+    k = posKey(n); h[k] = (h[k] || 0) + 1;
+    n.hist = h;
+    return n;
   }
   // search only: the action is already known to be legal
   function applyFast(s, a) { return applyTo(clone(s), a, s.turn); }
@@ -248,8 +262,17 @@
   }
 
   // Candidate actions: all moves + walls cutting the opponent's shortest route (wide: also steps next to them).
+  /** Moves that bring the runner closer to its goal (2026-12-01: no AI level ever steps backward or wastes a turn).
+   *  When every forward step is blocked (rival in the way), the moves that lose the least are kept. */
+  function goodMoves(s, p) {
+    if (p == null) p = s.turn;
+    var t = moveTargets(s, p); if (!t.length) return t;
+    var dm = distField(s, p), best = Infinity;
+    t.forEach(function (x) { if (dm[x] < best) best = dm[x]; });
+    return t.filter(function (x) { return dm[x] === best; });
+  }
   function candidates(s, wide) {
-    var p = s.turn, acts = moveTargets(s).map(function (t) { return { type: 'move', to: t }; });
+    var p = s.turn, acts = goodMoves(s).map(function (t) { return { type: 'move', to: t }; });
     if (s.stock[p] > 0) {
       var o = 1 - p, path = [s.pawns[o]].concat(bfs(s, o).path), seen = {};
       var steps = [];
@@ -339,7 +362,8 @@
     return out;
   }
   // tuned with tools/tune.js (Expert vs Hard tournaments)
-  var TUNE = { lead: 30, stockBase: 45, stockClose: 0, spark: 2, minGain: 1, width7: 7, width9: 6, eraser: 40, eraseGain: 2 };
+  var TUNE = { lead: 30, stockBase: 45, stockClose: 0, spark: 2, minGain: 1, width7: 7, width9: 6, eraser: 40, eraseGain: 2,
+    progress: 3, repeat: 40, repeat3: 5000, margin: 3 };
   function evaluateX(s, me) {
     if (s.winner === me) return 100000 - s.ply;
     if (s.winner === 1 - me) return -100000 + s.ply;
@@ -355,6 +379,9 @@
       if (m < best) best = m;
     }
     if (best < 3) v += (3 - best) * TUNE.spark;
+    // progress (2026-12-01): when nothing else separates two positions, prefer being closer to the goal, so the
+    // AI walks forward instead of stepping back and forth
+    v += (s.size * 2 - dm) * TUNE.progress;
     return v;
   }
   function searchCandidates(s, maxWalls) {
@@ -374,7 +401,8 @@
           arr[w.at] = p + 1;
           var gain = dist(s, o) - d0o - (dist(s, p) - d0m);
           arr[w.at] = 0;
-          if (gain >= TUNE.minGain) scored.push({ type: 'block', o: w.o, at: w.at, k: gain });
+          // a rival 1-2 steps from winning: every wall on its route is worth a look, even one that costs us a step too
+          if (gain >= TUNE.minGain || d0o <= 2) scored.push({ type: 'block', o: w.o, at: w.at, k: d0o <= 2 ? Math.max(gain, 1) + 2 : gain });
         });
       });
       scored.sort(function (a, b) { return b.k - a.k; });
@@ -391,9 +419,11 @@
     opts = opts || {};
     var budget = opts.timeMs || (s.size === 9 ? 900 : 600), deadline = Date.now() + budget;
     var maxDepth = opts.maxDepth || 8, width = opts.width || (s.size === 9 ? TUNE.width9 : TUNE.width7);
+    var maxNodes = opts.maxNodes || 0;                       // tournaments: a fixed node budget makes games reproducible
+    var rng = opts.rng || Math.random, me = s.turn;
     var nodes = 0, timeUp = false;
     function negamax(n, depth, alpha, beta) {
-      if ((++nodes & 255) === 0 && Date.now() > deadline) timeUp = true;
+      if ((++nodes & 255) === 0 && (maxNodes ? nodes > maxNodes : Date.now() > deadline)) timeUp = true;
       if (timeUp) return 0;
       if (n.winner !== null || depth === 0) return evaluateX(n, n.turn);
       var acts = searchCandidates(n, width), best = -Infinity;
@@ -406,27 +436,51 @@
       }
       return best;
     }
-    var rootActs = searchCandidates(s, width + 2), bestAct = rootActs[0], bestDepth = 0;
+    // at the root only forward moves are offered (no backward / wasted steps); walls and erasers as usual
+    var fwd = goodMoves(s), rootActs = searchCandidates(s, width + 2).filter(function (a) { return a.type !== 'move' || fwd.indexOf(a.to) >= 0; });
+    if (!rootActs.length) rootActs = searchCandidates(s, width + 2);
+    var bestAct = rootActs[0], bestDepth = 0, bestScores = null;
+    // repetition (2026-12-01): a move that recreates an earlier position costs points; making the same position a
+    // third time costs a lot, so another move is chosen whenever one exists
+    function repPenalty(a) {
+      var c = seenCount(s, posKey(applyFast(s, a)));
+      return c >= 2 ? TUNE.repeat3 : c * TUNE.repeat;
+    }
+    var pen = rootActs.map(repPenalty), penOf = function (a) { return pen[rootActs0.indexOf(a)]; }, rootActs0 = rootActs.slice();
     for (var depth = 1; depth <= maxDepth; depth++) {
-      var alpha = -Infinity, beta = Infinity, cur = null, curVal = -Infinity, scores = [];
+      var beta = Infinity, cur = null, curVal = -Infinity, scores = [];
       for (var i = 0; i < rootActs.length; i++) {
-        var v = -negamax(applyFast(s, rootActs[i]), depth - 1, -beta, -alpha);
+        // window kept TUNE.margin below the best so far, so every near-best move gets an exact score
+        var lo = curVal === -Infinity ? -Infinity : curVal - TUNE.margin - 1;
+        var raw = -negamax(applyFast(s, rootActs[i]), depth - 1, -beta, -(lo + penOf(rootActs[i])));
         if (timeUp) break;
+        var v = Math.abs(raw) > 50000 ? raw : raw - penOf(rootActs[i]);
         scores.push({ a: rootActs[i], v: v });
         if (v > curVal) { curVal = v; cur = rootActs[i]; }
-        if (v > alpha) alpha = v;
       }
       if (timeUp) break;
-      bestAct = cur; bestDepth = depth;
+      bestAct = cur; bestDepth = depth; bestScores = scores;
       scores.sort(function (a, b) { return b.v - a.v; });
       rootActs = scores.map(function (x) { return x.a; });
       if (Math.abs(curVal) > 50000) break; // forced win/loss found
     }
-    expertAction.lastInfo = { depth: bestDepth, nodes: nodes };
+    // variety (2026-12-01): pick at random among the moves scoring within TUNE.margin of the best, so Expert does not
+    // repeat the same game every time. A forced win is always taken.
+    if (bestScores && bestScores.length > 1 && Math.abs(bestScores[0].v) < 50000) {
+      var top = bestScores[0].v, near = bestScores.filter(function (x) { return x.v >= top - TUNE.margin; });
+      bestAct = near[Math.floor(rng() * near.length)].a;
+    }
+    expertAction.lastInfo = { depth: bestDepth, nodes: nodes, me: me };
     var a = bestAct;
     return a.type === 'move' ? { type: 'move', to: a.to } : a.type === 'block' || a.type === 'erase' ? { type: a.type, o: a.o, at: a.at } : { type: 'pass' };
   }
 
+  /** Can the player to move win with a single step right now? */
+  function winsNow(s) {
+    var t = moveTargets(s), g = s.goals[s.turn];
+    for (var i = 0; i < t.length; i++) if (Math.floor(t[i] / s.size) === g) return true;
+    return false;
+  }
   function chooseAction(s, level, rng, opts) {
     rng = rng || Math.random;
     var me = s.turn, acts;
@@ -435,40 +489,44 @@
     for (var i = 0; i < moves.length; i++) {
       if (Math.floor(moves[i] / s.size) === s.goals[me]) return { type: 'move', to: moves[i] };
     }
-    if (level === 'expert') return expertAction(s, opts);
+    var eo = {}, k; for (k in (opts || {})) eo[k] = opts[k]; eo.rng = rng;
+    if (level === 'expert') return expertAction(s, eo);
+    // Hard (2026-12-01): the Expert search, but only 3 moves deep and with a shorter budget. Clearly stronger than
+    // Normal, clearly weaker than Expert (see tools/wayblocker-tournament.js).
+    if (level === 'hard') {
+      eo.maxDepth = 3; if (!eo.maxNodes) eo.timeMs = eo.timeMs || (s.size === 9 ? 450 : 300);
+      else eo.maxNodes = Math.round(eo.maxNodes / 3);
+      return expertAction(s, eo);
+    }
     if (level === 'easy') {
-      var path = bfs(s, me).path, roll = rng();
-      if (roll < 0.12 && s.stock[me] > 0) {
-        var bl = candidates(s, false).filter(function (a) { return a.type === 'block'; });
+      // Easy: always walks a shortest route (never backward), places a wall only now and then and only one that
+      // really slows the rival down, never uses erasers. Its weakness is that it hardly defends.
+      var fwd = goodMoves(s);
+      if (s.stock[me] > 0 && rng() < 0.1) {
+        var d0 = dist(s, 1 - me), bl = candidates(s, false).filter(function (a) {
+          if (a.type !== 'block') return false;
+          var arr = a.o === 'h' ? s.hw : s.vw; arr[a.at] = me + 1; var g = dist(s, 1 - me) - d0; arr[a.at] = 0;
+          return g >= 2;
+        });
         if (bl.length) return bl[Math.floor(rng() * bl.length)];
       }
-      if (roll < 0.75 && path.length && moves.indexOf(path[0]) >= 0) return { type: 'move', to: path[0] };
-      acts = moves.length ? moves.map(function (t) { return { type: 'move', to: t }; }) : legalActions(s);
+      if (fwd.length) return { type: 'move', to: fwd[Math.floor(rng() * fwd.length)] };
+      acts = legalActions(s);
       return acts[Math.floor(rng() * acts.length)];
     }
-    acts = candidates(s, level === 'hard');
-    if (level === 'hard') {
-      var scored = acts.map(function (a) {
-        var n = applyFast(s, a);
-        if (n.winner !== null) return { a: a, v: evaluate(n, me) };
-        var worst = Infinity, replies = candidates(n, true);
-        for (var j = 0; j < replies.length; j++) {
-          var v = evaluate(applyFast(n, replies[j]), me);
-          if (v < worst) worst = v;
-        }
-        return { a: a, v: worst + rng() * 0.5 };
-      });
-      return pickBest(scored, rng);
-    }
-    // normal: one ply + a little noise so games differ
+    acts = candidates(s, true);
+    // normal: one ply + a little noise so games differ. Basic safety (2026-12-01): never hand the rival a win on its
+    // very next move when some other action avoids it.
+    var safe = acts.filter(function (a) { var n = applyFast(s, a); return n.winner !== null || !winsNow(n); });
+    if (safe.length) acts = safe;
     return pickBest(acts.map(function (a) { return { a: a, v: evaluate(applyFast(s, a), me) + rng() * 2 }; }), rng);
   }
 
   var api = {
     createState: createState, clone: clone, bfs: bfs, dist: dist, moveTargets: moveTargets, wallBetween: wallBetween,
-    canWall: canWall, canBlock: canBlock, canErase: canErase, eraseTargets: eraseTargets, ERASERS: ERASERS, wallTargets: wallTargets, blockTargets: blockTargets, wallsCutting: wallsCutting,
+    canWall: canWall, canBlock: canBlock, goodMoves: goodMoves, canErase: canErase, eraseTargets: eraseTargets, ERASERS: ERASERS, wallTargets: wallTargets, blockTargets: blockTargets, wallsCutting: wallsCutting,
     legalActions: legalActions, isLegal: isLegal, apply: apply, evaluate: evaluate, chooseAction: chooseAction,
-    rc: rc, idx: idx, slot: slot, evaluateX: evaluateX, shortestRouteCells: shortestRouteCells, expertAction: expertAction,
+    rc: rc, idx: idx, slot: slot, evaluateX: evaluateX, posKey: posKey, seenCount: seenCount, shortestRouteCells: shortestRouteCells, expertAction: expertAction,
     LEVELS: ['easy', 'normal', 'hard', 'expert'], TUNE: TUNE, RULES: 'walls', MAX_WALLS: MAX_WALLS, wallsFor: wallsFor
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

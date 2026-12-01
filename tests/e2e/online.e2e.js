@@ -78,7 +78,6 @@ test('online tic tac toe: create, join by code, ready, start, play to a win, rem
     await guest.frame.fill('input[name=roomId]', code.toLowerCase());
     await guest.frame.fill('input[name=name]', 'Guest Player');
     await guest.frame.click('form[data-mp-form=join] button[type=submit]');
-    await guest.frame.waitForSelector('[data-mp-code]');
 
     // easy invite: nobody presses Ready or Start for the first match; it starts as soon as the friend is in
 
