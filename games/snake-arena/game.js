@@ -130,10 +130,15 @@
   function draw() {
     ctx.fillStyle = '#081210'; ctx.fillRect(0, 0, view.W, view.H);
     var size = cell * 20;
-    ctx.fillStyle = '#0d1f1a'; ctx.fillRect(ox, oy, size, size);
-    ctx.fillStyle = 'rgba(255,255,255,.025)';
+    // board (2026-12-01): a two-tone lawn checkerboard inside a rounded hedge frame
+    var fr = Math.max(4, cell * 0.45);
+    ctx.fillStyle = deadFlash > 0 ? '#ff4d6d' : '#1f5a45'; ctx.beginPath(); roundRect(ox - fr, oy - fr, size + fr * 2, size + fr * 2, fr * 1.6); ctx.fill();
+    ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); roundRect(ox - fr * 0.4, oy - fr * 0.4, size + fr * 0.8, size + fr * 0.8, fr); ctx.fill();
+    ctx.fillStyle = '#153a2c'; ctx.fillRect(ox, oy, size, size);
+    ctx.fillStyle = '#1a4535';
     for (var y = 0; y < 20; y++) for (var x = (y % 2); x < 20; x += 2) ctx.fillRect(ox + x * cell, oy + y * cell, cell, cell);
-    ctx.strokeStyle = deadFlash > 0 ? '#ff4d6d' : '#2f6b5a'; ctx.lineWidth = 3; ctx.strokeRect(ox - 1.5, oy - 1.5, size + 3, size + 3);
+    var lv = ctx.createRadialGradient(ox + size / 2, oy + size / 2, size * 0.2, ox + size / 2, oy + size / 2, size * 0.75);
+    lv.addColorStop(0, 'rgba(255,255,255,.03)'); lv.addColorStop(1, 'rgba(0,0,0,.25)'); ctx.fillStyle = lv; ctx.fillRect(ox, oy, size, size);
     if (!g) return;
     if (vs) return drawVs(size);
     // interpolate head position for smooth motion between ticks
@@ -142,7 +147,13 @@
       ctx.fillStyle = 'rgba(238,240,255,.85)'; ctx.font = '800 ' + Math.round(cell * 1.2) + 'px system-ui, sans-serif'; ctx.textAlign = 'center';
       ctx.fillText('Get ready…', ox + size / 2, oy + size * 0.3);
     }
-    if (g.food) { ctx.fillStyle = '#ff4d6d'; ctx.beginPath(); ctx.arc(ox + (g.food.x + 0.5) * cell, oy + (g.food.y + 0.5) * cell, cell * 0.36, 0, 6.283); ctx.fill(); ctx.fillStyle = '#3ddc84'; ctx.fillRect(ox + (g.food.x + 0.5) * cell - 1, oy + g.food.y * cell + cell * 0.08, 2, cell * 0.2); }
+    if (g.food) {
+      var fx = ox + (g.food.x + 0.5) * cell, fy = oy + (g.food.y + 0.5) * cell;
+      ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(fx + cell * 0.06, fy + cell * 0.3, cell * 0.3, cell * 0.1, 0, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#ff4d6d'; ctx.beginPath(); ctx.arc(fx, fy, cell * 0.36, 0, 6.283); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.45)'; ctx.beginPath(); ctx.arc(fx - cell * 0.12, fy - cell * 0.12, cell * 0.1, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#3ddc84'; ctx.fillRect(fx - 1, oy + g.food.y * cell + cell * 0.08, 2, cell * 0.2);
+    }
     if (g.bonus) { var pulse = 0.38 + 0.06 * Math.sin(performance.now() / 120); ctx.fillStyle = g.bonus.ttl < 12 && Math.floor(performance.now() / 150) % 2 ? 'rgba(255,210,63,.4)' : '#ffd23f'; ctx.beginPath(); ctx.arc(ox + (g.bonus.x + 0.5) * cell, oy + (g.bonus.y + 0.5) * cell, cell * pulse, 0, 6.283); ctx.fill(); }
     var n = g.body.length;
     for (var i = n - 1; i >= 0; i--) {

@@ -16,9 +16,19 @@ body { overflow: auto; }
 .card .in { position: absolute; inset: 0; transition: transform .35s; transform-style: preserve-3d; }
 .card.up .in, .card.matched .in { transform: rotateY(180deg); }
 .card .face { position: absolute; inset: 0; border-radius: 12px; backface-visibility: hidden; -webkit-backface-visibility: hidden; display: grid; place-items: center; }
-.card .back { background: linear-gradient(135deg, #2b2066, #3b1f5e); border: 2px solid #4a3a8f; }
-.card .back::after { content: ""; width: 38%; aspect-ratio: 1; border-radius: 50%; border: 3px solid rgba(182, 109, 255, .5); }
-.card .front { background: #f4f2ff; transform: rotateY(180deg); border: 2px solid #d7d0ff; }
+/* card backs (2026-12-01): a printed playing-card look: diagonal lattice, inset border, a centre emblem, shadow */
+.card .face { box-shadow: 0 6px 14px rgba(0, 0, 0, .35); }
+.card .back { border: 2px solid #5a48a8; overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, .10), transparent 60%),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, .06) 0 2px, transparent 2px 12px),
+    repeating-linear-gradient(-45deg, rgba(255, 255, 255, .06) 0 2px, transparent 2px 12px),
+    linear-gradient(160deg, #3a2a8a, #24185c 60%, #1b1246); }
+.card .back::before { content: ""; position: absolute; inset: 7%; border-radius: 8px; border: 1.5px solid rgba(214, 196, 255, .45); }
+.card .back::after { content: ""; width: 34%; aspect-ratio: 1; transform: rotate(45deg); border-radius: 18%;
+  background: linear-gradient(135deg, #ffd86b, #ff9d3a); box-shadow: 0 0 0 3px rgba(36, 24, 92, .9), 0 0 0 5px rgba(255, 216, 107, .6), 0 0 16px rgba(255, 190, 80, .45); }
+.card:hover:not(.up):not(.matched) .back { border-color: #8f7bff; }
+.card .front { background: linear-gradient(180deg, #ffffff, #f0edff); transform: rotateY(180deg); border: 2px solid #d7d0ff; }
 .card .front svg { width: 72%; height: 72%; }
 .card.matched .front { background: #e6fff1; border-color: #3ddc84; opacity: .75; }
 .card:focus-visible { outline: 3px solid #ffe066; outline-offset: 3px; border-radius: 12px; }

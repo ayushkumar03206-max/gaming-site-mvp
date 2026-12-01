@@ -5,7 +5,17 @@
   K.init('Chess');
   if (!C) { K.fail('Chess could not start.'); return; }
 
-  var GLYPH = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
+  // Piece drawings (2026-12-01): drawn as SVG so they look the same on every phone and computer
+  // (font chess symbols differ per device and some phones show them as emoji).
+  var PIECE_SVG = {
+    p: '<path d="M22.5 9.5a4.6 4.6 0 0 0-3.7 7.4 7 7 0 0 0-2.9 5.7c0 2.3 1.1 4.3 2.8 5.6-3.6 1.3-6.2 5.4-6.2 10.8h20c0-5.4-2.6-9.5-6.2-10.8a7 7 0 0 0 2.8-5.6 7 7 0 0 0-2.9-5.7 4.6 4.6 0 0 0-3.7-7.4z"/>',
+    r: '<path d="M11 37h23v-3.5H11zM13.5 33.5l1.5-3h15l1.5 3zM15 30.5V18h15v12.5z"/><path d="M12.5 18V12h4v2.5h3.5V12h5v2.5h3.5V12h4v6z" /><path class="ln" d="M14.5 18h16M15 30.5h15"/>',
+    n: '<path d="M22 10c10.5 1 16.5 8 16 27H15c0-9 10-6.5 8-21"/><path d="M24 18c.4 2.9-5.5 7.4-8 9-3 2-2.8 4.3-5 4-1-.9 1.4-3 0-3-1 0 .2 1.2-1 2-1 0-4 1-4-4 0-2 6-12 6-12s1.9-1.9 2-3.5c-.7-1-.5-2-.5-3 1-1 3 2.5 3 2.5h2s.8-2 2.5-3c1 0 1 3 1 3"/><circle class="eye" cx="12" cy="20.5" r="1.1"/>',
+    b: '<path d="M9 36c3.4-1 10.1.4 13.5-2 3.4 2.4 10.1 1 13.5 2 0 0 1.6.5 3 2-.7 1-1.6 1-3 .5-3.4-1-10.1.5-13.5-1-3.4 1.5-10.1 0-13.5 1-1.4.5-2.3.5-3-.5 1.4-1.9 3-2 3-2z"/><path d="M15 32c2.5 2.5 12.5 2.5 15 0 .5-1.5 0-2 0-2 0-2.5-2.5-4-2.5-4 5.5-1.5 6-11.5-5-15.5-11 4-10.5 14-5 15.5 0 0-2.5 1.5-2.5 4 0 0-.5.5 0 2z"/><circle cx="22.5" cy="8" r="2.5"/><path class="ln" d="M17.5 26h10M15 30h15M22.5 15.5v5M20 18h5"/>',
+    q: '<path d="M9 26c8.5-1.5 21-1.5 27 0l2.5-12.5L31 25l-.3-14.1-5.2 13.6-3-14.5-3 14.5-5.2-13.6L14 25 6.5 13.5z"/><path d="M9 26c0 2 1.5 2 2.5 4 1 1.5 1 1 .5 3.5-1.5 1-1.5 2.5-1.5 2.5-1.5 1.5.5 2.5.5 2.5 6.5 1 16.5 1 23 0 0 0 1.5-1 0-2.5 0 0 .5-1.5-1-2.5-.5-2.5-.5-2 .5-3.5 1-2 2.5-2 2.5-4-8.5-1.5-18.5-1.5-27 0z"/><circle cx="6" cy="12" r="2"/><circle cx="14" cy="9" r="2"/><circle cx="22.5" cy="8" r="2"/><circle cx="31" cy="9" r="2"/><circle cx="39" cy="12" r="2"/><path class="ln" d="M11.5 30c3.5-1 18.5-1 22 0M12 33.5c6-1 15-1 21 0"/>',
+    k: '<path class="ln" d="M22.5 11.6V6M20 8h5"/><path d="M22.5 25s4.5-7.5 3-10.5c0 0-1-2.5-3-2.5s-3 2.5-3 2.5c-1.5 3 3 10.5 3 10.5"/><path d="M11.5 37c5.5 3.5 15.5 3.5 21 0v-7s9-4.5 6-10.5c-4-6.5-13.5-3.5-16 4V27v-3.5c-3.5-7.5-13-10.5-16-4-3 6 5 10 5 10z"/><path class="ln" d="M11.5 30c5.5-3 15.5-3 21 0M11.5 33.5c5.5-3 15.5-3 21 0M11.5 37c5.5-3 15.5-3 21 0"/>'
+  };
+  function pieceHtml(t) { return '<svg class="pc" viewBox="0 0 45 45" aria-hidden="true">' + PIECE_SVG[t] + '</svg>'; }
   var NAMES = { k: 'king', q: 'queen', r: 'rook', b: 'bishop', n: 'knight', p: 'pawn' };
   var opp = K.load('gl_chess_opp', 'ai'), level = K.load('gl_chess_level', 2), human = K.load('gl_chess_color', 'w');
   var g = null, mode = 'title', sel = null, targets = [], lastMove = null, flipped = false, aiTimer = null, pendingPromo = null, focusSq = 'e2', resigned = null;
@@ -36,7 +46,7 @@
     var st = C.status(g), kingInCheck = st.check ? findKing(g.turn) : null;
     Object.keys(squares).forEach(function (a) {
       var p = C.pieceAt(g, a), el = squares[a];
-      el.textContent = p ? GLYPH[p.toLowerCase()] : '';
+      var want = p || ''; if (el._p !== want) { el.innerHTML = p ? pieceHtml(p.toLowerCase()) : ''; el._p = want; }
       el.classList.toggle('w', !!p && C.color(p) === 'w'); el.classList.toggle('b', !!p && C.color(p) === 'b');
       el.classList.toggle('sel', sel === a);
       el.classList.toggle('tgt', targets.indexOf(a) >= 0); el.classList.toggle('cap', targets.indexOf(a) >= 0 && !!p);

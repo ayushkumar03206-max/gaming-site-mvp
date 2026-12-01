@@ -91,10 +91,14 @@
   }
   function txt(x, y, t, c, r) { ctx.fillStyle = c; ctx.font = '900 ' + (r * 1.05).toFixed(2) + 'px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(t, x, y + r * 0.08); }
 
+  var fieldBg = null;
   function draw() {
     ctx.fillStyle = '#0b0a1f'; ctx.fillRect(0, 0, view.W, view.H);
     ctx.save(); ctx.translate(OX, OY); ctx.scale(S, S);
-    ctx.fillStyle = '#141236'; ctx.fillRect(0, 0, B.W, B.H);
+    // framed playfield (2026-12-01)
+    ctx.fillStyle = '#2b2f66'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(-1.6, -1.6, B.W + 3.2, B.H + 3.2, 2.4) : ctx.rect(-1.6, -1.6, B.W + 3.2, B.H + 3.2); ctx.fill();
+    if (!fieldBg) { fieldBg = ctx.createLinearGradient(0, 0, 0, B.H); fieldBg.addColorStop(0, '#1b1846'); fieldBg.addColorStop(1, '#0f0d29'); }
+    ctx.fillStyle = fieldBg; ctx.fillRect(0, 0, B.W, B.H);
     if (g) {
       ctx.fillStyle = '#211d4d'; ctx.fillRect(0, 0, B.W, g.ceil * B.ROW_H); // lowered ceiling
       ctx.strokeStyle = 'rgba(255,77,109,.5)'; ctx.setLineDash([2, 2]); ctx.lineWidth = 0.5; ctx.beginPath(); ctx.moveTo(0, B.LINE_Y); ctx.lineTo(B.W, B.LINE_Y); ctx.stroke(); ctx.setLineDash([]);

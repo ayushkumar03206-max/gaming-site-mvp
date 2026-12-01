@@ -88,18 +88,42 @@
   }
 
   function laneX(l) { return roadX + (l + 0.5) * LW; }
+  var roadGrad = null;
   function draw() {
     var W = view.W, H = view.H;
     ctx.save();
     if (shake > 0) ctx.translate((Math.random() - 0.5) * 10 * shake, (Math.random() - 0.5) * 10 * shake);
-    // verges
-    ctx.fillStyle = '#1d3b2a'; ctx.fillRect(-20, -20, W + 40, H + 40);
-    ctx.fillStyle = '#244a34';
-    for (var y = -CL * 2 + (scroll % (CL * 2)); y < H; y += CL * 2) { ctx.fillRect(0, y, roadX - 8, CL); ctx.fillRect(roadX + roadW + 8, y, W, CL); }
-    // road
-    ctx.fillStyle = '#2b2f3a'; ctx.fillRect(roadX, -20, roadW, H + 40);
-    ctx.fillStyle = '#e9e9e9'; ctx.fillRect(roadX - 6, -20, 4, H + 40); ctx.fillRect(roadX + roadW + 2, -20, 4, H + 40);
-    ctx.fillStyle = 'rgba(255,255,255,.55)';
+    // verges (2026-12-01): mown grass stripes, red/white kerbs, a crash barrier and roadside trees, all scrolling
+    ctx.fillStyle = '#20452f'; ctx.fillRect(-20, -20, W + 40, H + 40);
+    ctx.fillStyle = '#27523a';
+    for (var y = -CL * 2 + (scroll % (CL * 2)); y < H; y += CL * 2) { ctx.fillRect(-20, y, roadX - 4, CL); ctx.fillRect(roadX + roadW + 24, y, W, CL); }
+    var kw = 10, ky0 = -CL + (scroll % (CL / 2));
+    for (var ky = ky0, kn = 0; ky < H + CL; ky += CL / 4, kn++) {
+      ctx.fillStyle = kn % 2 ? '#e8e8e8' : '#d83a3a';
+      ctx.fillRect(roadX - kw, ky, kw, CL / 4); ctx.fillRect(roadX + roadW, ky, kw, CL / 4);
+    }
+    ctx.fillStyle = '#9aa1ad'; ctx.fillRect(roadX - kw - 9, -20, 4, H + 40); ctx.fillRect(roadX + roadW + kw + 5, -20, 4, H + 40);
+    ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(roadX - kw - 5, -20, 2, H + 40); ctx.fillRect(roadX + roadW + kw + 9, -20, 2, H + 40);
+    var TS = CL * 1.6, t0 = Math.floor(-scroll / TS) - 1;
+    for (var ti = t0; ti * TS + scroll < H + TS; ti++) {
+      var ty = ti * TS + scroll, seed = ((ti * 9301 + 49297) % 233280 + 233280) % 233280 / 233280;
+      [[roadX - kw - 28 - seed * Math.max(0, roadX - kw - 60), 0], [roadX + roadW + kw + 28 + (1 - seed) * Math.max(0, W - roadX - roadW - kw - 60), 1]].forEach(function (t) {
+        if (t[0] < -10 || t[0] > W + 10) return;
+        var r = CL * (0.28 + 0.12 * ((seed * 7 + t[1]) % 1));
+        ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.arc(t[0] + r * 0.35, ty + r * 0.4, r, 0, 6.283); ctx.fill();
+        ctx.fillStyle = '#1f6b3c'; ctx.beginPath(); ctx.arc(t[0], ty, r, 0, 6.283); ctx.fill();
+        ctx.fillStyle = '#2f8f52'; ctx.beginPath(); ctx.arc(t[0] - r * 0.25, ty - r * 0.25, r * 0.6, 0, 6.283); ctx.fill();
+      });
+    }
+    // road: asphalt darker at the edges, white edge lines, lane dashes
+    if (!roadGrad || roadGrad._x !== roadX || roadGrad._w !== roadW) {
+      roadGrad = ctx.createLinearGradient(roadX, 0, roadX + roadW, 0);
+      roadGrad.addColorStop(0, '#24272f'); roadGrad.addColorStop(0.5, '#323642'); roadGrad.addColorStop(1, '#24272f');
+      roadGrad._x = roadX; roadGrad._w = roadW;
+    }
+    ctx.fillStyle = roadGrad; ctx.fillRect(roadX, -20, roadW, H + 40);
+    ctx.fillStyle = '#f2f2f2'; ctx.fillRect(roadX + 4, -20, 3, H + 40); ctx.fillRect(roadX + roadW - 7, -20, 3, H + 40);
+    ctx.fillStyle = 'rgba(255,255,255,.7)';
     for (var l = 1; l < R.LANES; l++) for (var yy = -CL + (scroll % CL); yy < H; yy += CL) ctx.fillRect(roadX + l * LW - 2, yy, 4, CL * 0.45);
     if (run) {
       run.pickups.forEach(function (p) {
