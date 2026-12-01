@@ -16,7 +16,7 @@ test('pathforge: initial state', () => {
   assert.strictEqual(s.pawns[1], 3);
   assert.strictEqual(PF.dist(s, 0), 6);
   assert.strictEqual(PF.dist(s, 1), 6);
-  assert.deepStrictEqual(s.stock, [10, 10]);
+  assert.deepStrictEqual(s.stock, [7, 7]); assert.deepStrictEqual(PF.createState({ size: 9 }).stock, [10, 10]);
 });
 
 test('pathforge (walls): moves are orthogonal and respect walls', () => {

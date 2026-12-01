@@ -77,7 +77,9 @@ test('every internal link and asset resolves [desktop]', async () => {
     const url = queue.shift();
     if (seen.has(url)) continue;
     seen.add(url);
-    const res = await page.goto(url);
+    // pages are opened; other files (images, scripts) are fetched, so a local server's file types can't trigger a download
+    const isPage = /\.html$|\/$/.test(url);
+    const res = isPage ? await page.goto(url) : await page.request.get(url);
     if (!res || res.status() !== 200) { bad.push(url + ' -> ' + (res && res.status())); continue; }
     if (!(res.headers()['content-type'] || '').includes('html')) continue;
     const refs = await page.evaluate(() => [...document.querySelectorAll('a[href], img[src], script[src], link[href]')]
@@ -146,12 +148,12 @@ for (const kind of Object.keys(VIEWPORTS)) {
 
 test('player shows an error with Retry when a game fails to load (no fake success)', async () => {
   const { ctx, page } = await open('desktop');
-  await page.route('**/play/wayblocker/pathforge-core.js', r => r.abort());
+  await page.route('**/play/wayblocker/pathforge-core.js*', r => r.abort());
   await page.goto(BASE + 'games/wayblocker/index.html');
   await page.click('[data-play]');
   await page.waitForSelector('[data-state=error]:not([hidden])', { timeout: 20000 });
   assert.ok(await page.isDisabled('[data-restart]'));
-  await page.unroute('**/play/wayblocker/pathforge-core.js');
+  await page.unroute('**/play/wayblocker/pathforge-core.js*');
   await page.click('[data-retry]');
   await page.waitForFunction(() => document.querySelector('[data-state=loading]').hidden && document.querySelector('[data-state=error]').hidden, null, { timeout: 20000 });
   await ctx.close();

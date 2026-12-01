@@ -218,3 +218,28 @@ and chose to replace the cell blockers completely.
 | Hard vs Expert | Expert 17–3 | Expert 19–0 (1 draw) |
 
 - **Tests:** logic 105/105, server 26/26, Python 30/30, and online 6/6 (local server). Browser tests: 79/81 in the long run. The 2 failures were in Bubble Shooter and Highway Rush, whose code this change doesn't touch; both passed 2/2 when rerun.
+
+## 14. Update 2026-11-30 / 2026-12-01: tray, erasers, 7 walls on 7×7, easy invite, new address
+
+What changed (owner's requests):
+
+| Area | Before | Now |
+|---|---|---|
+| Placing walls | Blocker button, then a Horizontal/Vertical toggle | Tray above the board: drag ━ or ┃ onto the board (or tap the piece, then tap the board twice). Keys: B, arrows, R, Enter |
+| Erasers | none | 2 per player per match. Drag the eraser onto **any** wall (own or rival's). Uses the turn. The wall is **not** returned to anyone's stock (2 placed + 2 erased = 2 fewer for good). Key: E |
+| Walls per player | 10 on both boards | **7 on 7×7**, 10 on 9×9 (`wallsFor(size)`); sparks refill up to that number, never above |
+| Wall look | 14 px wall in an 11 px gap: it overlapped the cells and looked like it sat on the blocks | Wider channels (7–16 px), walls ~62 % of the channel so they never cover a cell, anchor dots where channels cross |
+| Online invite | Create room form → name → code → both press Ready → host presses Start | **Invite a friend** (one tap) → WhatsApp / Share link → friend opens the link and is in the room → match starts by itself. Code box on the first screen. Rematches still use Ready. Password rooms still possible ("Room options") |
+| Address | /games/pathforge/ | **/games/wayblocker/**; old /games/pathforge/ and /play/pathforge/ links redirect, `#join=CODE` invite links included |
+| Sharing | download only | **Share video**: phone share sheet (Instagram, YouTube, Snapchat, WhatsApp…) with the MP4 attached; the caption is written in the app. No share sheet (desktop): video downloads, caption copied, app links shown. Optional on-device profile (name + handles) goes into the caption and video; no login, nothing sent to a server |
+| Thumbnail | cell blocks | walls, tray pieces and an eraser |
+
+Honest limits: a website cannot post to Instagram/Snapchat/YouTube by itself or "connect" an account without each platform's
+own developer approval; the share sheet is the supported way. Internal ids stay `pathforge` (storage key, server game id,
+source folder) so records, replays and the live server keep working without a server redeploy.
+
+AI with erasers and 7 walls (7×7, 10 games each, `tools/wayblocker-tournament.js`): Normal beats Easy 8–2, Hard beats Normal
+10–0, Expert beats Hard 9–0 with 1 draw. Hard and Expert use erasers when a wall costs them 2+ steps more than it costs the
+rival; Easy and Normal never erase (owner: "basic doesn't try much, advanced performs well").
+
+Replays: format v4 stores the wall count; v2/v3 files (10 walls) still replay.

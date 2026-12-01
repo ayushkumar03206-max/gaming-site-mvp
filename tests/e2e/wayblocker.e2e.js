@@ -195,7 +195,7 @@ test('replay: after a match it can be viewed step by step, downloaded as a file 
   for (const k of ['KeyW', 'ArrowLeft', 'KeyW', 'ArrowDown', 'KeyW', 'ArrowDown', 'KeyW', 'ArrowDown', 'KeyW', 'ArrowDown', 'KeyW']) { await f.press('#board', k); await f.waitForTimeout(260); }
   await f.waitForSelector('#result:not([hidden])');
   const rec = await f.evaluate(() => GLDebug.replay());
-  assert.strictEqual(rec.format, 'wayblocker-replay'); assert.strictEqual(rec.v, 3); assert.strictEqual(rec.winner, 0); assert.ok(rec.actions.length >= 9);
+  assert.strictEqual(rec.format, 'wayblocker-replay'); assert.strictEqual(rec.v, 4); assert.strictEqual(rec.walls, 7); assert.strictEqual(rec.winner, 0); assert.ok(rec.actions.length >= 9);
   assert.deepStrictEqual(rec.actions[0], { type: 'block', o: 'v', at: 0 }, 'the wall is in the replay');
   // viewer
   await f.click('#viewReplay');
