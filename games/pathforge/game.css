@@ -134,6 +134,12 @@ html.has-touch .board:focus-visible { outline: none; }
 
 /* walls: glowing bars in the gaps between cells, two cells long, in the colour of the player who placed them */
 .walls { position: absolute; inset: var(--pad); pointer-events: none; z-index: 3; }
+/* anchor dots where the channels cross: every wall is centred on one of these */
+.pegs { position: absolute; inset: var(--pad); pointer-events: none; z-index: 1;
+  background-image: radial-gradient(circle, rgba(170, 180, 255, .28) 0 2px, transparent 2.6px);
+  background-size: calc(var(--cell) + var(--gap)) calc(var(--cell) + var(--gap));
+  background-position: calc(var(--cell) / 2) calc(var(--cell) / 2); }
+.forge .pegs { background-image: radial-gradient(circle, rgba(200, 210, 255, .6) 0 2.5px, transparent 3.2px); }
 .wall { position: absolute; border-radius: 999px; --wc: var(--c0); --wd: var(--c0d);
   background: linear-gradient(180deg, color-mix(in srgb, var(--wc) 50%, #fff), var(--wc) 45%, var(--wd));
   box-shadow: 0 0 14px var(--wc), 0 0 4px var(--wc), inset 0 1px 0 rgba(255, 255, 255, .7); }

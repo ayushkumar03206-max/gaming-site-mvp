@@ -75,7 +75,8 @@ for (const size of [7, 9]) {
     // Cyan first uses one wall (a spark only refills used walls, max 10), Magenta replies, then Cyan walks onto a spark
     await placeWall(f, 'v', 0, 0);
     await f.press('#board', 'ArrowRight'); await f.waitForTimeout(200);
-    assert.deepStrictEqual((await st(f)).stock, [9, 10]);
+    const full = size === 9 ? 10 : 7;
+    assert.deepStrictEqual((await st(f)).stock, [full - 1, full]);
     const core = await f.evaluate(() => GLDebug.core());
     const n = core.size, sparkCells = core.sparks.map((v, i) => v ? i : -1).filter(i => i >= 0);
     const target = sparkCells.sort((a, b) => b - a)[0]; // the spark nearest Cyan's side
@@ -94,7 +95,7 @@ for (const size of [7, 9]) {
     }
     const after = await st(f);
     assert.strictEqual(after.sparks, sparkCells.length - 1, 'a spark was collected');
-    assert.strictEqual(after.stock[0], 10, 'collecting a spark gives back exactly one wall (max 10)');
+    assert.strictEqual(after.stock[0], full, 'collecting a spark gives back exactly one wall (never above the start)');
     assert.deepStrictEqual(await sizes(), s0, 'cells did not change size');
     assert.strictEqual(await f.textContent('#hud0 .stock .n'), String(after.stock[0]), 'counter shows the real number');
     assert.deepStrictEqual(problems, []);
@@ -320,7 +321,7 @@ test('tray drag-and-drop: drop a wall, then erase it with an eraser; erased wall
   await dragPiece(page, f, '#pieceH', 2, 1);                          // Cyan drags a horizontal wall
   let s = await st(f), core = await f.evaluate(() => GLDebug.core());
   assert.strictEqual(core.hw[2 * 6 + 1], 1, 'dropped where it was released');
-  assert.deepStrictEqual(s.stock, [9, 10]);
+  assert.deepStrictEqual(s.stock, [6, 7]);
   await dragPiece(page, f, '#pieceV', 4, 3);                          // Magenta drags a vertical wall
   core = await f.evaluate(() => GLDebug.core());
   assert.strictEqual(core.vw[4 * 6 + 3], 2);
@@ -330,13 +331,13 @@ test('tray drag-and-drop: drop a wall, then erase it with an eraser; erased wall
   core = await f.evaluate(() => GLDebug.core()); s = await st(f);
   assert.strictEqual(core.vw[4 * 6 + 3], 0, 'rival wall erased');
   assert.deepStrictEqual(s.erasers, [1, 2]);
-  assert.deepStrictEqual(s.stock, [9, 9], 'erasing gives nobody a wall back');
+  assert.deepStrictEqual(s.stock, [6, 6], 'erasing gives nobody a wall back');
   assert.match(await f.textContent('#msg'), /erased a wall/);
   await dragPiece(page, f, '#pieceE', 2, 1);
   core = await f.evaluate(() => GLDebug.core()); s = await st(f);
   assert.strictEqual(core.hw[2 * 6 + 1], 0);
   assert.deepStrictEqual(s.erasers, [1, 1]);
-  assert.deepStrictEqual(s.stock, [9, 9], '2 placed, 2 erased: still 9 each, not refunded');
+  assert.deepStrictEqual(s.stock, [6, 6], '2 placed, 2 erased: still 6 each, not refunded');
   // tap-to-pick also works: Cyan places, Magenta places, Cyan uses the last eraser by tapping the piece then the wall
   await placeWall(f, 'h', 0, 0); await placeWall(f, 'h', 5, 4);
   await f.click('#pieceE');

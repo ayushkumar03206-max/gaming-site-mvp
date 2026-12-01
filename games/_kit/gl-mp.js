@@ -141,8 +141,18 @@
   }
 
   // ---------------------------------------------------------------- updates
+  // Easy invite (2026-12-01): for the first match nobody has to press Ready or Start. Everyone is ready on arrival
+  // and the host's game starts as soon as a friend is in. Rematches still use the Ready button.
+  var autoReadyFor = null, autoStartFor = null;
+  function autoFlow(v) {
+    if (v.status !== 'waiting' || v.matchNo) return;
+    var me = v.players.filter(function (p) { return v.you && p.id === v.you.id; })[0];
+    if (me && !me.ready && autoReadyFor !== v.id) { autoReadyFor = v.id; ask('room:ready', { ready: true }); }
+    if (v.you && v.you.isHost && v.canStart && autoStartFor !== v.id) { autoStartFor = v.id; ask('room:start', {}).then(function (r) { if (!r.ok) { autoStartFor = null; showError(r.message); } }); }
+  }
   function onUpdate(v) {
     room = v;
+    autoFlow(v);
     clockOffset = v.serverTime - Date.now();
     if (v.status === 'playing') lobbyAfter = null;
     // after a result the player stays on the final board until they choose the lobby (rematch / leave)
@@ -198,16 +208,16 @@
 
   var VIEWS = {
     home: function () {
-      return '<h2 id="mpTitle">Play with a friend</h2><p>Play ' + esc(opts.title) + ' online. One of you creates a private room; the other joins with the room code.</p>' +
+      return '<h2 id="mpTitle">Play with a friend</h2><p>Tap <b>Invite a friend</b> and send the link. The game starts by itself when your friend opens it.</p>' +
         '<p class="mp-err" data-mp-error role="alert" hidden></p>' +
-        '<button type="button" class="big" data-mp="create-form">Create room</button>' +
-        '<button type="button" class="ghost" data-mp="join-form">Join room</button>' +
-        '<button type="button" class="ghost" data-mp="howto">How to play online</button>' +
-        '<button type="button" class="ghost" data-mp="exit">Back</button>';
+        '<button type="button" class="big" data-mp="quick">Invite a friend</button>' +
+        '<form data-mp-form="quickjoin" class="mp-form mp-inline"><label>Got a code from a friend?<span class="mp-row"><input name="roomId" maxlength="8" required autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="ABC123" value="' + esc(inviteCode() || '') + '"><button type="submit" class="big">Join</button></span></label></form>' +
+        '<div class="row"><button type="button" class="ghost small" data-mp="create-form">Room options</button><button type="button" class="ghost small" data-mp="join-form">Join with password</button></div>' +
+        '<div class="row"><button type="button" class="ghost small" data-mp="howto">How it works</button><button type="button" class="ghost small" data-mp="exit">Back</button></div>';
     },
     howto: function () {
-      return '<h2 id="mpTitle">How online play works</h2><ol class="mp-steps"><li>Create a room. You are the host and get a 6-character room code.</li>' +
-        '<li>Send the code (or the invite link) to your friend. They choose <b>Join room</b>.</li><li>Both press <b>Ready</b>; the host presses <b>Start</b>.</li>' +
+      return '<h2 id="mpTitle">How online play works</h2><ol class="mp-steps"><li>Tap <b>Invite a friend</b>. You get a link and a 6-character code.</li>' +
+        '<li>Send the link on WhatsApp (or any app). Your friend opens it and is in the room at once, or types the code.</li><li>The match starts by itself as soon as you are both in. For a rematch, both press <b>Ready</b>.</li>' +
         '<li>If your connection drops, you have about a minute to come back to the same match.</li></ol>' +
         (opts.howTo ? '<p>' + esc(opts.howTo) + '</p>' : '') + '<button type="button" class="big" data-mp="home">OK</button>';
     },
@@ -240,7 +250,9 @@
       var score = r.matchNo ? '<p class="mp-score">Score: ' + r.players.map(function (p) { return esc(p.name) + ' ' + r.scores[p.seat]; }).join(' · ') + (r.scores[2] ? ' · draws ' + r.scores[2] : '') + '</p>' : '';
       var optLine = opts.describeOptions && r.options ? '<p class="mp-note" data-mp-options>' + esc(opts.describeOptions(r.options)) + '</p>' : '';
       return '<h2 id="mpTitle">Room <span class="mp-code" data-mp-code>' + esc(r.id) + '</span></h2>' + optLine + res + score +
-        '<div class="row"><button type="button" class="ghost" data-mp="copy">Copy room code</button><button type="button" class="ghost" data-mp="share">Share invite</button></div>' +
+        (r.players.length < r.maxPlayers ? '<p class="mp-note mp-wait">Send this to your friend. The game starts when they join.</p>' +
+          '<a class="big mp-wa" data-mp-wa target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent('Play ' + opts.title + ' with me! Tap to join: ' + inviteUrl(r.id) + ' (room code ' + r.id + ')') + '">Send on WhatsApp</a>' : '') +
+        '<div class="row"><button type="button" class="ghost" data-mp="share">Share link</button><button type="button" class="ghost" data-mp="copy">Copy code</button></div>' +
         (r.hasPassword ? '<p class="mp-note">This room has a password. Send it to your friend separately.</p>' : '') +
         '<ul class="mp-seats" aria-label="Players">' + seats + '</ul><p class="mp-err" data-mp-error role="alert" hidden></p>' +
         '<button type="button" class="big" data-mp="ready" aria-pressed="' + !!mine.ready + '">' + (mine.ready ? 'Not ready' : (r.matchNo ? 'Ready for a rematch' : 'Ready')) + '</button>' +
@@ -281,6 +293,7 @@
     var a = b.getAttribute('data-mp');
     if (a === 'home' || a === 'howto' || a === 'create-form' || a === 'join-form') { render(a); return; }
     if (a === 'exit') { M.exit(); return; }
+    if (a === 'quick') { busy(true); quickCreate(); return; }
     if (a === 'copy') { copy(room.id, 'Room code copied.'); return; }
     if (a === 'share') {
       var url = inviteUrl(room.id), data = { title: opts.title, text: 'Join my ' + opts.title + ' room: ' + room.id, url: url };
@@ -297,16 +310,35 @@
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(function () { said(msg); }, function () { said('Copy this: ' + text); });
     else said('Copy this: ' + text);
   }
+  function roomOptions() { return typeof opts.roomOptions === 'function' ? opts.roomOptions() : opts.roomOptions; }
+  function quickCreate() {
+    var name = guestName(); K.save(NAME_KEY, name);
+    ask('room:create', { gameId: opts.gameId, name: name, options: roomOptions() || undefined }).then(enterRoom);
+  }
+  /** Join without a form (invite link / code box). A password-protected room falls back to the full form. */
+  function quickJoin(code) {
+    var name = guestName(); K.save(NAME_KEY, name);
+    busy(true);
+    ask('room:join', { gameId: opts.gameId, roomId: code, name: name }).then(function (r) {
+      if (!r.ok && r.error === 'bad-password') { render('join-form'); var f = ui.querySelector('[data-mp-form=join]'); if (f) f.roomId.value = code; showError('This room has a password. Ask your friend for it.'); return; }
+      enterRoom(r);
+    });
+  }
   function handleSubmit(e) {
     var f = e.target.closest('[data-mp-form]'); if (!f) return;
     e.preventDefault();
+    if (f.getAttribute('data-mp-form') === 'quickjoin') {
+      var qc = f.roomId.value.toUpperCase().replace(/[\s-]/g, '');
+      if (!/^[A-Z0-9]{6}$/.test(qc)) return showError('Room codes have 6 letters and numbers.');
+      quickJoin(qc); return;
+    }
     var name = f.name.value.trim(), pw = f.password.value;
     if (!name) return showError('Please enter a name.');
     K.save(NAME_KEY, name);
     busy(true);
     if (f.getAttribute('data-mp-form') === 'create') {
       // optional per-game room settings chosen by the host (e.g. board size); the server whitelists them
-      var ro = typeof opts.roomOptions === 'function' ? opts.roomOptions() : opts.roomOptions;
+      var ro = roomOptions();
       ask('room:create', { gameId: opts.gameId, name: name, password: pw || undefined, options: ro || undefined }).then(enterRoom);
     }
     else {
@@ -322,7 +354,11 @@
     if (!ui._wired) { ui.addEventListener('click', handleClick); ui.addEventListener('submit', handleSubmit); ui._wired = true; }
     render('connecting');
     connect().then(function () {
-      return resume().then(function (resumed) { if (!resumed) render(inviteCode() ? 'join-form' : 'home'); });
+      return resume().then(function (resumed) {
+        if (resumed) return;
+        var code = inviteCode();
+        if (code) { render('home'); quickJoin(code); } else render('home');
+      });
     }, function () {
       M._pendingError = 'Could not reach the multiplayer server. Please try again later.';
       render('home');

@@ -86,7 +86,7 @@ test('wayblocker: the server accepts erasers, checks them and never refunds the 
   assert.ok(W.applyAction(m, 1, { type: 'erase', o: 'h', at: 2 * 6 + 3 }).ok, 'rival wall erased');
   const pub = W.publicState(m);
   assert.deepStrictEqual(pub.erasers, [2, 1]);
-  assert.deepStrictEqual(pub.stock, [9, 10], 'no refund');
+  assert.deepStrictEqual(pub.stock, [6, 7], 'no refund');
   assert.strictEqual(pub.hw[15], 0);
   assert.deepStrictEqual(pub.actions[1], { type: 'erase', o: 'h', at: 15 });
 });

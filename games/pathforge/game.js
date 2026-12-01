@@ -79,7 +79,7 @@
     var w = wrap.clientWidth, h = wrap.clientHeight;
     var bw = Math.max(200, Math.floor(Math.min(w, h)));
     var pad = Math.round(Math.max(6, Math.min(14, bw * 0.024)));
-    var gap = Math.round(Math.max(5, Math.min(11, bw * 0.022))); // walls sit in these gaps
+    var gap = Math.round(Math.max(7, Math.min(16, bw * 0.027))); // walls sit in these channels, so they must be clearly visible
     var cell = Math.floor((bw - 2 * pad - (n - 1) * gap) / n);
     bw = cell * n + gap * (n - 1) + 2 * pad;
     var root = document.documentElement.style;
@@ -121,7 +121,7 @@
    *  between four cells, two cells long, lying in the gap between rows (h) or columns (v). */
   function wallBox(o, k, n) {
     var m = n - 1, r = Math.floor(k / m), c = k % m, step = layout.cell + layout.gap;
-    var th = Math.max(6, layout.gap + 2), len = 2 * layout.cell + layout.gap - 4;
+    var th = Math.max(5, Math.round(layout.gap * 0.62)), len = 2 * layout.cell + layout.gap - 6; // thinner than the channel: it never covers a cell
     var cx = (c + 1) * step - layout.gap / 2, cy = (r + 1) * step - layout.gap / 2;
     return o === 'h' ? { x: cx - len / 2, y: cy - th / 2, w: len, h: th } : { x: cx - th / 2, y: cy - len / 2, w: th, h: len };
   }
@@ -252,7 +252,7 @@
     forge = false; erasing = false; eraseT = null; cursor = -1;
     effects(before, state, a);
     if (a.type === 'erase') say(colorName(before.turn) + ' erased a wall. ' + state.erasers[before.turn] + (state.erasers[before.turn] === 1 ? ' eraser' : ' erasers') + ' left.');
-    if (a.type === 'move' && before.sparks[a.to]) say(state.sparks[a.to] ? colorName(before.turn) + ' already has 10 walls, so the spark stays.' : colorName(before.turn) + ' grabbed a spark: +1 wall!');
+    if (a.type === 'move' && before.sparks[a.to]) say(state.sparks[a.to] ? colorName(before.turn) + ' already has all ' + state.maxWalls + ' walls, so the spark stays.' : colorName(before.turn) + ' grabbed a spark: +1 wall!');
     render();
     if (state.winner !== null) { finish(); return true; }
     var acts = Core.legalActions(state);
@@ -384,7 +384,7 @@
 
   function keepReplay() {
     lastReplay = {
-      format: 'wayblocker-replay', v: 3, rules: 'walls+erasers', size: state.size, kind: match.kind, level: match.level || null,
+      format: 'wayblocker-replay', v: 4, rules: 'walls+erasers', walls: state.maxWalls, size: state.size, kind: match.kind, level: match.level || null,
       names: match.names.slice(), actions: actions.slice(), winner: state.winner, ply: state.ply, date: new Date().toISOString()
     };
     try { sessionStorage.setItem(REPLAY_KEY, JSON.stringify(lastReplay)); } catch (e) { /* replay still works for this page */ }
@@ -392,14 +392,15 @@
   function loadReplay() { try { return validReplay(JSON.parse(sessionStorage.getItem(REPLAY_KEY) || 'null')); } catch (e) { return null; } }
   /** Rebuilds every position by re-applying the recorded actions with the real rules; rejects anything that doesn't add up. */
   function replayStates(rec) {
-    var s = Core.createState({ size: rec.size }), out = [s];
+    // v2/v3 replays were recorded with 10 walls on both boards; v4 stores the number
+    var s = Core.createState({ size: rec.size, blocks: rec.v >= 4 ? rec.walls : 10 }), out = [s];
     rec.actions.forEach(function (a) { s = Core.apply(s, a); out.push(s); });
     return out;
   }
   function validReplay(rec) {
     // v2 = wall rules (2026-11-29), v3 = walls + erasers (2026-11-30; v2 games never erase, so they still replay).
     // Older cell-blocker replays can't be replayed with today's rules.
-    if (!rec || rec.format !== 'wayblocker-replay' || (rec.v !== 2 && rec.v !== 3) || (rec.size !== 7 && rec.size !== 9) || !Array.isArray(rec.actions) || rec.actions.length > 2000) return null;
+    if (!rec || rec.format !== 'wayblocker-replay' || [2, 3, 4].indexOf(rec.v) < 0 || (rec.v >= 4 && rec.walls !== Core.wallsFor(rec.size)) || (rec.size !== 7 && rec.size !== 9) || !Array.isArray(rec.actions) || rec.actions.length > 2000) return null;
     try { var st = replayStates(rec); if (st[st.length - 1].winner !== rec.winner) return null; } catch (e) { return null; }
     return rec;
   }
@@ -626,7 +627,7 @@
     var names = ['', ''];
     room.players.forEach(function (p) { names[m.colors[p.seat]] = p.id === room.you.id ? 'You' : p.name; });
     match = { kind: 'online', names: names };
-    var s = { size: m.size, hw: m.hw, vw: m.vw, sparks: m.sparks, pawns: m.pawns, goals: m.goals, stock: m.stock, erasers: m.erasers || [0, 0], turn: m.turn, winner: m.winner, ply: m.ply, maxPly: m.maxPly, last: m.last };
+    var s = { size: m.size, hw: m.hw, vw: m.vw, sparks: m.sparks, pawns: m.pawns, goals: m.goals, stock: m.stock, maxWalls: m.maxWalls || Core.wallsFor(m.size), erasers: m.erasers || [0, 0], turn: m.turn, winner: m.winner, ply: m.ply, maxPly: m.maxPly, last: m.last };
     if (room.status === 'finished' && s.winner === null) s.winner = room.result && room.result.winnerSeat !== null ? m.colors[room.result.winnerSeat] : 'draw';
     if (first) {
       startWith(s); actions = m.actions.slice();

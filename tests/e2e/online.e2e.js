@@ -80,14 +80,7 @@ test('online tic tac toe: create, join by code, ready, start, play to a win, rem
     await guest.frame.click('form[data-mp-form=join] button[type=submit]');
     await guest.frame.waitForSelector('[data-mp-code]');
 
-    // host sees the guest; start is locked until both are ready
-    await host.frame.waitForFunction(() => document.querySelectorAll('.mp-seat .mp-avatar:not(.empty)').length === 2);
-    assert.ok(await host.frame.isDisabled('[data-mp="start"]'));
-    assert.strictEqual(await guest.frame.$('[data-mp="start"]'), null, 'guest has no start button');
-    await host.frame.click('[data-mp="ready"]');
-    await guest.frame.click('[data-mp="ready"]');
-    await host.frame.waitForSelector('[data-mp="start"]:not([disabled])');
-    await host.frame.click('[data-mp="start"]');
+    // easy invite: nobody presses Ready or Start for the first match; it starts as soon as the friend is in
 
     // both get the same match after the countdown
     await host.frame.waitForFunction(() => GLDebug.state().opp === 'online' && GLDebug.state().roomStatus === 'playing', null, { timeout: 8000 });
@@ -125,22 +118,20 @@ test('online tic tac toe: create, join by code, ready, start, play to a win, rem
   } finally { await host.ctx.close(); await guest.ctx.close(); }
 });
 
-test('online: invite link opens the join form with the code filled in; leaving frees the seat', { skip }, async () => {
+test('online: one tap "Invite a friend"; opening the invite link joins and starts the game with no forms', { skip }, async () => {
   const host = await person('desktop');
   try {
     await host.frame.waitForSelector('#onlineBtn:not([hidden])', { timeout: 8000 });
     await host.frame.click('#onlineBtn');
-    await host.frame.click('[data-mp="create-form"]');
-    await host.frame.click('form[data-mp-form=create] button[type=submit]');
+    await host.frame.click('[data-mp="quick"]');                 // no name, no password: straight into a room
     const code = (await host.frame.textContent('[data-mp-code]', { timeout: 8000 })).trim();
+    const wa = await host.frame.getAttribute('[data-mp-wa]', 'href');
+    assert.match(wa, /^https:\/\/wa\.me\/\?text=/); assert.ok(decodeURIComponent(wa).includes('#join=' + code), 'WhatsApp message carries the invite link');
     const guest = await person('desktop', BASE + 'games/tic-tac-toe/index.html#join=' + code);
     try {
-      await guest.frame.waitForSelector('form[data-mp-form=join]', { timeout: 8000 });
-      assert.strictEqual(await guest.frame.inputValue('input[name=roomId]'), code);
-      await guest.frame.click('form[data-mp-form=join] button[type=submit]');
-      await host.frame.waitForFunction(() => document.querySelectorAll('.mp-seat .mp-avatar:not(.empty)').length === 2);
-      await guest.frame.click('[data-mp="leave"]');
-      await host.frame.waitForFunction(() => document.querySelectorAll('.mp-seat .mp-avatar.empty').length === 1);
+      await guest.frame.waitForSelector('#onlineBtn:not([hidden])', { timeout: 8000 });
+      await host.frame.waitForFunction(() => GLDebug.state().roomStatus === 'playing', null, { timeout: 10000 });
+      await guest.frame.waitForFunction(() => GLDebug.state().roomStatus === 'playing', null, { timeout: 10000 });
     } finally { await guest.ctx.close(); }
   } finally { await host.ctx.close(); }
 });
@@ -167,14 +158,11 @@ test('online chess: server-checked moves to checkmate; a page reload mid-game re
   const host = await person('desktop', BASE + 'games/chess/index.html'), guest = await person('desktop', BASE + 'games/chess/index.html');
   try {
     await host.frame.waitForSelector('#onlineBtn:not([hidden])', { timeout: 8000 });
-    await host.frame.click('#onlineBtn'); await host.frame.click('[data-mp="create-form"]');
-    await host.frame.click('form[data-mp-form=create] button[type=submit]');
+    await host.frame.click('#onlineBtn'); await host.frame.click('[data-mp="quick"]');
     const code = (await host.frame.textContent('[data-mp-code]', { timeout: 8000 })).trim();
     await guest.frame.waitForSelector('#onlineBtn:not([hidden])', { timeout: 8000 });
-    await guest.frame.click('#onlineBtn'); await guest.frame.click('[data-mp="join-form"]');
-    await guest.frame.fill('input[name=roomId]', code); await guest.frame.click('form[data-mp-form=join] button[type=submit]');
-    await host.frame.click('[data-mp="ready"]'); await guest.frame.click('[data-mp="ready"]');
-    await host.frame.waitForSelector('[data-mp="start"]:not([disabled])'); await host.frame.click('[data-mp="start"]');
+    await guest.frame.click('#onlineBtn');
+    await guest.frame.fill('form[data-mp-form=quickjoin] input[name=roomId]', code); await guest.frame.click('form[data-mp-form=quickjoin] button[type=submit]');
     await guest.frame.waitForFunction(() => GLDebug.state().roomStatus === 'playing', null, { timeout: 8000 });
     await host.frame.waitForFunction(() => GLDebug.state().roomStatus === 'playing', null, { timeout: 8000 });
     assert.strictEqual((await st(host.frame)).human, 'w');
@@ -246,11 +234,6 @@ test('online Wayblocker: 9x9 room, same board on both devices, turn ownership, b
     await guest.frame.fill('input[name=roomId]', code);
     await guest.frame.fill('input[name=name]', 'Guest');
     await guest.frame.click('form[data-mp-form=join] button[type=submit]');
-    await guest.frame.waitForSelector('[data-mp-code]');
-    await guest.frame.click('[data-mp="ready"]');
-    await host.frame.click('[data-mp="ready"]');
-    await host.frame.waitForSelector('[data-mp="start"]:not([disabled])');
-    await host.frame.click('[data-mp="start"]');
     await host.frame.waitForFunction(() => GLDebug.state().kind === 'online' && GLDebug.state().mode === 'play', null, { timeout: 10000 });
     await guest.frame.waitForFunction(() => GLDebug.state().kind === 'online', null, { timeout: 10000 });
     let h = await wst(host.frame), g = await wst(guest.frame);

@@ -47,7 +47,7 @@ module.exports = {
     const g = state.game;
     return {
       size: g.size, hw: g.hw.slice(), vw: g.vw.slice(), sparks: g.sparks.slice(), pawns: g.pawns.slice(), goals: g.goals.slice(),
-      stock: g.stock.slice(), erasers: (g.erasers || [0, 0]).slice(), turn: g.turn, winner: g.winner, ply: g.ply, maxPly: g.maxPly, last: g.last,
+      stock: g.stock.slice(), maxWalls: g.maxWalls, erasers: (g.erasers || [0, 0]).slice(), turn: g.turn, winner: g.winner, ply: g.ply, maxPly: g.maxPly, last: g.last,
       colors: [colorOf(state, 0), colorOf(state, 1)], actions: state.actions.slice()
     };
   },

@@ -19,8 +19,9 @@
  *  - erase : (2026-11-30) each player has 2 erasers per match. Using one removes ANY wall on the board (yours or
  *              your rival's) and takes your turn. The removed wall is NOT given back to anyone's stock.
  *              Action: {type: 'erase', o: 'h'|'v', at: slot}.
- *  - Each player has 10 walls (both board sizes) and can never hold more than MAX_WALLS (10). Stepping onto a
- *    spark gives +1 wall back only when you hold fewer than 10; with a full hand the spark stays on the board.
+ *  - Walls per player (2026-12-01): 7 on the 7x7 board, 10 on the 9x9 board (wallsFor(size)). Nobody ever holds
+ *    more than that starting number (state.maxWalls). Stepping onto a spark gives +1 wall back only when you hold
+ *    fewer; with a full hand the spark stays on the board.
  *  - First to reach the goal row wins. After maxPly turns the game is a draw.
  */
 (function (root) {
@@ -28,6 +29,7 @@
 
   var DIRS = [[-1, 0], [1, 0], [0, -1], [0, 1]];
   var MAX_WALLS = 10, ERASERS = 2;
+  function wallsFor(size) { return size === 9 ? 10 : 7; }
 
   function createState(opts) {
     opts = opts || {};
@@ -37,7 +39,7 @@
     // Sparks are 180°-rotationally symmetric so both sides get the same chances.
     var sp = size === 9 ? [[3, 1], [5, 7], [4, 4], [2, 6], [6, 2]] : [[2, 1], [4, 5], [3, 3]];
     sp.forEach(function (rc) { sparks[rc[0] * size + rc[1]] = 1; });
-    var stock = opts.blocks != null ? opts.blocks : MAX_WALLS;
+    var stock = opts.blocks != null ? opts.blocks : wallsFor(size);
     return {
       size: size,
       hw: new Array(m).fill(0),      // horizontal walls by slot: 0 = none, 1 = cyan's, 2 = magenta's
@@ -46,6 +48,7 @@
       pawns: [(size - 1) * size + mid, mid],
       goals: [0, size - 1],
       stock: [stock, stock],
+      maxWalls: Math.max(stock, 1),
       erasers: [opts.erasers != null ? opts.erasers : ERASERS, opts.erasers != null ? opts.erasers : ERASERS],
       turn: 0,
       winner: null,
@@ -58,7 +61,7 @@
   function clone(s) {
     return {
       size: s.size, hw: s.hw.slice(), vw: s.vw.slice(), sparks: s.sparks.slice(), pawns: s.pawns.slice(),
-      goals: s.goals.slice(), stock: s.stock.slice(), erasers: (s.erasers || [0, 0]).slice(), turn: s.turn, winner: s.winner, ply: s.ply,
+      goals: s.goals.slice(), stock: s.stock.slice(), maxWalls: s.maxWalls || MAX_WALLS, erasers: (s.erasers || [0, 0]).slice(), turn: s.turn, winner: s.winner, ply: s.ply,
       maxPly: s.maxPly, last: s.last
     };
   }
@@ -193,7 +196,7 @@
   function applyTo(n, a, p) {
     if (a.type === 'move') {
       n.pawns[p] = a.to;
-      if (n.sparks[a.to] && n.stock[p] < MAX_WALLS) { n.sparks[a.to] = 0; n.stock[p]++; } // a full hand leaves the spark
+      if (n.sparks[a.to] && n.stock[p] < (n.maxWalls || MAX_WALLS)) { n.sparks[a.to] = 0; n.stock[p]++; } // a full hand leaves the spark
       if (Math.floor(a.to / n.size) === n.goals[p]) n.winner = p;
       n.last = { player: p, type: 'move', cell: a.to };
     } else if (a.type === 'block') {
@@ -466,7 +469,7 @@
     canWall: canWall, canBlock: canBlock, canErase: canErase, eraseTargets: eraseTargets, ERASERS: ERASERS, wallTargets: wallTargets, blockTargets: blockTargets, wallsCutting: wallsCutting,
     legalActions: legalActions, isLegal: isLegal, apply: apply, evaluate: evaluate, chooseAction: chooseAction,
     rc: rc, idx: idx, slot: slot, evaluateX: evaluateX, shortestRouteCells: shortestRouteCells, expertAction: expertAction,
-    LEVELS: ['easy', 'normal', 'hard', 'expert'], TUNE: TUNE, RULES: 'walls', MAX_WALLS: MAX_WALLS
+    LEVELS: ['easy', 'normal', 'hard', 'expert'], TUNE: TUNE, RULES: 'walls', MAX_WALLS: MAX_WALLS, wallsFor: wallsFor
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.PathforgeCore = api;

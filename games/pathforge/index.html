@@ -53,7 +53,7 @@
           <li><b>Drag</b> a wall from the tray above the board (━ horizontal or ┃ vertical) and drop it between cells. Or tap a wall in the tray, then tap the board.</li>
           <li>A wall is <b>two cells long</b>, <b>horizontal</b> (stops up/down moves) or <b>vertical</b> (stops left/right moves). Walls can't overlap or cross, and can never cut off every route to a goal.</li>
           <li>Rival right next to you? <b>Vault</b> straight over them if the cell behind is free.</li>
-          <li>Each player has <b>10 walls</b> and never more than 10. <b>✦ Sparks</b> give a used wall back (+1).</li>
+          <li>Walls per player: <b>7 on the 7 × 7 board</b>, <b>10 on the 9 × 9 board</b>, never more than that. <b>✦ Sparks</b> give a used wall back (+1).</li>
           <li>Each player has <b>2 erasers</b>. Drag the eraser onto <b>any wall</b> (yours or your rival's) to remove it. An erased wall is gone: it does <b>not</b> go back to anyone's stock.</li>
           <li>Keys: arrows or WASD move · <b>B</b> wall mode, then arrows aim, <b>R</b> turns, <b>Enter</b> places · <b>E</b> eraser · <b>H</b> path · <b>U</b> undo. Two players on one keyboard: Cyan uses <b>WASD</b>, Magenta uses the <b>arrow keys</b>.</li>
         </ul>
@@ -88,6 +88,7 @@
     <div class="board-wrap" id="boardWrap">
       <div class="board" id="board" role="grid" aria-label="Game board" tabindex="0">
         <div class="cells" id="cells"></div>
+        <div class="pegs" aria-hidden="true"></div>
         <div class="walls" id="walls" aria-hidden="true"></div>
         <div class="tokens" aria-hidden="true"><span class="pawn p0" id="pawn0"></span><span class="pawn p1" id="pawn1"></span></div>
         <div class="fx" id="fx" aria-hidden="true"></div>
