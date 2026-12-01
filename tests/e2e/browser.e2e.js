@@ -195,7 +195,7 @@ test('pathforge: vs AI, move, forge, invalid block, undo, host restart [mobile]'
   await f.tap('.cell.target');
   await f.waitForFunction(() => document.getElementById('turn').textContent === 'Your turn', null, { timeout: 5000 });
   // wall mode on touch: the first tap aims (a preview shows where the wall goes), the second tap places it
-  await f.tap('#mode');
+  await f.tap('#pieceH');
   const stock0 = await f.textContent('#hud0 .stock');
   const pos = await f.evaluate(() => { const cs = document.querySelectorAll('.cell'), b = document.getElementById('cells').getBoundingClientRect(), a = cs[2 * 7 + 1].getBoundingClientRect(), d = cs[3 * 7 + 2].getBoundingClientRect(); return { x: (a.right + d.left) / 2 - b.left, y: (a.bottom + d.top) / 2 - b.top }; });
   await f.locator('#cells').tap({ position: pos });

@@ -261,7 +261,7 @@ test('online Wayblocker: 9x9 room, same board on both devices, turn ownership, b
     await host.frame.waitForFunction(() => document.getElementById('turn').textContent === 'Your turn', null, { timeout: 8000 });
     assert.strictEqual(await guest.frame.$$eval('.cell.target', c => c.length), 0, 'guest has no move targets on the host turn');
     // host places a blocker: both counters update
-    await host.frame.click('#mode'); await host.page.keyboard.press('Enter'); // wall mode starts aimed next to the rival; Enter places it
+    await host.frame.click('#pieceH'); await host.page.keyboard.press('Enter'); // wall mode starts aimed next to the rival; Enter places it
     await guest.frame.waitForFunction(() => GLDebug.state().walls === 1, null, { timeout: 8000 });
     g = await wst(guest.frame);
     assert.deepStrictEqual(g.stock, [9, 10]);

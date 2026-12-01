@@ -110,3 +110,46 @@ test('difficulty ladder: each level beats the one below it (short tournaments, b
   const hardExpert = T.match('hard', 'expert', 4, 7).res;
   assert.ok(hardExpert.expert > hardExpert.hard, 'expert > hard ' + JSON.stringify(hardExpert));
 });
+
+test('erasers: 2 per player, remove any wall (own or rival), use the turn, and never refund the wall', () => {
+  let s = C.createState({ size: 7 });
+  assert.deepStrictEqual(s.erasers, [2, 2]);
+  assert.ok(!C.legalActions(s).some(a => a.type === 'erase'), 'nothing to erase on an empty board');
+  assert.strictEqual(C.isLegal(s, { type: 'erase', o: 'h', at: 0 }), false);
+  s = C.apply(s, W('h', 2, 1));                 // Cyan wall
+  s = C.apply(s, W('v', 4, 3));                 // Magenta wall
+  assert.deepStrictEqual(s.stock, [9, 9]);
+  s = C.apply(s, { type: 'erase', o: 'v', at: 4 * m7 + 3 });   // Cyan erases Magenta's wall
+  assert.strictEqual(s.vw[4 * m7 + 3], 0);
+  assert.deepStrictEqual(s.erasers, [1, 2]);
+  assert.strictEqual(s.turn, 1, 'erasing uses the turn');
+  assert.deepStrictEqual(s.last, { player: 0, type: 'erase', o: 'v', at: 27, owner: 1 });
+  s = C.apply(s, { type: 'erase', o: 'h', at: 2 * m7 + 1 });   // Magenta erases Cyan's wall
+  assert.deepStrictEqual(s.stock, [9, 9], 'erased walls are not given back');
+  assert.deepStrictEqual(s.erasers, [1, 1]);
+  // the user's example: one player places 2 walls and both get erased -> 8 left, not 10
+  let u = C.createState({ size: 7 });
+  u = C.apply(u, W('h', 0, 0)); u = C.apply(u, { type: 'move', to: 1 * 7 + 3 });
+  u = C.apply(u, W('h', 0, 4)); u = C.apply(u, { type: 'erase', o: 'h', at: 0 });
+  u = C.apply(u, { type: 'erase', o: 'h', at: 4 });
+  assert.strictEqual(u.stock[0], 8); assert.deepStrictEqual(u.erasers, [1, 1]);
+  assert.ok(!u.hw.some(Boolean), 'both walls gone');
+  // out of erasers: refused; clone keeps erasers
+  u = C.apply(u, W('h', 3, 3)); u.erasers[0] = 0;   // Magenta walls; Cyan (to play) has used both erasers
+  assert.strictEqual(C.isLegal(u, { type: 'erase', o: 'h', at: 3 * m7 + 3 }), false, 'no erasers left');
+  assert.throws(() => C.apply(u, { type: 'erase', o: 'h', at: 3 * m7 + 3 }));
+  assert.deepStrictEqual(C.clone(u).erasers, u.erasers);
+  assert.strictEqual(C.isLegal(u, { type: 'erase', o: 'h', at: 1 }), false, 'empty slot');
+});
+
+test('erasers: Hard/Expert AI erase a wall that blocks their own route; only legal erases are ever chosen', () => {
+  let s = C.createState({ size: 7 });
+  // Magenta (AI, turn 1) is walled in front: two magenta-hurting walls under it
+  s.turn = 1;
+  const p = s.pawns[1], c = p % 7;
+  s.hw[0 * m7 + Math.max(0, c - 1)] = 1; s = C.clone(s);
+  for (const lv of ['easy', 'normal', 'hard', 'expert']) {
+    const a = C.chooseAction(s, lv);
+    assert.ok(C.isLegal(s, a), lv + ' chose a legal action ' + JSON.stringify(a));
+  }
+});

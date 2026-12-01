@@ -38,14 +38,24 @@
       <button type="button" class="ghost" id="lastReplay" hidden>▶ Watch last replay</button>
       <label class="ghost file-btn">Open a replay file<input type="file" id="replayFile" accept=".json,application/json"></label>
       <p class="record" id="record"></p>
+      <details class="rules profile"><summary>My profile (optional)</summary>
+        <p class="note">No login needed. This stays on this device only and is used for the name and @handle on your shared videos.</p>
+        <label>Name <input id="pfName" maxlength="20" autocomplete="nickname" placeholder="Player"></label>
+        <label>Instagram <input id="pfIg" maxlength="30" placeholder="@yourname"></label>
+        <label>Snapchat <input id="pfSc" maxlength="30" placeholder="@yourname"></label>
+        <label>YouTube <input id="pfYt" maxlength="40" placeholder="@yourchannel"></label>
+        <p class="note" id="pfSaved" role="status"></p>
+      </details>
       <details class="rules"><summary>How to play</summary>
         <ul>
           <li><b class="c0">Cyan</b> reaches the <b>top row</b>. <b class="c1">Magenta</b> reaches the <b>bottom row</b>.</li>
-          <li>Each turn: <b>move</b> one cell (up, down, left, right), <b>or place a wall</b> between cells.</li>
+          <li>Each turn: <b>move</b> one cell (up, down, left, right), <b>or place a wall</b>, <b>or erase a wall</b>.</li>
+          <li><b>Drag</b> a wall from the tray above the board (━ horizontal or ┃ vertical) and drop it between cells. Or tap a wall in the tray, then tap the board.</li>
           <li>A wall is <b>two cells long</b>, <b>horizontal</b> (stops up/down moves) or <b>vertical</b> (stops left/right moves). Walls can't overlap or cross, and can never cut off every route to a goal.</li>
           <li>Rival right next to you? <b>Vault</b> straight over them if the cell behind is free.</li>
           <li>Each player has <b>10 walls</b> and never more than 10. <b>✦ Sparks</b> give a used wall back (+1).</li>
-          <li>Keys: arrows or WASD move · <b>B</b> wall mode, then arrows aim, <b>R</b> turns, <b>Enter</b> places · <b>H</b> path · <b>U</b> undo. Two players on one keyboard: Cyan uses <b>WASD</b>, Magenta uses the <b>arrow keys</b>.</li>
+          <li>Each player has <b>2 erasers</b>. Drag the eraser onto <b>any wall</b> (yours or your rival's) to remove it. An erased wall is gone: it does <b>not</b> go back to anyone's stock.</li>
+          <li>Keys: arrows or WASD move · <b>B</b> wall mode, then arrows aim, <b>R</b> turns, <b>Enter</b> places · <b>E</b> eraser · <b>H</b> path · <b>U</b> undo. Two players on one keyboard: Cyan uses <b>WASD</b>, Magenta uses the <b>arrow keys</b>.</li>
         </ul>
       </details>
     </div>
@@ -57,16 +67,24 @@
       <div class="side p0" id="hud0">
         <span class="token-mini" aria-hidden="true"></span>
         <span class="who">You</span>
-        <span class="stock" aria-label="Blockers available"><span class="cube" aria-hidden="true"></span><b class="n">0</b><small>blockers</small></span>
+        <span class="stock" aria-label="Walls available"><span class="cube" aria-hidden="true"></span><b class="n">0</b><small>walls</small></span>
+        <span class="ers" aria-label="Erasers available"><span aria-hidden="true">⌫</span><b class="n">2</b></span>
       </div>
       <div class="turn" id="turn" role="status" aria-live="polite"></div>
       <div class="side p1" id="hud1">
-        <span class="stock" aria-label="Blockers available"><span class="cube" aria-hidden="true"></span><b class="n">0</b><small>blockers</small></span>
+        <span class="ers" aria-label="Erasers available"><span aria-hidden="true">⌫</span><b class="n">2</b></span>
+        <span class="stock" aria-label="Walls available"><span class="cube" aria-hidden="true"></span><b class="n">0</b><small>walls</small></span>
         <span class="who">AI</span>
         <span class="token-mini" aria-hidden="true"></span>
       </div>
     </div>
     <p class="opp-off" id="oppOff" role="status" hidden>Your opponent disconnected. Waiting for them to come back (about a minute)…</p>
+    <div class="tray" id="tray" role="toolbar" aria-label="Drag a wall or the eraser onto the board, or tap one to pick it">
+      <button type="button" class="piece" id="pieceH" data-tool="h" aria-pressed="false" aria-label="Horizontal wall"><span class="bar h" aria-hidden="true"></span><b class="n">10</b></button>
+      <button type="button" class="piece" id="pieceV" data-tool="v" aria-pressed="false" aria-label="Vertical wall"><span class="bar v" aria-hidden="true"></span><b class="n">10</b></button>
+      <button type="button" class="piece eraser" id="pieceE" data-tool="e" aria-pressed="false" aria-label="Eraser"><span class="rub" aria-hidden="true"></span><b class="n">2</b></button>
+      <span class="tray-tip" id="trayTip">Drag onto the board</span>
+    </div>
     <div class="board-wrap" id="boardWrap">
       <div class="board" id="board" role="grid" aria-label="Game board" tabindex="0">
         <div class="cells" id="cells"></div>
@@ -76,7 +94,6 @@
       </div>
     </div>
     <div class="controls" id="controls">
-      <button type="button" class="ctl mode" id="mode" aria-pressed="false"><span class="ico cube" aria-hidden="true"></span><span class="lbl">Blocker</span></button>
       <button type="button" class="ctl" id="hint" aria-pressed="false"><span class="ico" aria-hidden="true">⇢</span><span class="lbl">Path</span></button>
       <button type="button" class="ctl" id="undo"><span class="ico" aria-hidden="true">↶</span><span class="lbl">Undo</span></button>
       <button type="button" class="ctl" id="tomenu"><span class="ico" aria-hidden="true">☰</span><span class="lbl">Menu</span></button>
@@ -103,6 +120,12 @@
         <button type="button" class="ghost" id="viewReplay">▶ View replay</button>
         <button type="button" class="ghost" id="dlVideo">⬇ Download video</button>
       </div>
+      <button type="button" class="big share" id="shareVideo">Share video · Instagram, YouTube, Snapchat</button>
+      <div class="share-links" id="shareLinks" hidden>
+        <a href="https://www.instagram.com/" target="_blank" rel="noopener">Instagram</a>
+        <a href="https://www.youtube.com/upload" target="_blank" rel="noopener">YouTube</a>
+        <a href="https://web.snapchat.com/" target="_blank" rel="noopener">Snapchat</a>
+      </div>
       <button type="button" class="ghost small" id="dlData">⬇ Download replay file</button>
       <p class="dl-status" id="dlStatus" role="status" aria-live="polite"></p>
       <button type="button" class="ghost" id="result-menu">Back to menu</button>
@@ -120,6 +143,7 @@
   </div>
   <noscript><p class="msg">Wayblocker needs JavaScript enabled.</p></noscript>
 </div>
+<span class="drag-ghost" id="dragGhost" hidden aria-hidden="true"></span>
 <canvas id="videoCanvas" width="720" height="840" hidden></canvas>
 <script src="../_kit/gl-kit.js"></script>
 <script src="../_kit/mp-config.js"></script>
