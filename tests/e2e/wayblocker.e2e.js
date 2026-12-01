@@ -109,7 +109,8 @@ test('walls + counter: a 2-cell wall uses exactly one blocker, overlaps are refu
   await f.click('.cell.target'); await waitHuman(f);
   const before = await st(f);
   assert.strictEqual(await f.$('#mode'), null, 'the old Blocker button is gone');
-  assert.strictEqual(await f.textContent('#pieceH .n'), String(before.stock[0]), 'tray shows the walls left');
+  assert.strictEqual(await f.textContent('#wallsLeft'), String(before.stock[0]), 'tray shows ONE shared count of walls left');
+  assert.strictEqual(await f.$('#pieceH .n'), null, 'no separate number per piece (7 + 7 would look like 14)');
   await f.click('#pieceH');
   assert.ok(await f.$('.wall.preview.h'), 'picking the horizontal wall shows where it will go');
   await f.click('#pieceV');
@@ -317,7 +318,11 @@ test('tray drag-and-drop: drop a wall, then erase it with an eraser; erased wall
   const { ctx, page, f, problems } = await open();
   await start(f, 'human', 7);
   assert.deepStrictEqual((await st(f)).erasers, [2, 2]);
-  assert.ok(await f.$eval('#pieceE', b => b.disabled), 'eraser disabled while there are no walls');
+  assert.strictEqual(await f.$eval('#pieceE', b => b.disabled), false, 'eraser looks available from the start');
+  assert.match(await f.getAttribute('#pieceE', 'aria-label'), /Usable once a wall is on the board/, 'but it says when it can be used');
+  await f.click('#pieceE');
+  assert.match(await f.textContent('#msg'), /no walls on the board yet/);
+  assert.strictEqual((await st(f)).forge, false, 'nothing armed');
   await dragPiece(page, f, '#pieceH', 2, 1);                          // Cyan drags a horizontal wall
   let s = await st(f), core = await f.evaluate(() => GLDebug.core());
   assert.strictEqual(core.hw[2 * 6 + 1], 1, 'dropped where it was released');
@@ -326,7 +331,7 @@ test('tray drag-and-drop: drop a wall, then erase it with an eraser; erased wall
   core = await f.evaluate(() => GLDebug.core());
   assert.strictEqual(core.vw[4 * 6 + 3], 2);
   // Cyan erases Magenta's wall; Magenta erases Cyan's wall
-  assert.strictEqual(await f.textContent('#pieceE .n'), '2');
+  assert.strictEqual(await f.textContent('#erasersLeft'), '2');
   await dragPiece(page, f, '#pieceE', 4, 3);
   core = await f.evaluate(() => GLDebug.core()); s = await st(f);
   assert.strictEqual(core.vw[4 * 6 + 3], 0, 'rival wall erased');

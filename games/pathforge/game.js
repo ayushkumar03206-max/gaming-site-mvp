@@ -195,14 +195,20 @@
     // tray: the walls and erasers of the player whose turn it is (online: always yours)
     var tp = isOnline() ? myColor : s.turn, ht = humanTurn() && mode === 'play';
     var nw = s.stock[tp], ne = s.erasers ? s.erasers[tp] : 0;
-    $('pieceH').querySelector('.n').textContent = nw; $('pieceV').querySelector('.n').textContent = nw; $('pieceE').querySelector('.n').textContent = ne;
+    // ONE shared wall count: the two pieces are the same walls, just turned (7 in total on 7x7, not 7 + 7)
+    $('wallsLeft').textContent = nw; $('wallsWord').textContent = nw === 1 ? 'wall left' : 'walls left';
+    $('erasersLeft').textContent = ne; $('erasersWord').textContent = ne === 1 ? 'eraser' : 'erasers';
     $('pieceH').disabled = !ht || nw <= 0; $('pieceV').disabled = !ht || nw <= 0;
-    $('pieceE').disabled = !ht || ne <= 0 || wallCount(s) === 0;
+    // the eraser looks ready from the start; with no wall on the board yet it only explains when it can be used
+    var noWalls = wallCount(s) === 0;
+    $('pieceE').disabled = !ht || ne <= 0;
+    $('pieceE').classList.toggle('waiting', noWalls);
     $('pieceH').setAttribute('aria-pressed', String(forge && !erasing && wallO === 'h'));
     $('pieceV').setAttribute('aria-pressed', String(forge && !erasing && wallO === 'v'));
     $('pieceE').setAttribute('aria-pressed', String(forge && erasing));
     $('pieceH').setAttribute('aria-label', 'Horizontal wall, ' + nw + ' left'); $('pieceV').setAttribute('aria-label', 'Vertical wall, ' + nw + ' left');
-    $('pieceE').setAttribute('aria-label', 'Eraser, ' + ne + ' left');
+    $('pieceE').setAttribute('aria-label', 'Eraser, ' + ne + ' left' + (noWalls ? '. Usable once a wall is on the board' : ''));
+    $('pieceE').title = noWalls ? 'Erases any wall once one is on the board' : 'Drag onto any wall to erase it';
     $('trayTip').textContent = !ht ? '' : forge ? (erasing ? 'Tap a wall to erase it · Esc cancels' : 'Tap between cells · Esc cancels') : (K.isTouch ? 'Drag onto the board, or tap' : 'Drag onto the board');
     $('tray').hidden = mode === 'replay';
     $('hint').disabled = !humanTurn();
@@ -290,7 +296,7 @@
     if (t === cur && !keep) t = null;
     if (t === 'e') {
       if (!state.erasers || state.erasers[state.turn] <= 0) { say('No erasers left (2 per match).'); return; }
-      if (!wallCount(state)) { say('There are no walls to erase yet.'); return; }
+      if (!wallCount(state)) { say('Eraser: removes any wall, yours or your rival\'s. There are no walls on the board yet, so save it for later.'); return; }
       forge = true; erasing = true; eraseT = null;
       if (wallSlot < 0) wallSlot = 0;
       say(K.isTouch ? 'Eraser: tap a wall to aim, tap again to erase it. Any wall, yours or your rival\'s.' : 'Eraser: click any wall (yours or your rival\'s) to remove it.');
@@ -305,7 +311,7 @@
     if (!humanTurn()) return;
     if (on === undefined) on = !forge;
     erasing = false; eraseT = null;
-    if (on && state.stock[state.turn] <= 0) { say('No blockers left. Step on a ✦ spark to earn one.'); return; }
+    if (on && state.stock[state.turn] <= 0) { say('No walls left. Step on a ✦ spark to earn one back.'); return; }
     forge = on;
     if (forge) {                                    // start the preview next to the rival
       var n = state.size, m = n - 1, rv = state.pawns[1 - state.turn];
@@ -512,8 +518,9 @@
     }
     // footer
     g.font = '800 24px system-ui, sans-serif'; g.textAlign = 'left';
-    g.fillStyle = '#29f0ff'; g.fillText(info.names[0] + '  ◆ ' + s.stock[0], pad, H - 46);
-    g.textAlign = 'right'; g.fillStyle = '#ff3fb4'; g.fillText('◆ ' + s.stock[1] + '  ' + info.names[1], W - pad, H - 46);
+    var er = s.erasers || [0, 0];
+    g.fillStyle = '#29f0ff'; g.fillText(info.names[0] + '  ▬ ' + s.stock[0] + '  ✎ ' + er[0], pad, H - 46);
+    g.textAlign = 'right'; g.fillStyle = '#ff3fb4'; g.fillText('✎ ' + er[1] + '  ▬ ' + s.stock[1] + '  ' + info.names[1], W - pad, H - 46);
     g.textAlign = 'center'; g.fillStyle = s.winner !== null ? '#b6ff3b' : '#a3a9d6';
     g.fillText(info.status, W / 2, H - 14);
   }

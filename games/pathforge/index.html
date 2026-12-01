@@ -67,22 +67,32 @@
       <div class="side p0" id="hud0">
         <span class="token-mini" aria-hidden="true"></span>
         <span class="who">You</span>
-        <span class="stock" aria-label="Walls available"><span class="cube" aria-hidden="true"></span><b class="n">0</b><small>walls</small></span>
-        <span class="ers" aria-label="Erasers available"><span aria-hidden="true">⌫</span><b class="n">2</b></span>
+        <span class="stock chip" aria-label="Walls available" title="Walls left"><span class="ic-wall" aria-hidden="true"></span><b class="n">0</b></span>
+        <span class="ers chip" aria-label="Erasers available" title="Erasers left"><span class="ic-rub" aria-hidden="true"></span><b class="n">2</b></span>
       </div>
       <div class="turn" id="turn" role="status" aria-live="polite"></div>
       <div class="side p1" id="hud1">
-        <span class="ers" aria-label="Erasers available"><span aria-hidden="true">⌫</span><b class="n">2</b></span>
-        <span class="stock" aria-label="Walls available"><span class="cube" aria-hidden="true"></span><b class="n">0</b><small>walls</small></span>
+        <span class="ers chip" aria-label="Erasers available" title="Erasers left"><span class="ic-rub" aria-hidden="true"></span><b class="n">2</b></span>
+        <span class="stock chip" aria-label="Walls available" title="Walls left"><span class="ic-wall" aria-hidden="true"></span><b class="n">0</b></span>
         <span class="who">AI</span>
         <span class="token-mini" aria-hidden="true"></span>
       </div>
     </div>
     <p class="opp-off" id="oppOff" role="status" hidden>Your opponent disconnected. Waiting for them to come back (about a minute)…</p>
     <div class="tray" id="tray" role="toolbar" aria-label="Drag a wall or the eraser onto the board, or tap one to pick it">
-      <button type="button" class="piece" id="pieceH" data-tool="h" aria-pressed="false" aria-label="Horizontal wall"><span class="bar h" aria-hidden="true"></span><b class="n">10</b></button>
-      <button type="button" class="piece" id="pieceV" data-tool="v" aria-pressed="false" aria-label="Vertical wall"><span class="bar v" aria-hidden="true"></span><b class="n">10</b></button>
-      <button type="button" class="piece eraser" id="pieceE" data-tool="e" aria-pressed="false" aria-label="Eraser"><span class="rub" aria-hidden="true"></span><b class="n">2</b></button>
+      <div class="tray-group">
+        <span class="tg-label"><b class="n" id="wallsLeft">7</b> <span id="wallsWord">walls left</span></span>
+        <div class="tg-pieces">
+          <button type="button" class="piece" id="pieceH" data-tool="h" aria-pressed="false" aria-label="Horizontal wall"><span class="bar h" aria-hidden="true"></span></button>
+          <button type="button" class="piece" id="pieceV" data-tool="v" aria-pressed="false" aria-label="Vertical wall"><span class="bar v" aria-hidden="true"></span></button>
+        </div>
+      </div>
+      <div class="tray-group">
+        <span class="tg-label"><b class="n" id="erasersLeft">2</b> <span id="erasersWord">erasers</span></span>
+        <div class="tg-pieces">
+          <button type="button" class="piece eraser" id="pieceE" data-tool="e" aria-pressed="false" aria-label="Eraser"><span class="rub" aria-hidden="true"></span></button>
+        </div>
+      </div>
       <span class="tray-tip" id="trayTip">Drag onto the board</span>
     </div>
     <div class="board-wrap" id="boardWrap">
