@@ -28,6 +28,31 @@
     return '<svg viewBox="0 0 100 100" aria-hidden="true" fill="' + s[0] + '" stroke="' + s[0] + '">' + s[2] + '</svg>';
   }
 
+  // video of the game for "Post on social media" / download (GLKit.clip), 2026-12-01
+  var SYM_IMG = SHAPES.map(function (sh) {
+    var im = new Image();
+    im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="' + sh[0] + '" stroke="' + sh[0] + '">' + sh[2] + '</svg>');
+    return im;
+  });
+  function rrect(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+  function drawMemory(c, st, x, y, size) {
+    var gap = size * 0.02, cw = Math.min((size - gap * (st.cols - 1)) / st.cols, ((size - gap * (st.rows - 1)) / st.rows) * 0.75), ch = cw / 0.75;
+    var ox = x + (size - (cw * st.cols + gap * (st.cols - 1))) / 2, oy = y + (size - (ch * st.rows + gap * (st.rows - 1))) / 2;
+    st.cards.forEach(function (cd, i) {
+      var cx = ox + (i % st.cols) * (cw + gap), cy = oy + Math.floor(i / st.cols) * (ch + gap), r = cw * 0.1;
+      if (cd[1] === 'd') {
+        c.fillStyle = '#2c1f6e'; rrect(c, cx, cy, cw, ch, r); c.fill();
+        c.strokeStyle = 'rgba(214,196,255,.45)'; c.lineWidth = Math.max(1, cw * 0.02); rrect(c, cx + cw * 0.08, cy + cw * 0.08, cw * 0.84, ch - cw * 0.16, r * 0.6); c.stroke();
+        c.save(); c.translate(cx + cw / 2, cy + ch / 2); c.rotate(Math.PI / 4); c.fillStyle = '#ffb74a'; var d = cw * 0.24; c.fillRect(-d / 2, -d / 2, d, d); c.restore();
+      } else {
+        c.fillStyle = cd[1] === 'm' ? '#e6fff1' : '#ffffff'; rrect(c, cx, cy, cw, ch, r); c.fill();
+        if (cd[1] === 'm') { c.strokeStyle = '#3ddc84'; c.lineWidth = Math.max(2, cw * 0.04); rrect(c, cx, cy, cw, ch, r); c.stroke(); }
+        var im = SYM_IMG[cd[0] % SYM_IMG.length], sz = cw * 0.7;
+        if (im.complete) c.drawImage(im, cx + (cw - sz) / 2, cy + (ch - sz) / 2, sz, sz);
+      }
+    });
+  }
+  function clipSnap() { if (g) K.clip.snap({ cols: g.cols, rows: g.rows, cards: g.cards.map(function (cd) { return [cd.pair, cd.state === 'down' ? 'd' : cd.state === 'up' ? 'u' : 'm']; }) }); }
   var level = K.load('gl_memory_level', 'easy'), players = Math.max(1, Math.min(4, K.load('gl_memory_players', 1) | 0 || 1));
   var PCOL = ['var(--p1)', 'var(--p2)', 'var(--p3)', 'var(--p4)'];
   var g = null, mode = 'title', t0 = 0, elapsed = 0, timer = null, focusIdx = 0, settleTimer = null;
@@ -71,6 +96,7 @@
       board.appendChild(b);
     });
     layout(); render();
+    K.clip.start(drawMemory, { stepMs: 600, endText: function () { return $('overTitle').textContent || 'All pairs found!'; } }); clipSnap();
     K.announce((players > 1 ? players + ' players. Player 1 starts. ' : '') + g.pairs + ' pairs dealt.');
   }
 
@@ -93,13 +119,13 @@
     var r = M.flip(g, i);
     if (!r.ok) return;
     K.sound.play('blip');
-    render();
+    render(); clipSnap();
     if (r.result === 'match') {
       K.sound.play('coin'); K.announce('Match! ' + SHAPES[r.pair % SHAPES.length][1] + (players > 1 ? '. Player ' + (g.turn + 1) + ' goes again.' : ''));
       if (r.over) setTimeout(finish, 450);
     } else if (r.result === 'miss') {
       K.announce('No match.');
-      settleTimer = setTimeout(function () { M.settle(g); render(); if (players > 1) K.announce('Player ' + (g.turn + 1) + "'s turn"); }, K.reduceMotion ? 700 : 900);
+      settleTimer = setTimeout(function () { M.settle(g); render(); clipSnap(); if (players > 1) K.announce('Player ' + (g.turn + 1) + "'s turn"); }, K.reduceMotion ? 700 : 900);
     }
   }
 

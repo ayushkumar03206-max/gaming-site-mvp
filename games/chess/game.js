@@ -88,6 +88,7 @@
     if (newMatch) { sel = null; targets = []; flipped = myColor() === 'b'; buildBoard(); }
     else if (g.turn !== myColor()) { sel = null; targets = []; }
     mode = 'play'; $('app').hidden = false; screens.show(null); render();
+    if (newMatch) clipStart(); else clipSnap();
     if (newMatch) K.announce('Online game started. You play ' + (myColor() === 'w' ? 'white' : 'black') + '.');
     else if (room.match.moves.length) K.announce(room.match.moves[room.match.moves.length - 1].replace('#', ' checkmate').replace('+', ' check'));
     if (room.status === 'finished' && shownResultFor !== room.matchNo) {
@@ -104,10 +105,42 @@
   }
   function findKing(c) { var k = c === 'w' ? 'K' : 'k'; for (var a in squares) if (C.pieceAt(g, a) === k) return a; return null; }
 
+  // video of the game for "Post on social media" / download (GLKit.clip), 2026-12-01
+  var PIECE_IMG = {};
+  (function () {
+    ['w', 'b'].forEach(function (col) {
+      Object.keys(PIECE_SVG).forEach(function (t) {
+        var fill = col === 'w' ? '#fbf8f2' : '#2a2622', stroke = col === 'w' ? '#25201b' : '#0d0b09', ln = col === 'w' ? '#25201b' : '#d8cfc2';
+        var body = PIECE_SVG[t].replace(/class="ln"/g, 'fill="none" stroke="' + ln + '"').replace(/class="eye"/g, 'fill="' + ln + '" stroke="' + ln + '"');
+        var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 45"><g fill="' + fill + '" stroke="' + stroke + '" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">' + body + '</g></svg>';
+        var im = new Image(); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); PIECE_IMG[col + t] = im;
+      });
+    });
+  })();
+  function drawChess(c, st, x, y, size) {
+    var fr = size * 0.03, s8 = (size - fr * 2) / 8, rows = st.fen.split('/');
+    c.fillStyle = '#6b4a2f'; c.fillRect(x, y, size, size); c.fillStyle = '#2a1d14'; c.fillRect(x + fr * 0.4, y + fr * 0.4, size - fr * 0.8, size - fr * 0.8);
+    for (var r = 0; r < 8; r++) {
+      var f = 0;
+      for (var k = 0; k < 8; k++) { var dx0 = st.flip ? 7 - k : k, dy0 = st.flip ? 7 - r : r; c.fillStyle = (r + k) % 2 ? '#a97a52' : '#ecd9b8'; c.fillRect(x + fr + dx0 * s8, y + fr + dy0 * s8, s8 + 0.5, s8 + 0.5); }
+      for (var i = 0; i < rows[r].length; i++) {
+        var ch = rows[r][i];
+        if (/\d/.test(ch)) { f += +ch; continue; }
+        var alg = String.fromCharCode(97 + f) + (8 - r), dx = st.flip ? 7 - f : f, dy = st.flip ? 7 - r : r;
+        if (st.last && (st.last.from === alg || st.last.to === alg)) { c.fillStyle = 'rgba(205,210,60,.45)'; c.fillRect(x + fr + dx * s8, y + fr + dy * s8, s8, s8); }
+        var im = PIECE_IMG[(ch === ch.toUpperCase() ? 'w' : 'b') + ch.toLowerCase()];
+        if (im && im.complete) c.drawImage(im, x + fr + dx * s8 + s8 * 0.07, y + fr + dy * s8 + s8 * 0.07, s8 * 0.86, s8 * 0.86);
+        f++;
+      }
+    }
+    if (st.last) [st.last.from].forEach(function (a) { var fx = a.charCodeAt(0) - 97, fy = 8 - +a[1], dx = st.flip ? 7 - fx : fx, dy = st.flip ? 7 - fy : fy; c.fillStyle = 'rgba(205,210,60,.45)'; c.fillRect(x + fr + dx * s8, y + fr + dy * s8, s8, s8); });
+  }
+  function clipStart() { K.clip.start(drawChess, { stepMs: 800, endText: function () { return $('overTitle').textContent || 'Final position'; } }); clipSnap(); }
+  function clipSnap() { K.clip.snap({ fen: C.toFen(g).split(' ')[0], last: lastMove, flip: flipped }); }
   function newGame() {
     clearTimeout(aiTimer); g = C.newGame(); sel = null; targets = []; lastMove = null; resigned = null;
     flipped = opp === 'ai' && human === 'b'; buildBoard();
-    mode = 'play'; $('app').hidden = false; screens.show(null); render();
+    mode = 'play'; $('app').hidden = false; screens.show(null); render(); clipStart();
     K.announce(opp === 'ai' ? 'New game. You play ' + (human === 'w' ? 'white' : 'black') + '.' : 'New game. White to move.');
     if (aiTurn()) scheduleAI();
   }
@@ -139,7 +172,7 @@
     if (!r.ok) { K.announce('Illegal move.'); return; }
     sel = null; targets = []; lastMove = { from: r.move.from, to: r.move.to };
     K.sound.play(r.move.captured ? 'pop' : 'place');
-    render();
+    render(); clipSnap();
     var st = C.status(g);
     K.announce(r.move.san.replace('#', ' checkmate').replace('+', ' check') + '.');
     if (st.over) return endGame();
@@ -168,7 +201,7 @@
     if (!g.history.length) return;
     C.undo(g); if (opp === 'ai' && g.turn !== human && g.history.length) C.undo(g);
     var h = g.history[g.history.length - 1]; lastMove = h ? { from: h.rec.from, to: h.rec.to } : null;
-    sel = null; targets = []; render();
+    sel = null; targets = []; render(); clipSnap();
   });
   $('flipBtn').addEventListener('click', function () { flipped = !flipped; buildBoard(); render(); });
   $('drawBtn').addEventListener('click', function () {

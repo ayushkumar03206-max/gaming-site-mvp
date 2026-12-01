@@ -41,7 +41,20 @@
     if (window.confirm('Reset all Chroma Shift progress on this device? This cannot be undone.')) { prog = { unlocked: 1, levels: {} }; save(); home(); }
   });
 
+  // video of the level for "Post on social media" / download (GLKit.clip), 2026-12-01
+  var K = window.GLKit, HEX = ['#29f0ff', '#ff3fb4', '#ffd23f', '#b6ff3b', '#9b7bff'];
+  function rrect(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+  function drawChroma(c, st, x, y, size) {
+    var n = st.n, gap = size * 0.02, cs = (size - gap * (n - 1)) / n;
+    st.grid.forEach(function (v, i) {
+      var tx = x + (i % n) * (cs + gap), ty = y + Math.floor(i / n) * (cs + gap);
+      c.fillStyle = HEX[v]; rrect(c, tx, ty, cs, cs, cs * 0.1); c.fill();
+      if (st.tap === i) { c.strokeStyle = '#ffffff'; c.lineWidth = Math.max(3, cs * 0.05); rrect(c, tx + 2, ty + 2, cs - 4, cs - 4, cs * 0.1); c.stroke(); }
+      c.fillStyle = 'rgba(0,0,0,.35)'; c.font = '900 ' + Math.round(cs * 0.34) + 'px system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(SYMBOLS[v], tx + cs / 2, ty + cs / 2);
+    });
+  }
   function startLevel(n) {
+    if (K) K.share.hide();
     level = n; lv = C.generate(n); grid = lv.grid.slice(); moves = 0; usedHint = false; over = false;
     taps = new Array(grid.length).fill(0);
     focusIdx = Math.floor(grid.length / 2);
@@ -56,6 +69,7 @@
     var loop = document.createElement('span'); loop.textContent = '↺'; loop.title = 'then back to the first color'; w.appendChild(loop);
     w.setAttribute('aria-label', 'Color order: ' + NAMES.slice(0, lv.params.colors).join(', then ') + ', then back to ' + NAMES[0]);
     buildBoard(); resize(); render();
+    if (K) { K.name = 'Chroma Shift · level ' + n; K.clip.start(drawChroma, { stepMs: 800, endText: function () { return $('resTitle').textContent || ''; } }); K.clip.snap({ n: lv.params.size, grid: grid.slice(), tap: -1 }); }
     msg(n === 1 ? 'Tap a tile. It and its neighbors shift to the next color.' : '');
   }
 
@@ -88,6 +102,7 @@
     taps[i] = (taps[i] + 1) % lv.params.colors;
     moves++;
     render(C.neighbours(lv.params.size, i));
+    if (K) K.clip.snap({ n: lv.params.size, grid: grid.slice(), tap: i });
     if (C.isSolved(grid)) return win();
     if (moves >= lv.params.limit) return lose();
     msg('');
@@ -119,7 +134,7 @@
     $('resText').textContent = text;
     $('resPrimary').textContent = a; $('resSecondary').textContent = b;
     resA = fa; resB = fb;
-    setTimeout(function () { $('result').hidden = false; $('resPrimary').focus(); }, 350);
+    setTimeout(function () { $('result').hidden = false; if (K) K.clip.end($('result')); $('resPrimary').focus(); }, 350);
   }
   $('resPrimary').addEventListener('click', function () { resA && resA(); });
   $('resSecondary').addEventListener('click', function () { resB && resB(); });

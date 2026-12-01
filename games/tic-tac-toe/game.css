@@ -16,6 +16,8 @@ body { overflow: auto; }
 .cell:not([aria-disabled="true"]):hover { background: linear-gradient(180deg, #161b40, #1f2656); }
 .cell.x { color: var(--x); text-shadow: 0 0 16px rgba(41, 240, 255, .5); }
 .cell.o { color: var(--o); text-shadow: 0 0 16px rgba(255, 63, 180, .5); }
+.share-slot { width: min(88vw, 420px); }
+.share-slot:empty { display: none; }
 .cell.win { background: linear-gradient(180deg, #1f4a32, #2a5c3e); animation: pulse .8s ease-in-out 2; }
 @keyframes pulse { 50% { transform: scale(1.06); } }
 @media (prefers-reduced-motion: reduce) { .cell.win { animation: none; } }

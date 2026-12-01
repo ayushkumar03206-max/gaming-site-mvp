@@ -44,3 +44,17 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .stars { margin: 0; font-size: 2.4rem; letter-spacing: 6px; color: #ffd23f; text-shadow: 0 0 16px rgba(255, 210, 63, .6); }
 .stars .off { color: #3a3172; text-shadow: none; }
 @media (prefers-reduced-motion: reduce) { .tile, .tile.pop, .tile.hint { animation: none; transition: none; } }
+
+/* Post on social media + download (GLKit.share), 2026-12-01 */
+.share-box { display: grid; gap: 6px; width: 100%; }
+.share-row { display: flex; gap: 8px; }
+.share-row button { min-height: 44px; border-radius: 999px; font: inherit; font-weight: 800; cursor: pointer; }
+.share-row .share-post { flex: 1; background: linear-gradient(90deg, #f9ce34, #ee2a7b 55%, #6228d7); color: #fff; border: 0; }
+.share-row .share-dl { width: 52px; flex: none; font-size: 1.2rem; background: transparent; color: inherit; border: 1px solid rgba(255, 255, 255, .25); }
+.share-profile { background: none; border: 0; color: inherit; opacity: .75; font: inherit; font-size: .82rem; text-decoration: underline; cursor: pointer; padding: 2px; justify-self: center; }
+.share-name { display: flex; gap: 8px; align-items: end; }
+.share-name[hidden], .share-box[hidden] { display: none; }
+.share-name label { flex: 1; display: grid; gap: 4px; font-size: .82rem; font-weight: 700; text-align: left; }
+.share-name input { font: inherit; padding: 8px 10px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .25); background: rgba(0, 0, 0, .25); color: inherit; min-width: 0; }
+.share-name button { min-height: 40px; border-radius: 999px; padding: 0 14px; font: inherit; font-weight: 800; background: transparent; color: inherit; border: 1px solid rgba(255, 255, 255, .25); }
+.share-status { min-height: 1em; margin: 0; font-size: .8rem; opacity: .8; }

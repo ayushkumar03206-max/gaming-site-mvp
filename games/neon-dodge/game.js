@@ -125,6 +125,8 @@
   function show(id) {
     SCREENS.forEach(function (x) { $(x).hidden = x !== id; });
     $('topbar').hidden = !(mode === 'play' || mode === 'paused');
+    // last-game recording + Post on social media / download (GLKit.replay + GLKit.share), 2026-12-01
+    if (K && K.replay) K.replay.onScreen(id);
   }
   function refocus() { try { canvas.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
   function start() {

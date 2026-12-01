@@ -17,6 +17,20 @@
     return 'hsl(' + hue + ' 70% ' + light + '%)';
   }
 
+  // video of the game for "Post on social media" / download (GLKit.clip), 2026-12-01
+  function rrect(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+  function drawFusion(c, st, x, y, size) {
+    var n = Math.round(Math.sqrt(st.grid.length)), gap = size * 0.025, cs = (size - gap * (n + 1)) / n;
+    c.fillStyle = '#ffd23f'; rrect(c, x - 4, y - 4, size + 8, size + 8, size * 0.04); c.fill();
+    c.fillStyle = '#141838'; rrect(c, x, y, size, size, size * 0.035); c.fill();
+    st.grid.forEach(function (v, i) {
+      var tx = x + gap + (i % n) * (cs + gap), ty = y + gap + Math.floor(i / n) * (cs + gap);
+      c.fillStyle = v ? colour(v) : '#1f2550'; rrect(c, tx, ty, cs, cs, cs * 0.12); c.fill();
+      if (v) { c.fillStyle = '#fff'; c.font = '900 ' + Math.round(cs * (v < 100 ? 0.46 : v < 1000 ? 0.36 : 0.28)) + 'px system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(v), tx + cs / 2, ty + cs / 2 + cs * 0.02); }
+    });
+  }
+  function clipSnap() { K.clip.snap({ grid: g.grid.slice() }); }
+  function clipStart() { K.clip.start(drawFusion, { stepMs: 350, endText: function () { return 'Score ' + g.score + ' · biggest tile ' + F.maxTile(g); } }); clipSnap(); }
   (function build() {
     for (var i = 0; i < 16; i++) { var d = document.createElement('div'); d.className = 'cell'; d.setAttribute('role', 'gridcell'); $('board').appendChild(d); cells.push(d); }
   })();
@@ -37,11 +51,11 @@
   }
   function persist() { K.save(SAVE, g.over ? null : { grid: g.grid, score: g.score, moves: g.moves, won: g.won, keepPlaying: g.keepPlaying, undosLeft: g.undosLeft }); }
 
-  function newGame() { g = F.createGame(); mode = 'play'; screens.show(null); render({ spawned: -1 }); persist(); try { $('board').focus(); } catch (e) { /* ignore */ } K.announce('New game.'); }
+  function newGame() { g = F.createGame(); mode = 'play'; screens.show(null); render({ spawned: -1 }); persist(); clipStart(); try { $('board').focus(); } catch (e) { /* ignore */ } K.announce('New game.'); }
   function resumeSaved() {
     var s = K.load(SAVE, null); if (!s) return newGame();
     g = F.createGame(); g.grid = s.grid; g.score = s.score; g.moves = s.moves; g.won = s.won; g.keepPlaying = s.keepPlaying; g.undosLeft = s.undosLeft; g.over = !F.canMove(g);
-    mode = 'play'; screens.show(null); render(); try { $('board').focus(); } catch (e) { /* ignore */ }
+    mode = 'play'; screens.show(null); render(); clipStart(); try { $('board').focus(); } catch (e) { /* ignore */ }
   }
 
   function slide(dir) {
@@ -49,9 +63,9 @@
     var r = F.move(g, dir);
     if (!r.moved) { K.sound.play('blip'); return; }
     K.sound.play(r.gained ? 'pop' : 'place');
-    render(r); best.submit(g.score); persist();
+    render(r); best.submit(g.score); persist(); clipSnap();
     if (r.gained) K.announce('Fused for ' + r.gained + '. Score ' + g.score + '.');
-    if (g.won && !g.keepPlaying) { mode = 'won'; K.sound.play('win'); screens.show('won'); K.announce('2048 reached!'); }
+    if (g.won && !g.keepPlaying) { mode = 'won'; K.sound.play('win'); screens.show('won'); K.clip.end($('won')); K.announce('2048 reached!'); }
     else if (g.over) {
       mode = 'over'; K.sound.play('lose');
       $('finalScore').textContent = g.score; $('overMax').textContent = 'Biggest tile: ' + F.maxTile(g);
