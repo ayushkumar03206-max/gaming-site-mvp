@@ -78,7 +78,11 @@
       for (var i = 0; i < 10; i++) { var a = i * Math.PI / 5 - Math.PI / 2, rr = i % 2 ? r * 0.5 : r; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
       ctx.closePath(); ctx.fill();
     } else {
+      ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(r * 0.12, r * 0.18, r, r * 0.98, 0, 0, 6.283); ctx.fill(); // soft shadow
       ctx.fillStyle = kind.c; ctx.beginPath(); ctx.arc(0, 0, r, 0, 6.283); ctx.fill();
+      var sh = ctx.createRadialGradient(-r * 0.3, -r * 0.35, r * 0.1, 0, 0, r);                                        // round shading
+      sh.addColorStop(0, 'rgba(255,255,255,.18)'); sh.addColorStop(0.6, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,.32)');
+      ctx.fillStyle = sh; ctx.beginPath(); ctx.arc(0, 0, r, 0, 6.283); ctx.fill();
       if (kind.k === 'melon') { ctx.strokeStyle = '#1f8a4c'; ctx.lineWidth = r * 0.12; for (var s = -2; s <= 2; s++) { ctx.beginPath(); ctx.ellipse(s * r * 0.35, 0, r * 0.12, r * 0.95, 0, 0, 6.283); ctx.stroke(); } }
       ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.arc(-r * 0.35, -r * 0.35, r * 0.28, 0, 6.283); ctx.fill();
       ctx.fillStyle = '#2f9e44'; ctx.beginPath(); ctx.ellipse(r * 0.2, -r * 1.02, r * 0.28, r * 0.12, -0.5, 0, 6.283); ctx.fill();
@@ -103,11 +107,34 @@
     ctx.restore();
   }
 
+  // backdrop (2026-12-01): a dark wooden plank wall with grain and a soft spotlight, drawn once per size and reused
+  var wall = null;
+  function woodWall(W, H) {
+    if (wall && wall.width === W && wall.height === H) return wall;
+    var c = document.createElement('canvas'); c.width = W; c.height = H; var x = c.getContext('2d');
+    var pw = Math.max(60, Math.round(W / 9)), seed = 3, rnd = function () { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+    for (var px = 0, i = 0; px < W; px += pw, i++) {
+      var l = 18 + rnd() * 6, gr = x.createLinearGradient(px, 0, px + pw, 0);
+      gr.addColorStop(0, 'hsl(24 40% ' + (l - 3) + '%)'); gr.addColorStop(0.5, 'hsl(24 42% ' + l + '%)'); gr.addColorStop(1, 'hsl(24 40% ' + (l - 4) + '%)');
+      x.fillStyle = gr; x.fillRect(px, 0, pw, H);
+      x.strokeStyle = 'rgba(0,0,0,.18)'; x.lineWidth = 1;
+      for (var k = 0; k < 7; k++) {                                   // grain
+        var gx = px + 6 + rnd() * (pw - 12), amp = 2 + rnd() * 4;
+        x.beginPath(); x.moveTo(gx, 0);
+        for (var y = 0; y <= H; y += 40) x.lineTo(gx + Math.sin(y / 90 + k) * amp, y);
+        x.stroke();
+      }
+      if (rnd() < 0.6) { x.fillStyle = 'rgba(0,0,0,.22)'; x.beginPath(); x.ellipse(px + pw * (0.3 + rnd() * 0.4), rnd() * H, 5, 9, 0, 0, 6.283); x.fill(); } // knot
+      x.fillStyle = 'rgba(0,0,0,.55)'; x.fillRect(px, 0, 3, H);         // gap between planks
+      x.fillStyle = 'rgba(255,255,255,.06)'; x.fillRect(px + 3, 0, 1, H);
+    }
+    var v = x.createRadialGradient(W / 2, H * 0.4, Math.min(W, H) * 0.15, W / 2, H * 0.5, Math.max(W, H) * 0.75);
+    v.addColorStop(0, 'rgba(255,220,170,.10)'); v.addColorStop(1, 'rgba(0,0,0,.6)'); x.fillStyle = v; x.fillRect(0, 0, W, H);
+    wall = c; return c;
+  }
   function draw() {
-    var W = view.W, H = view.H, bg = ctx.createLinearGradient(0, 0, 0, H);
-    bg.addColorStop(0, '#2a1840'); bg.addColorStop(1, '#120a20'); ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-    ctx.strokeStyle = 'rgba(255,255,255,.04)'; ctx.lineWidth = 2;
-    for (var x = 0; x < W; x += 46) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+    var W = view.W, H = view.H;
+    ctx.drawImage(woodWall(Math.round(W), Math.round(H)), 0, 0, W, H);
     splats.forEach(function (s) { ctx.globalAlpha = Math.max(0, 0.45 - s.age * 0.15); ctx.fillStyle = s.c; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.283); ctx.fill(); });
     ctx.globalAlpha = 1;
     if (g) {

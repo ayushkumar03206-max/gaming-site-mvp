@@ -92,16 +92,30 @@
   }
 
   function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+  var arenaBg = null;
   function draw() {
     ctx.fillStyle = '#0c0a1c'; ctx.fillRect(0, 0, view.W, view.H);
     ctx.save(); ctx.translate(OX, OY); ctx.scale(S, S);
-    ctx.fillStyle = '#15122e'; ctx.fillRect(0, 0, B.W, B.H);
-    ctx.strokeStyle = '#2b3266'; ctx.lineWidth = 0.4; ctx.strokeRect(0, 0, B.W, B.H);
+    // arena (2026-12-01): framed playfield with a soft floor gradient and a faint grid
+    ctx.fillStyle = '#2b2f66'; rr(-1.6, -1.6, B.W + 3.2, B.H + 3.2, 2.4); ctx.fill();
+    ctx.fillStyle = '#0a0918'; rr(-0.8, -0.8, B.W + 1.6, B.H + 1.6, 1.8); ctx.fill();
+    if (!arenaBg) { arenaBg = ctx.createLinearGradient(0, 0, 0, B.H); arenaBg.addColorStop(0, '#1b1840'); arenaBg.addColorStop(1, '#0e0c22'); }
+    ctx.fillStyle = arenaBg; ctx.fillRect(0, 0, B.W, B.H);
+    ctx.strokeStyle = 'rgba(120,130,255,.06)'; ctx.lineWidth = 0.2; ctx.beginPath();
+    for (var gx = 8; gx < B.W; gx += 8) { ctx.moveTo(gx, 0); ctx.lineTo(gx, B.H); }
+    for (var gy = 8; gy < B.H; gy += 8) { ctx.moveTo(0, gy); ctx.lineTo(B.W, gy); }
+    ctx.stroke();
     if (g) {
       g.bricks.forEach(function (b) {
-        ctx.fillStyle = b.steel ? '#6b7394' : b.power ? '#b6ff3b' : HP_COLORS[Math.min(3, b.hp)];
+        // bevelled bricks: base colour, lit top, shaded bottom, a shine line (cheap: no per-brick gradients)
+        ctx.fillStyle = 'rgba(0,0,0,.35)'; rr(b.x + 0.3, b.y + 0.5, b.w, b.h, 0.8); ctx.fill();
+        ctx.fillStyle = b.steel ? '#7a83a6' : b.power ? '#b6ff3b' : HP_COLORS[Math.min(3, b.hp)];
         rr(b.x, b.y, b.w, b.h, 0.8); ctx.fill();
-        ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fillRect(b.x + 0.6, b.y + 0.5, b.w - 1.2, 0.8);
+        ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.fillRect(b.x + 0.4, b.y + 0.3, b.w - 0.8, b.h * 0.38);
+        ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.fillRect(b.x + 0.4, b.y + b.h * 0.72, b.w - 0.8, b.h * 0.24);
+        ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fillRect(b.x + 0.9, b.y + 0.45, b.w - 1.8, 0.35);
+        if (b.steel) { ctx.fillStyle = 'rgba(20,24,40,.6)'; [b.x + 1.2, b.x + b.w - 1.2].forEach(function (rx) { ctx.beginPath(); ctx.arc(rx, b.y + b.h / 2, 0.45, 0, 6.283); ctx.fill(); }); }
+        if (b.power) { ctx.fillStyle = 'rgba(182,255,59,.18)'; rr(b.x - 0.8, b.y - 0.8, b.w + 1.6, b.h + 1.6, 1.4); ctx.fill(); }
         if (!b.steel && b.maxHp > 1 && b.hp < b.maxHp) { ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = 0.35; ctx.beginPath(); ctx.moveTo(b.x + 2, b.y + 0.6); ctx.lineTo(b.x + 4, b.y + 2.4); ctx.lineTo(b.x + 3, b.y + 3.6); ctx.stroke(); }
       });
       g.drops.forEach(function (d) {
@@ -109,9 +123,17 @@
         ctx.fillStyle = '#05060e'; ctx.font = '800 2.8px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(st[1], d.x, d.y + 0.15);
       });
       var p = g.paddle, pg = ctx.createLinearGradient(0, B.PADDLE_Y, 0, B.PADDLE_Y + B.PADDLE_H);
-      pg.addColorStop(0, '#ffd23f'); pg.addColorStop(1, '#ff7a3d'); ctx.fillStyle = pg;
-      rr(p.x - p.w / 2, B.PADDLE_Y, p.w, B.PADDLE_H, 1.4); ctx.fill();
-      g.balls.forEach(function (b) { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 6.283); ctx.fill(); });
+      pg.addColorStop(0, '#fff0a8'); pg.addColorStop(0.35, '#ffd23f'); pg.addColorStop(1, '#ff7a3d'); ctx.fillStyle = 'rgba(255,170,60,.18)';
+      rr(p.x - p.w / 2 - 1.2, B.PADDLE_Y - 1, p.w + 2.4, B.PADDLE_H + 2, 2.2); ctx.fill();                          // glow
+      ctx.fillStyle = pg; rr(p.x - p.w / 2, B.PADDLE_Y, p.w, B.PADDLE_H, B.PADDLE_H / 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.fillRect(p.x - p.w / 2 + 2, B.PADDLE_Y + 0.35, p.w - 4, 0.35);       // shine
+      ctx.fillStyle = 'rgba(120,40,0,.45)'; ctx.fillRect(p.x - p.w / 2 + 3, B.PADDLE_Y + B.PADDLE_H - 0.5, p.w - 6, 0.3);
+      g.balls.forEach(function (b) {
+        ctx.fillStyle = 'rgba(160,220,255,.18)'; ctx.beginPath(); ctx.arc(b.x, b.y, b.r * 2.2, 0, 6.283); ctx.fill();   // halo
+        var bg = ctx.createRadialGradient(b.x - b.r * 0.35, b.y - b.r * 0.35, b.r * 0.1, b.x, b.y, b.r);
+        bg.addColorStop(0, '#ffffff'); bg.addColorStop(1, '#b9d4ff'); ctx.fillStyle = bg;
+        ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 6.283); ctx.fill();
+      });
       if (mode === 'play' && g.balls.length === 1 && g.balls[0].stuck) {
         ctx.fillStyle = 'rgba(238,240,255,.75)'; ctx.font = '700 3.6px system-ui, sans-serif'; ctx.textAlign = 'center';
         ctx.fillText(K.isTouch ? 'Tap to launch' : 'Click or press Space to launch', B.W / 2, B.PADDLE_Y - 12);

@@ -117,6 +117,7 @@
   function draw() {
     ctx.fillStyle = '#04050c'; ctx.fillRect(0, 0, view.W, view.H);
     ctx.save(); ctx.translate(OX, OY); ctx.scale(S, S);
+    ctx.fillStyle = '#2b2f66'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(-1.2, -1.2, L.W + 2.4, L.H + 2.4, 2) : ctx.rect(-1.2, -1.2, L.W + 2.4, L.H + 2.4); ctx.fill(); // frame (2026-12-01)
     ctx.beginPath(); ctx.rect(0, 0, L.W, L.H); ctx.clip();
     ctx.fillStyle = '#070a1c'; ctx.fillRect(0, 0, L.W, L.H);
     stars.forEach(function (s) { ctx.fillStyle = 'rgba(200,210,255,' + (0.2 + s.z * 0.6) + ')'; ctx.fillRect(s.x, s.y, 0.35 * s.z + 0.15, 0.35 * s.z + 0.15); });
