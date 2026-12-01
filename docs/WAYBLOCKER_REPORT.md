@@ -243,3 +243,40 @@ AI with erasers and 7 walls (7×7, 10 games each, `tools/wayblocker-tournament.j
 rival; Easy and Normal never erase (owner: "basic doesn't try much, advanced performs well").
 
 Replays: format v4 stores the wall count; v2/v3 files (10 walls) still replay.
+
+## 15. Update 2026-12-01: AI levels, Expert variety, no more draws
+
+Problems reported: Expert played the same game every time; Expert vs Expert walked back and forth until the turn
+limit (Draw); AI at every level sometimes stepped backward; Hard was too easy.
+
+| Change | Where |
+|---|---|
+| No level ever steps backward or wastes a step: only moves on a shortest route (sideways only when the way is blocked) | `goodMoves()`; Easy/Normal candidates, Hard/Expert root |
+| Easy: always walks its best route, rarely walls (10 %, only walls worth 2+ steps), never erases | `chooseAction` |
+| Normal: one move ahead + never hands the rival a win on the next move | `winsNow()` safety filter |
+| Hard: the Expert search limited to 3 moves deep (was a 2-ply guess) | `chooseAction` → `expertAction({maxDepth: 3})` |
+| Expert variety: picks at random (seeded rng) among moves within 3 points of the best; a forced win is always taken | `expertAction` (`TUNE.margin`) |
+| Repetition: position history in the state (`hist`, real moves only); a move that recreates a position costs 40, a third time costs 5000 | `posKey`, `seenCount`, `TUNE.repeat/repeat3` |
+| Progress bonus: closer to the goal is better when nothing else differs | `evaluateX` (`TUNE.progress`) |
+| Blocking walls are always considered when the rival is 1–2 steps from winning (before, a wall that also cost the AI a step was skipped, so Expert could walk into an immediate loss) | `searchCandidates` |
+| Tournaments are reproducible: Expert searches a fixed 9,000 positions (about its in-game strength); `--time` uses the real clock | `tools/wayblocker-tournament.js` |
+
+The same `pathforge-core.js` runs in the browser and on the server; the server keeps `hist` but never sends it.
+Move time unchanged: Expert 641 ms (7×7) / 916 ms (9×9); Hard ~8 ms; Easy/Normal < 1 ms.
+
+Results (20 games each, both colours, `node tools/wayblocker-tournament.js`):
+
+| Match | 7×7 | 9×9 |
+|---|---|---|
+| Normal vs Easy | 20–0 | 20–0 |
+| Hard vs Normal | 18–2 | 19–1 |
+| Expert vs Hard | 16–4 | 16–4 |
+| Expert vs Expert | Cyan 7 – Magenta 13, **0 draws**, avg 49.5 turns (max 69 of 147) | Cyan 7 – Magenta 13, **0 draws**, avg 84.3 turns (max 102 of 243) |
+
+Before (old code, same setup): 7×7 one game ran to 147 turns and 9×9 one game to 243 turns, both draws.
+Colour balance: Magenta won 13 of 20 Expert mirror games on both boards; with 20 games that is within chance
+(p ≈ 0.26), and in Expert vs Hard Cyan won more often (12–8, 14–6), so there is no clear colour bias.
+
+Keyboard side-jump (owner's point 3): this game has no side/diagonal jump rule. With a wall behind the rival there is
+no jump at all, so "Can't move there" is correct and clicks offer the same targets. Adding side-jumps would be a rule
+change (owner's decision).
