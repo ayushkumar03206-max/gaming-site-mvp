@@ -16,15 +16,20 @@
  *              Horizontal at (r, c): between rows r and r+1, under columns c and c+1.
  *              Vertical   at (r, c): between columns c and c+1, beside rows r and r+1.
  *      pass  : only legal when you have no move and no legal wall.
- *  - Each player has 10 walls (both board sizes) and can never hold more than MAX_WALLS (10). Stepping onto a
- *    spark gives +1 wall back only when you hold fewer than 10; with a full hand the spark stays on the board.
+ *  - erase : (2026-11-30) each player has 2 erasers per match. Using one removes ANY wall on the board (yours or
+ *              your rival's) and takes your turn. The removed wall is NOT given back to anyone's stock.
+ *              Action: {type: 'erase', o: 'h'|'v', at: slot}.
+ *  - Walls per player (2026-12-01): 7 on the 7x7 board, 10 on the 9x9 board (wallsFor(size)). Nobody ever holds
+ *    more than that starting number (state.maxWalls). Stepping onto a spark gives +1 wall back only when you hold
+ *    fewer; with a full hand the spark stays on the board.
  *  - First to reach the goal row wins. After maxPly turns the game is a draw.
  */
 (function (root) {
   'use strict';
 
   var DIRS = [[-1, 0], [1, 0], [0, -1], [0, 1]];
-  var MAX_WALLS = 10;
+  var MAX_WALLS = 10, ERASERS = 2;
+  function wallsFor(size) { return size === 9 ? 10 : 7; }
 
   function createState(opts) {
     opts = opts || {};
@@ -34,7 +39,7 @@
     // Sparks are 180°-rotationally symmetric so both sides get the same chances.
     var sp = size === 9 ? [[3, 1], [5, 7], [4, 4], [2, 6], [6, 2]] : [[2, 1], [4, 5], [3, 3]];
     sp.forEach(function (rc) { sparks[rc[0] * size + rc[1]] = 1; });
-    var stock = opts.blocks != null ? opts.blocks : MAX_WALLS;
+    var stock = opts.blocks != null ? opts.blocks : wallsFor(size);
     return {
       size: size,
       hw: new Array(m).fill(0),      // horizontal walls by slot: 0 = none, 1 = cyan's, 2 = magenta's
@@ -43,6 +48,8 @@
       pawns: [(size - 1) * size + mid, mid],
       goals: [0, size - 1],
       stock: [stock, stock],
+      maxWalls: Math.max(stock, 1),
+      erasers: [opts.erasers != null ? opts.erasers : ERASERS, opts.erasers != null ? opts.erasers : ERASERS],
       turn: 0,
       winner: null,
       ply: 0,
@@ -54,7 +61,7 @@
   function clone(s) {
     return {
       size: s.size, hw: s.hw.slice(), vw: s.vw.slice(), sparks: s.sparks.slice(), pawns: s.pawns.slice(),
-      goals: s.goals.slice(), stock: s.stock.slice(), turn: s.turn, winner: s.winner, ply: s.ply,
+      goals: s.goals.slice(), stock: s.stock.slice(), maxWalls: s.maxWalls || MAX_WALLS, erasers: (s.erasers || [0, 0]).slice(), turn: s.turn, winner: s.winner, ply: s.ply,
       maxPly: s.maxPly, last: s.last
     };
   }
@@ -153,10 +160,26 @@
   }
   var blockTargets = wallTargets;
 
+  /** Can player p use an eraser on the wall (o, k)? Any wall counts, whoever placed it. */
+  function canErase(s, o, k, p) {
+    if (p == null) p = s.turn;
+    if (s.winner !== null || !s.erasers || s.erasers[p] <= 0) return false;
+    if ((o !== 'h' && o !== 'v') || !Number.isInteger(k) || k < 0 || k >= s.hw.length) return false;
+    return (o === 'h' ? s.hw : s.vw)[k] > 0;
+  }
+  function eraseTargets(s, p) {
+    if (p == null) p = s.turn;
+    var out = [];
+    if (!s.erasers || s.erasers[p] <= 0 || s.winner !== null) return out;
+    for (var k = 0; k < s.hw.length; k++) { if (s.hw[k]) out.push({ o: 'h', at: k }); if (s.vw[k]) out.push({ o: 'v', at: k }); }
+    return out;
+  }
+
   function legalActions(s) {
     if (s.winner !== null) return [];
     var acts = moveTargets(s).map(function (t) { return { type: 'move', to: t }; });
     wallTargets(s).forEach(function (w) { acts.push({ type: 'block', o: w.o, at: w.at }); });
+    eraseTargets(s).forEach(function (w) { acts.push({ type: 'erase', o: w.o, at: w.at }); });
     if (!acts.length) acts.push({ type: 'pass' });
     return acts;
   }
@@ -165,19 +188,24 @@
     if (!a || s.winner !== null) return false;
     if (a.type === 'move') return moveTargets(s).indexOf(a.to) >= 0;
     if (a.type === 'block') return canWall(s, a.o, a.at);
-    if (a.type === 'pass') return moveTargets(s).length === 0 && wallTargets(s).length === 0;
+    if (a.type === 'erase') return canErase(s, a.o, a.at);
+    if (a.type === 'pass') return moveTargets(s).length === 0 && wallTargets(s).length === 0 && eraseTargets(s).length === 0;
     return false;
   }
 
   function applyTo(n, a, p) {
     if (a.type === 'move') {
       n.pawns[p] = a.to;
-      if (n.sparks[a.to] && n.stock[p] < MAX_WALLS) { n.sparks[a.to] = 0; n.stock[p]++; } // a full hand leaves the spark
+      if (n.sparks[a.to] && n.stock[p] < (n.maxWalls || MAX_WALLS)) { n.sparks[a.to] = 0; n.stock[p]++; } // a full hand leaves the spark
       if (Math.floor(a.to / n.size) === n.goals[p]) n.winner = p;
       n.last = { player: p, type: 'move', cell: a.to };
     } else if (a.type === 'block') {
       (a.o === 'h' ? n.hw : n.vw)[a.at] = p + 1; n.stock[p]--;  // remembers who placed it
       n.last = { player: p, type: 'block', o: a.o, at: a.at };
+    } else if (a.type === 'erase') {
+      var arr = a.o === 'h' ? n.hw : n.vw, was = arr[a.at];
+      arr[a.at] = 0; n.erasers[p]--;                              // the wall is gone; nobody gets it back
+      n.last = { player: p, type: 'erase', o: a.o, at: a.at, owner: was - 1 };
     } else n.last = { player: p, type: 'pass' };
     n.ply++;
     if (n.winner === null && n.ply >= n.maxPly) n.winner = 'draw';
@@ -200,7 +228,8 @@
     var dm = dist(s, me), dop = dist(s, 1 - me);
     // Race lead: the side to move effectively gets one step for free.
     var lead = dop - dm + (s.turn === me ? 1 : 0);
-    return lead * 10 + (s.stock[me] - s.stock[1 - me]) * 4 + (lead > 0 ? 6 : -6);
+    var er = s.erasers ? (s.erasers[me] - s.erasers[1 - me]) * 3 : 0;
+    return lead * 10 + (s.stock[me] - s.stock[1 - me]) * 4 + er + (lead > 0 ? 6 : -6);
   }
 
   /** The (up to 2) wall placements that cut the step between adjacent cells a and b. */
@@ -236,8 +265,26 @@
         });
       });
     }
+    eraseCandidates(s, 2).forEach(function (e) { acts.push({ type: 'erase', o: e.o, at: e.at }); });
     if (!acts.length) acts = legalActions(s);
     return acts;
+  }
+
+  /** Erasers worth considering: walls whose removal shortens MY route by at least TUNE.eraseGain more than the
+   *  rival's (an eraser costs a turn, so smaller gains aren't worth it). Best first, at most `max`. */
+  function eraseCandidates(s, max) {
+    var p = s.turn, o = 1 - p, out = [];
+    if (!s.erasers || s.erasers[p] <= 0) return out;
+    var d0m = dist(s, p), d0o = dist(s, o);
+    eraseTargets(s, p).forEach(function (w) {
+      var arr = w.o === 'h' ? s.hw : s.vw, was = arr[w.at];
+      arr[w.at] = 0;
+      var gain = (d0m - dist(s, p)) - (d0o - dist(s, o));
+      arr[w.at] = was;
+      if (gain >= TUNE.eraseGain) out.push({ type: 'erase', o: w.o, at: w.at, k: gain });
+    });
+    out.sort(function (a, b) { return b.k - a.k; });
+    return out.slice(0, max);
   }
 
   function pickBest(scored, rng) {
@@ -292,7 +339,7 @@
     return out;
   }
   // tuned with tools/tune.js (Expert vs Hard tournaments)
-  var TUNE = { lead: 30, stockBase: 45, stockClose: 0, spark: 2, minGain: 1, width7: 7, width9: 6 };
+  var TUNE = { lead: 30, stockBase: 45, stockClose: 0, spark: 2, minGain: 1, width7: 7, width9: 6, eraser: 40, eraseGain: 2 };
   function evaluateX(s, me) {
     if (s.winner === me) return 100000 - s.ply;
     if (s.winner === 1 - me) return -100000 + s.ply;
@@ -301,7 +348,7 @@
     var lead = dop - dm + (s.turn === me ? 1 : 0);              // the side to move is one step ahead
     var close = Math.max(1, Math.min(dm, dop));                 // walls matter more the closer the race
     var stockV = (s.stock[me] - s.stock[1 - me]) * (TUNE.stockBase + TUNE.stockClose / close);
-    var v = lead * TUNE.lead + stockV;
+    var v = lead * TUNE.lead + stockV + (s.erasers ? (s.erasers[me] - s.erasers[1 - me]) * TUNE.eraser : 0);
     var best = Infinity, size = s.size;
     for (var i = 0; i < s.sparks.length; i++) if (s.sparks[i]) {
       var m = Math.abs(Math.floor(i / size) - Math.floor(s.pawns[me] / size)) + Math.abs(i % size - s.pawns[me] % size);
@@ -333,9 +380,10 @@
       scored.sort(function (a, b) { return b.k - a.k; });
       acts = acts.concat(scored.slice(0, maxWalls));
     }
+    acts = acts.concat(eraseCandidates(s, 2));
     if (!acts.length) acts = legalActions(s);
     var dm = distField(s, p);
-    acts.forEach(function (a) { if (a.type === 'move') a.k = 50 - dm[a.to] * 2; else if (a.type === 'block') a.k = 20 + a.k * 5; else a.k = -99; });
+    acts.forEach(function (a) { if (a.type === 'move') a.k = 50 - dm[a.to] * 2; else if (a.type === 'block' || a.type === 'erase') a.k = 20 + a.k * 5; else a.k = -99; });
     acts.sort(function (a, b) { return b.k - a.k; });
     return acts;
   }
@@ -376,7 +424,7 @@
     }
     expertAction.lastInfo = { depth: bestDepth, nodes: nodes };
     var a = bestAct;
-    return a.type === 'move' ? { type: 'move', to: a.to } : a.type === 'block' ? { type: 'block', o: a.o, at: a.at } : { type: 'pass' };
+    return a.type === 'move' ? { type: 'move', to: a.to } : a.type === 'block' || a.type === 'erase' ? { type: a.type, o: a.o, at: a.at } : { type: 'pass' };
   }
 
   function chooseAction(s, level, rng, opts) {
@@ -418,10 +466,10 @@
 
   var api = {
     createState: createState, clone: clone, bfs: bfs, dist: dist, moveTargets: moveTargets, wallBetween: wallBetween,
-    canWall: canWall, canBlock: canBlock, wallTargets: wallTargets, blockTargets: blockTargets, wallsCutting: wallsCutting,
+    canWall: canWall, canBlock: canBlock, canErase: canErase, eraseTargets: eraseTargets, ERASERS: ERASERS, wallTargets: wallTargets, blockTargets: blockTargets, wallsCutting: wallsCutting,
     legalActions: legalActions, isLegal: isLegal, apply: apply, evaluate: evaluate, chooseAction: chooseAction,
     rc: rc, idx: idx, slot: slot, evaluateX: evaluateX, shortestRouteCells: shortestRouteCells, expertAction: expertAction,
-    LEVELS: ['easy', 'normal', 'hard', 'expert'], TUNE: TUNE, RULES: 'walls', MAX_WALLS: MAX_WALLS
+    LEVELS: ['easy', 'normal', 'hard', 'expert'], TUNE: TUNE, RULES: 'walls', MAX_WALLS: MAX_WALLS, wallsFor: wallsFor
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.PathforgeCore = api;

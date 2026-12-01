@@ -28,7 +28,7 @@ class RightsGateTests(unittest.TestCase):
         because its rights review is still pending (no missing, rejected or malformed records)."""
         res = rights_gate.evaluate(self.games, self.assets)
         self.assertEqual(res.errors, [])
-        self.assertTrue({"pathforge", "neon-dodge", "chroma-shift"} <= {g["slug"] for g in res.publishable})
+        self.assertTrue({"wayblocker", "rush-arena", "chroma-shift"} <= {g["slug"] for g in res.publishable})
         for g, why in res.withheld:
             self.assertEqual(why, "rights status is 'pending', not approved", g["slug"])
         # preview mode builds exactly the pending games in addition
@@ -40,14 +40,14 @@ class RightsGateTests(unittest.TestCase):
         assets = copy.deepcopy(self.assets)
         assets["records"][0]["status"] = "rejected"
         res = rights_gate.evaluate(self.games, assets, allow_pending=True)
-        self.assertNotIn("pathforge", [g["slug"] for g in res.publishable])
+        self.assertNotIn("wayblocker", [g["slug"] for g in res.publishable])
 
     def test_pending_record_is_withheld(self):
         assets = copy.deepcopy(self.assets)
         assets["records"][0]["status"] = "pending"
         res = rights_gate.evaluate(self.games, assets)
-        self.assertIn("pathforge", [g["slug"] for g, _ in res.withheld])
-        self.assertNotIn("pathforge", [g["slug"] for g in res.publishable])
+        self.assertIn("wayblocker", [g["slug"] for g, _ in res.withheld])
+        self.assertNotIn("wayblocker", [g["slug"] for g in res.publishable])
 
     def test_missing_record_is_withheld(self):
         games = copy.deepcopy(self.games)
@@ -67,13 +67,13 @@ class RightsGateTests(unittest.TestCase):
         base = rights_gate.evaluate(self.games, self.assets)
         res = rights_gate.evaluate(games, self.assets)
         self.assertEqual(res.errors, [])
-        self.assertNotIn("pathforge", [g["slug"] for g in res.publishable])
-        self.assertNotIn("pathforge", [g["slug"] for g, _ in res.withheld])
+        self.assertNotIn("wayblocker", [g["slug"] for g in res.publishable])
+        self.assertNotIn("wayblocker", [g["slug"] for g, _ in res.withheld])
         self.assertEqual(len(res.publishable), len(base.publishable) - 1)
 
     def test_duplicate_slug_is_error(self):
         games = copy.deepcopy(self.games)
-        games["games"][1]["slug"] = "pathforge"
+        games["games"][1]["slug"] = "wayblocker"
         res = rights_gate.evaluate(games, self.assets)
         self.assertTrue(any("duplicate slug" in e for e in res.errors))
 

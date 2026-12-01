@@ -17,6 +17,19 @@
   if (['easy', 'normal', 'hard', 'expert', 'human'].indexOf(data.settings.opp) < 0) data.settings.opp = 'normal';
   data.record = data.record || {};
   function save() { K.save(STORE, data); }
+  // optional on-device profile (no login, never sent anywhere): name + social handles for shared videos
+  data.profile = data.profile || { name: '', ig: '', sc: '', yt: '' };
+  function cleanHandle(v) { v = String(v || '').trim().replace(/^https?:\/\/[^/]+\//, '').replace(/[^\w.@-]/g, ''); return v && v[0] !== '@' ? '@' + v : v; }
+  [['pfName', 'name'], ['pfIg', 'ig'], ['pfSc', 'sc'], ['pfYt', 'yt']].forEach(function (f) {
+    var el = document.getElementById(f[0]); if (!el) return;
+    el.value = data.profile[f[1]] || '';
+    el.addEventListener('change', function () {
+      data.profile[f[1]] = f[1] === 'name' ? el.value.trim().slice(0, 20) : cleanHandle(el.value);
+      el.value = data.profile[f[1]]; save(); videoCache = null;
+      document.getElementById('pfSaved').textContent = 'Saved on this device.';
+    });
+  });
+  function byline() { var pf = data.profile; return pf.ig || pf.yt || pf.sc || pf.name || ''; }
   var LEVEL_NAME = { easy: 'Easy', normal: 'Normal', hard: 'Hard', expert: 'Expert' };
 
   // ------------------------------------------------------------------ state
@@ -66,7 +79,7 @@
     var w = wrap.clientWidth, h = wrap.clientHeight;
     var bw = Math.max(200, Math.floor(Math.min(w, h)));
     var pad = Math.round(Math.max(6, Math.min(14, bw * 0.024)));
-    var gap = Math.round(Math.max(5, Math.min(11, bw * 0.022))); // walls sit in these gaps
+    var gap = Math.round(Math.max(7, Math.min(16, bw * 0.027))); // walls sit in these channels, so they must be clearly visible
     var cell = Math.floor((bw - 2 * pad - (n - 1) * gap) / n);
     bw = cell * n + gap * (n - 1) + 2 * pad;
     var root = document.documentElement.style;
@@ -103,11 +116,12 @@
 
   function owner(v) { return v === 2 ? 1 : 0; } // walls store owner+1
   var wallO = 'h', wallSlot = -1, freshWall = '', lastPointer = 'mouse';
+  var erasing = false, eraseT = null;   // eraser tool: the wall it would remove ({o, at}) or null
   /** Pixel box of a wall (orientation o, slot k) inside the board's inner area: centred on the grid point
    *  between four cells, two cells long, lying in the gap between rows (h) or columns (v). */
   function wallBox(o, k, n) {
     var m = n - 1, r = Math.floor(k / m), c = k % m, step = layout.cell + layout.gap;
-    var th = Math.max(6, layout.gap + 2), len = 2 * layout.cell + layout.gap - 4;
+    var th = Math.max(5, Math.round(layout.gap * 0.62)), len = 2 * layout.cell + layout.gap - 6; // thinner than the channel: it never covers a cell
     var cx = (c + 1) * step - layout.gap / 2, cy = (r + 1) * step - layout.gap / 2;
     return o === 'h' ? { x: cx - len / 2, y: cy - th / 2, w: len, h: th } : { x: cx - th / 2, y: cy - len / 2, w: th, h: len };
   }
@@ -119,10 +133,11 @@
     if (!layout.cell) return;
     var n = s.size, m = n - 1, html = '';
     for (var k = 0; k < m * m; k++) {
-      if (s.hw[k]) html += wallHtml('h', k, n, 'w' + owner(s.hw[k]) + (freshWall === 'h' + k ? ' fresh' : ''));
-      if (s.vw[k]) html += wallHtml('v', k, n, 'w' + owner(s.vw[k]) + (freshWall === 'v' + k ? ' fresh' : ''));
+      var doomH = erasing && eraseT && eraseT.o === 'h' && eraseT.at === k, doomV = erasing && eraseT && eraseT.o === 'v' && eraseT.at === k;
+      if (s.hw[k]) html += wallHtml('h', k, n, 'w' + owner(s.hw[k]) + (freshWall === 'h' + k ? ' fresh' : '') + (doomH ? ' doomed' : ''));
+      if (s.vw[k]) html += wallHtml('v', k, n, 'w' + owner(s.vw[k]) + (freshWall === 'v' + k ? ' fresh' : '') + (doomV ? ' doomed' : ''));
     }
-    if (forge && wallSlot >= 0 && humanTurn()) {
+    if (forge && !erasing && wallSlot >= 0 && humanTurn()) {
       var ok = Core.canWall(state, wallO, wallSlot);
       html += wallHtml(wallO, wallSlot, n, 'preview w' + state.turn + (ok ? ' ok' : ' bad'));
     }
@@ -150,7 +165,8 @@
       if (s.pawns[1] === i) label += ', magenta runner';
       el.setAttribute('aria-label', label);
     }
-    board.classList.toggle('forge', forge);
+    board.classList.toggle('forge', forge && !erasing);
+    board.classList.toggle('erasing', forge && erasing);
     board.classList.toggle('replaying', mode === 'replay');
     var mine = isOnline() ? myColor : (state ? state.turn : 0);
     document.documentElement.style.setProperty('--mine', mine === 1 ? 'var(--c1)' : 'var(--c0)');
@@ -160,7 +176,9 @@
       var side = $('hud' + p), st = side.querySelector('.stock');
       side.classList.toggle('active', s.turn === p && s.winner === null && mode !== 'over');
       st.querySelector('.n').textContent = String(s.stock[p]);
-      st.setAttribute('aria-label', s.stock[p] + (s.stock[p] === 1 ? ' blocker' : ' blockers') + ' available');
+      st.setAttribute('aria-label', s.stock[p] + (s.stock[p] === 1 ? ' wall' : ' walls') + ' available');
+      var er = s.erasers ? s.erasers[p] : 0, ers = side.querySelector('.ers');
+      ers.querySelector('.n').textContent = String(er); ers.setAttribute('aria-label', er + (er === 1 ? ' eraser' : ' erasers') + ' available');
       if (prevStock && prevStock[p] !== s.stock[p]) {
         st.classList.remove('bump', 'drop'); void st.offsetWidth; st.classList.add(s.stock[p] > prevStock[p] ? 'bump' : 'drop');
       }
@@ -174,16 +192,27 @@
     else if (isOnline()) t.textContent = online && online.status !== 'playing' ? 'Waiting…' : s.turn === myColor ? 'Your turn' : "Opponent's turn";
     else t.textContent = colorName(s.turn) + ' to play';
     // controls (PF-04: everything that can't be used now is disabled)
-    var canForge = humanTurn() && state.stock[state.turn] > 0;
-    $('mode').disabled = !(canForge || forge);
-    $('mode').setAttribute('aria-pressed', String(forge));
-    $('mode').querySelector('.lbl').textContent = forge ? 'Cancel' : 'Blocker';
-    // in wall mode the second button turns the wall (horizontal / vertical); otherwise it shows the shortest path
+    // tray: the walls and erasers of the player whose turn it is (online: always yours)
+    var tp = isOnline() ? myColor : s.turn, ht = humanTurn() && mode === 'play';
+    var nw = s.stock[tp], ne = s.erasers ? s.erasers[tp] : 0;
+    // ONE shared wall count: the two pieces are the same walls, just turned (7 in total on 7x7, not 7 + 7)
+    $('wallsLeft').textContent = nw; $('wallsWord').textContent = nw === 1 ? 'wall left' : 'walls left';
+    $('erasersLeft').textContent = ne; $('erasersWord').textContent = ne === 1 ? 'eraser' : 'erasers';
+    $('pieceH').disabled = !ht || nw <= 0; $('pieceV').disabled = !ht || nw <= 0;
+    // the eraser looks ready from the start; with no wall on the board yet it only explains when it can be used
+    var noWalls = wallCount(s) === 0;
+    $('pieceE').disabled = !ht || ne <= 0;
+    $('pieceE').classList.toggle('waiting', noWalls);
+    $('pieceH').setAttribute('aria-pressed', String(forge && !erasing && wallO === 'h'));
+    $('pieceV').setAttribute('aria-pressed', String(forge && !erasing && wallO === 'v'));
+    $('pieceE').setAttribute('aria-pressed', String(forge && erasing));
+    $('pieceH').setAttribute('aria-label', 'Horizontal wall, ' + nw + ' left'); $('pieceV').setAttribute('aria-label', 'Vertical wall, ' + nw + ' left');
+    $('pieceE').setAttribute('aria-label', 'Eraser, ' + ne + ' left' + (noWalls ? '. Usable once a wall is on the board' : ''));
+    $('pieceE').title = noWalls ? 'Erases any wall once one is on the board' : 'Drag onto any wall to erase it';
+    $('trayTip').textContent = !ht ? '' : forge ? (erasing ? 'Tap a wall to erase it · Esc cancels' : 'Tap between cells · Esc cancels') : (K.isTouch ? 'Drag onto the board, or tap' : 'Drag onto the board');
+    $('tray').hidden = mode === 'replay';
     $('hint').disabled = !humanTurn();
-    $('hint').setAttribute('aria-pressed', String(!forge && hint && humanTurn()));
-    $('hint').querySelector('.lbl').textContent = forge ? (wallO === 'h' ? 'Horizontal' : 'Vertical') : 'Path';
-    $('hint').querySelector('.ico').textContent = forge ? (wallO === 'h' ? '⇔' : '⇕') : '⇢';
-    $('hint').setAttribute('aria-label', forge ? 'Turn the wall (now ' + (wallO === 'h' ? 'horizontal' : 'vertical') + ')' : 'Show my shortest path');
+    $('hint').setAttribute('aria-pressed', String(hint && humanTurn()));
     $('undo').disabled = !canUndo();
   }
   function say(t) { $('msg').textContent = t || ''; }
@@ -196,6 +225,7 @@
       $('fx').appendChild(fx); setTimeout(function () { fx.remove(); }, 900);
       K.sound.play('coin');
     } else if (a.type === 'block') { var fk = a.o + a.at; freshWall = fk; K.sound.play('place'); setTimeout(function () { if (freshWall === fk) freshWall = ''; }, 600); }
+    else if (a.type === 'erase') K.sound.play('pop');
     else if (a.type === 'move') K.sound.play('blip');
   }
 
@@ -208,7 +238,7 @@
     say(isAI() ? 'Your move. Reach the top row.' : 'Cyan starts (WASD). Magenta uses the arrow keys.');
   }
   function startWith(s) {
-    state = s; history = []; actions = []; forge = false; hint = false; cursor = -1; busy = false; freshBlock = -1; freshWall = ''; wallSlot = -1;
+    state = s; history = []; actions = []; forge = false; erasing = false; eraseT = null; hint = false; cursor = -1; busy = false; freshBlock = -1; freshWall = ''; wallSlot = -1;
     mode = 'play';
     ['menu', 'result', 'confirmLeave'].forEach(function (id) { $(id).hidden = true; });
     $('game').hidden = false; $('controls').hidden = false; $('replayBar').hidden = true;
@@ -225,16 +255,17 @@
     var before = state;
     history.push({ state: state, n: actions.length });
     state = Core.apply(state, a); actions.push(a);
-    forge = false; cursor = -1;
+    forge = false; erasing = false; eraseT = null; cursor = -1;
     effects(before, state, a);
-    if (a.type === 'move' && before.sparks[a.to]) say(state.sparks[a.to] ? colorName(before.turn) + ' already has 10 walls, so the spark stays.' : colorName(before.turn) + ' grabbed a spark: +1 wall!');
+    if (a.type === 'erase') say(colorName(before.turn) + ' erased a wall. ' + state.erasers[before.turn] + (state.erasers[before.turn] === 1 ? ' eraser' : ' erasers') + ' left.');
+    if (a.type === 'move' && before.sparks[a.to]) say(state.sparks[a.to] ? colorName(before.turn) + ' already has all ' + state.maxWalls + ' walls, so the spark stays.' : colorName(before.turn) + ' grabbed a spark: +1 wall!');
     render();
     if (state.winner !== null) { finish(); return true; }
     var acts = Core.legalActions(state);
     if (acts.length === 1 && acts[0].type === 'pass') { say(colorName(state.turn) + ' has no legal action. Turn passes.'); state = Core.apply(state, acts[0]); actions.push(acts[0]); render(); }
     if (state.winner !== null) { finish(); return true; }
     if (isAI() && state.turn === 1) aiTurn();
-    else if (match.kind === 'local' && !(a.type === 'move' && before.sparks[a.to])) say(colorName(state.turn) + ' to play (' + (state.turn === 0 ? 'WASD' : 'arrow keys') + ').');
+    else if (match.kind === 'local' && a.type !== 'erase' && !(a.type === 'move' && before.sparks[a.to])) say(colorName(state.turn) + ' to play (' + (state.turn === 0 ? 'WASD' : 'arrow keys') + ').');
     return true;
   }
 
@@ -244,7 +275,7 @@
       if (mode !== 'play' || state.winner !== null) { busy = false; return; }
       var a = Core.chooseAction(state, match.level);
       act(a); busy = false; render();
-      if (state.winner === null && mode === 'play') say(a.type === 'block' ? 'AI placed a wall. Your move.' : 'Your move.');
+      if (state.winner === null && mode === 'play') say(a.type === 'block' ? 'AI placed a wall. Your move.' : a.type === 'erase' ? 'AI erased a wall. Your move.' : 'Your move.');
     }, 380);
   }
 
@@ -254,20 +285,39 @@
     clearTimeout(aiTimer);
     var h = history.pop();
     while (isAI() && h.state.turn !== 0 && history.length) h = history.pop();
-    state = h.state; actions.length = h.n; forge = false; cursor = -1; freshBlock = -1; freshWall = ''; wallSlot = -1;
+    state = h.state; actions.length = h.n; forge = false; erasing = false; eraseT = null; cursor = -1; freshBlock = -1; freshWall = ''; wallSlot = -1;
     render(); say('Move undone.'); focusBoard();
   }
 
+  /** Pick a tool from the tray: 'h' / 'v' wall, 'e' eraser, null = none. Picking the active tool again puts it down. */
+  function pickTool(t, keep) {
+    if (!humanTurn()) return;
+    var cur = !forge ? null : erasing ? 'e' : wallO;
+    if (t === cur && !keep) t = null;
+    if (t === 'e') {
+      if (!state.erasers || state.erasers[state.turn] <= 0) { say('No erasers left (2 per match).'); return; }
+      if (!wallCount(state)) { say('Eraser: removes any wall, yours or your rival\'s. There are no walls on the board yet, so save it for later.'); return; }
+      forge = true; erasing = true; eraseT = null;
+      if (wallSlot < 0) wallSlot = 0;
+      say(K.isTouch ? 'Eraser: tap a wall to aim, tap again to erase it. Any wall, yours or your rival\'s.' : 'Eraser: click any wall (yours or your rival\'s) to remove it.');
+      render(); return;
+    }
+    erasing = false; eraseT = null;
+    if (t === null) { forge = false; wallSlot = -1; say(''); render(); return; }
+    wallO = t;
+    if (!forge) toggleForge(true); else render();
+  }
   function toggleForge(on) {
     if (!humanTurn()) return;
     if (on === undefined) on = !forge;
-    if (on && state.stock[state.turn] <= 0) { say('No blockers left. Step on a ✦ spark to earn one.'); return; }
+    erasing = false; eraseT = null;
+    if (on && state.stock[state.turn] <= 0) { say('No walls left. Step on a ✦ spark to earn one back.'); return; }
     forge = on;
     if (forge) {                                    // start the preview next to the rival
       var n = state.size, m = n - 1, rv = state.pawns[1 - state.turn];
       wallSlot = Math.min(m - 1, Math.max(0, Math.floor(rv / n) - (state.turn === 0 ? 0 : 1))) * m + Math.min(m - 1, rv % n);
     } else wallSlot = -1;
-    say(forge ? (K.isTouch ? 'Wall mode: tap between cells to aim, tap again to place. A wall covers two cells.' : 'Wall mode: point between cells and click to place. A wall covers two cells.') + ' Turn it with the ' + (wallO === 'h' ? 'Horizontal' : 'Vertical') + ' button or R.' : '');
+    say(forge ? (K.isTouch ? 'Wall: tap between cells to aim, tap again to place. A wall covers two cells.' : 'Wall: point between cells and click to place. A wall covers two cells. R turns it.') : '');
     render();
   }
   function rotateWall() { wallO = wallO === 'h' ? 'v' : 'h'; render(); say(wallO === 'h' ? 'Horizontal wall: stops moves up and down.' : 'Vertical wall: stops moves left and right.'); }
@@ -281,6 +331,28 @@
     var m = state.size - 1, r = Math.floor(k / m), c = k % m, hw = state.hw, vw = state.vw;
     if (hw[k] || vw[k] || (o === 'h' && ((c > 0 && hw[k - 1]) || (c < m - 1 && hw[k + 1]))) || (o === 'v' && ((r > 0 && vw[k - m]) || (r < m - 1 && vw[k + m])))) return 'Walls cannot overlap or cross.';
     return 'Not allowed: that wall would seal off a route to a goal.';
+  }
+  /** The placed wall nearest to a point on screen (within about one cell), or null. */
+  function wallFromPoint(x, y) {
+    var rect = $('cells').getBoundingClientRect(), n = state.size, best = null, bd = Infinity, lim = (layout.cell + layout.gap) * 0.9;
+    for (var k = 0; k < state.hw.length; k++) for (var oi = 0; oi < 2; oi++) {
+      var o = oi ? 'v' : 'h'; if (!(oi ? state.vw : state.hw)[k]) continue;
+      var b = wallBox(o, k, n), cx = rect.left + b.x + b.w / 2, cy = rect.top + b.y + b.h / 2;
+      // distance to the wall's segment, not just its centre
+      var dx = Math.max(Math.abs(x - cx) - b.w / 2, 0), dy = Math.max(Math.abs(y - cy) - b.h / 2, 0), d = Math.sqrt(dx * dx + dy * dy);
+      if (d < bd) { bd = d; best = { o: o, at: k }; }
+    }
+    return bd <= lim ? best : null;
+  }
+  /** Keyboard eraser aim: the wall at the current grid point (horizontal first, then vertical). */
+  function wallAtSlot(k, prefer) {
+    if (k < 0) return null;
+    var hs = state.hw[k] ? { o: 'h', at: k } : null, vs = state.vw[k] ? { o: 'v', at: k } : null;
+    return prefer === 'v' ? vs || hs : hs || vs;
+  }
+  function eraseWall(t) {
+    if (!t) { say('Aim at a wall to erase it.'); return; }
+    if (!act({ type: 'erase', o: t.o, at: t.at })) say('That wall cannot be erased now.');
   }
   function placeWall() {
     if (wallSlot < 0) return;
@@ -314,11 +386,11 @@
     render();
     setTimeout(function () { if (mode === 'over') showResult(); }, 650);
   }
-  function showResult() { $('result').hidden = false; $('dlStatus').textContent = ''; try { $('again').focus(); } catch (e) { /* ignore */ } }
+  function showResult() { $('result').hidden = false; $('dlStatus').textContent = ''; $('shareLinks').hidden = true; $('shareVideo').textContent = 'Share video · Instagram, YouTube, Snapchat'; try { $('again').focus(); } catch (e) { /* ignore */ } }
 
   function keepReplay() {
     lastReplay = {
-      format: 'wayblocker-replay', v: 2, rules: 'walls', size: state.size, kind: match.kind, level: match.level || null,
+      format: 'wayblocker-replay', v: 4, rules: 'walls+erasers', walls: state.maxWalls, size: state.size, kind: match.kind, level: match.level || null,
       names: match.names.slice(), actions: actions.slice(), winner: state.winner, ply: state.ply, date: new Date().toISOString()
     };
     try { sessionStorage.setItem(REPLAY_KEY, JSON.stringify(lastReplay)); } catch (e) { /* replay still works for this page */ }
@@ -326,13 +398,15 @@
   function loadReplay() { try { return validReplay(JSON.parse(sessionStorage.getItem(REPLAY_KEY) || 'null')); } catch (e) { return null; } }
   /** Rebuilds every position by re-applying the recorded actions with the real rules; rejects anything that doesn't add up. */
   function replayStates(rec) {
-    var s = Core.createState({ size: rec.size }), out = [s];
+    // v2/v3 replays were recorded with 10 walls on both boards; v4 stores the number
+    var s = Core.createState({ size: rec.size, blocks: rec.v >= 4 ? rec.walls : 10 }), out = [s];
     rec.actions.forEach(function (a) { s = Core.apply(s, a); out.push(s); });
     return out;
   }
   function validReplay(rec) {
-    // v2 = wall rules (2026-11-29). Older cell-blocker replays can't be replayed with today's rules.
-    if (!rec || rec.format !== 'wayblocker-replay' || rec.v !== 2 || (rec.size !== 7 && rec.size !== 9) || !Array.isArray(rec.actions) || rec.actions.length > 2000) return null;
+    // v2 = wall rules (2026-11-29), v3 = walls + erasers (2026-11-30; v2 games never erase, so they still replay).
+    // Older cell-blocker replays can't be replayed with today's rules.
+    if (!rec || rec.format !== 'wayblocker-replay' || [2, 3, 4].indexOf(rec.v) < 0 || (rec.v >= 4 && rec.walls !== Core.wallsFor(rec.size)) || (rec.size !== 7 && rec.size !== 9) || !Array.isArray(rec.actions) || rec.actions.length > 2000) return null;
     try { var st = replayStates(rec); if (st[st.length - 1].winner !== rec.winner) return null; } catch (e) { return null; }
     return rec;
   }
@@ -444,31 +518,42 @@
     }
     // footer
     g.font = '800 24px system-ui, sans-serif'; g.textAlign = 'left';
-    g.fillStyle = '#29f0ff'; g.fillText(info.names[0] + '  ◆ ' + s.stock[0], pad, H - 46);
-    g.textAlign = 'right'; g.fillStyle = '#ff3fb4'; g.fillText('◆ ' + s.stock[1] + '  ' + info.names[1], W - pad, H - 46);
+    var er = s.erasers || [0, 0];
+    g.fillStyle = '#29f0ff'; g.fillText(info.names[0] + '  ▬ ' + s.stock[0] + '  ✎ ' + er[0], pad, H - 46);
+    g.textAlign = 'right'; g.fillStyle = '#ff3fb4'; g.fillText('✎ ' + er[1] + '  ▬ ' + s.stock[1] + '  ' + info.names[1], W - pad, H - 46);
     g.textAlign = 'center'; g.fillStyle = s.winner !== null ? '#b6ff3b' : '#a3a9d6';
     g.fillText(info.status, W / 2, H - 14);
   }
   function roundRect(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
   function star(g, cx, cy, R) { g.beginPath(); for (var k = 0; k < 8; k++) { var rr = k % 2 ? R * 0.4 : R, an = k * Math.PI / 4 - Math.PI / 2; g.lineTo(cx + rr * Math.cos(an), cy + rr * Math.sin(an)); } g.closePath(); g.fill(); }
 
-  var making = false;
+  var making = false, videoCache = null;
+  function videoName(ext) { return 'wayblocker-replay-' + stamp() + '.' + ext; }
   function downloadVideo() {
+    makeVideo(function (blob, ext) {
+      download(blob, videoName(ext));
+      $('dlStatus').textContent = 'Video saved (' + ext.toUpperCase() + ').' + (ext === 'webm' ? ' Your browser records WebM; it plays in Chrome, Firefox and VLC.' : '');
+    });
+  }
+  /** Builds the replay video (or reuses the one already made for this match) and hands it to done(blob, ext). */
+  function makeVideo(done) {
     if (!lastReplay || making) return;
+    if (videoCache && videoCache.rec === lastReplay) { done(videoCache.blob, videoCache.ext); return; }
     var mime = videoMime(), canvas = $('videoCanvas');
     if (!mime || !canvas.captureStream) { $('dlStatus').textContent = "This browser can't record video. Saving the replay file instead."; downloadData(); return; }
-    making = true; $('dlVideo').disabled = true;
+    making = true; $('dlVideo').disabled = true; $('shareVideo').disabled = true;
     var g = canvas.getContext('2d'), states = replayStates(lastReplay), rec = lastReplay;
-    var info = { names: rec.names, title: (rec.kind === 'ai' ? 'vs ' + rec.names[1] : rec.kind === 'online' ? 'Online match' : '2 players') + ' · ' + rec.size + '×' + rec.size, status: '' };
+    var by = byline();
+    var info = { names: rec.names, title: (rec.kind === 'ai' ? 'vs ' + rec.names[1] : rec.kind === 'online' ? 'Online match' : '2 players') + ' · ' + rec.size + '×' + rec.size + (by ? ' · ' + by : ''), status: '' };
     var stream = canvas.captureStream(30), chunks = [], mr;
     try { mr = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 2500000 }); } catch (e) { making = false; $('dlVideo').disabled = false; downloadData(); return; }
     mr.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
     mr.onstop = function () {
       stream.getTracks().forEach(function (t) { t.stop(); });
-      var type = mime.split(';')[0], ext = type === 'video/mp4' ? 'mp4' : 'webm';
-      download(new Blob(chunks, { type: type }), 'wayblocker-replay-' + stamp() + '.' + ext);
-      $('dlStatus').textContent = 'Video saved (' + ext.toUpperCase() + ').' + (ext === 'webm' ? ' Your browser records WebM; it plays in Chrome, Firefox and VLC.' : '');
-      making = false; $('dlVideo').disabled = false;
+      var type = mime.split(';')[0], ext = type === 'video/mp4' ? 'mp4' : 'webm', blob = new Blob(chunks, { type: type });
+      making = false; $('dlVideo').disabled = false; $('shareVideo').disabled = false;
+      videoCache = { rec: rec, blob: blob, ext: ext };
+      done(blob, ext);
     };
     var idx = 0, frameMs = 650, last = states.length - 1;
     function statusFor(i) {
@@ -486,6 +571,44 @@
       $('dlStatus').textContent = 'Making the video… ' + Math.round(100 * idx / Math.max(1, last)) + '%';
       if (t < last * frameMs + 2200) setTimeout(tick, 80); else mr.stop();
     })();
+  }
+
+  // ------------------------------------------------------------------ share the video (Instagram / YouTube / Snapchat)
+  // A website can't post to these apps by itself (they don't allow it without their own approval), so we use the
+  // phone's share sheet: it opens the app's own post screen with the video attached, and you write the caption there.
+  function caption() {
+    var rec = lastReplay, w = rec.winner, by = byline();
+    var res = w === 'draw' ? 'played a draw' : rec.kind === 'ai' ? (w === 0 ? 'beat the ' + rec.names[1] : 'lost to the ' + rec.names[1]) : rec.names[w] + ' won';
+    return 'Wayblocker: ' + res + '! Race across, wall off your rival.' + (by ? ' ' + by : '') +
+      '\nPlay free: https://gridlightarcade.games/games/wayblocker/\n#Wayblocker #GridlightArcade #BrowserGames';
+  }
+  function copyText(t) { try { return navigator.clipboard.writeText(t).then(function () { return true; }, function () { return false; }); } catch (e) { return Promise.resolve(false); } }
+  function shareFallback(blob, ext, why) {
+    download(blob, videoName(ext));
+    copyText(caption()).then(function (ok) {
+      $('dlStatus').textContent = (why ? why + ' ' : '') + 'The video is saved' + (ok ? ' and the caption is copied' : '') +
+        '. Open Instagram, YouTube or Snapchat, pick the video from your gallery' + (ok ? ' and paste the caption.' : '.');
+    });
+    $('shareLinks').hidden = false;
+  }
+  function shareVideo() {
+    if (videoCache && videoCache.rec === lastReplay) return shareNow(videoCache.blob, videoCache.ext);
+    // making the video takes a few seconds; browsers only open the share sheet straight after a tap, so we ask for a second tap
+    makeVideo(function () {
+      $('shareVideo').textContent = 'Video ready · tap to share';
+      $('dlStatus').textContent = 'Video ready. Tap Share again to choose Instagram, YouTube, Snapchat…';
+    });
+  }
+  function shareNow(blob, ext) {
+    var file = null;
+    try { file = new File([blob], videoName(ext), { type: blob.type }); } catch (e) { file = null; }
+    if (!file || !navigator.canShare || !navigator.canShare({ files: [file] })) { shareFallback(blob, ext, 'This browser has no share sheet for videos.'); return; }
+    navigator.share({ files: [file], title: 'Wayblocker', text: caption() }).then(function () {
+      $('dlStatus').textContent = 'Shared. Finish your post in the app.';
+    }, function (e) {
+      if (e && e.name === 'AbortError') $('dlStatus').textContent = 'Share cancelled.';
+      else shareFallback(blob, ext, 'Sharing was blocked here.');
+    });
   }
 
   // ------------------------------------------------------------------ online play (server-authoritative)
@@ -511,7 +634,7 @@
     var names = ['', ''];
     room.players.forEach(function (p) { names[m.colors[p.seat]] = p.id === room.you.id ? 'You' : p.name; });
     match = { kind: 'online', names: names };
-    var s = { size: m.size, hw: m.hw, vw: m.vw, sparks: m.sparks, pawns: m.pawns, goals: m.goals, stock: m.stock, turn: m.turn, winner: m.winner, ply: m.ply, maxPly: m.maxPly, last: m.last };
+    var s = { size: m.size, hw: m.hw, vw: m.vw, sparks: m.sparks, pawns: m.pawns, goals: m.goals, stock: m.stock, maxWalls: m.maxWalls || Core.wallsFor(m.size), erasers: m.erasers || [0, 0], turn: m.turn, winner: m.winner, ply: m.ply, maxPly: m.maxPly, last: m.last };
     if (room.status === 'finished' && s.winner === null) s.winner = room.result && room.result.winnerSeat !== null ? m.colors[room.result.winnerSeat] : 'draw';
     if (first) {
       startWith(s); actions = m.actions.slice();
@@ -519,7 +642,7 @@
     } else {
       var a = m.actions[m.actions.length - 1];
       if (prev && m.actions.length > actions.length) effects(prev, s, a);
-      state = s; actions = m.actions.slice(); forge = false;
+      state = s; actions = m.actions.slice(); forge = false; erasing = false; eraseT = null;
       if (mode !== 'over') mode = 'play';
       render();
     }
@@ -551,12 +674,19 @@
   // ------------------------------------------------------------------ input
   $('cells').addEventListener('pointerdown', function (ev) { lastPointer = ev.pointerType || 'mouse'; });
   $('cells').addEventListener('pointermove', function (ev) {
-    if (!forge || ev.pointerType === 'touch' || !humanTurn()) return;
+    if (!forge || ev.pointerType === 'touch' || !humanTurn() || drag) return;
+    if (erasing) { var t = wallFromPoint(ev.clientX, ev.clientY); if (JSON.stringify(t) !== JSON.stringify(eraseT)) { eraseT = t; renderWalls(state); } return; }
     var k = slotFromPoint(ev.clientX, ev.clientY);
     if (k !== wallSlot) { wallSlot = k; renderWalls(state); }
   });
   $('cells').addEventListener('click', function (ev) {
     if (!humanTurn()) return;
+    if (forge && erasing) {
+      var et = wallFromPoint(ev.clientX, ev.clientY);
+      if (!et) { say('Tap right on a wall to erase it.'); return; }
+      if (lastPointer === 'touch' && JSON.stringify(et) !== JSON.stringify(eraseT)) { eraseT = et; render(); say('Tap the red wall again to erase it.'); return; }
+      eraseWall(et); return;
+    }
     if (forge) {
       var k = slotFromPoint(ev.clientX, ev.clientY);
       // touch: the first tap aims (shows the preview), a second tap on the same spot places
@@ -564,10 +694,51 @@
       wallSlot = k; placeWall(); return;
     }
     var c = ev.target.closest('.cell'); if (!c) return;
-    if (!act({ type: 'move', to: +c.dataset.i })) say('Move to a highlighted cell, or press Blocker to place a wall.');
+    if (!act({ type: 'move', to: +c.dataset.i })) say('Move to a highlighted cell, or drag a wall from the tray.');
   });
-  $('mode').addEventListener('click', function () { toggleForge(); focusBoard(); });
-  $('hint').addEventListener('click', function () { if (forge) rotateWall(); else { hint = !hint; render(); } focusBoard(); });
+  $('hint').addEventListener('click', function () { hint = !hint; render(); focusBoard(); });
+
+  // tray: drag a piece onto the board (mouse, pen or finger), or tap it to pick it and then tap the board
+  var drag = null;
+  function overBoard(x, y) { var r = $('cells').getBoundingClientRect(), mg = layout.gap * 2; return x >= r.left - mg && x <= r.right + mg && y >= r.top - mg && y <= r.bottom + mg; }
+  function dragAim(x, y) {
+    if (!overBoard(x, y)) { if (erasing) eraseT = null; else wallSlot = -1; renderWalls(state); return; }
+    if (erasing) eraseT = wallFromPoint(x, y); else wallSlot = slotFromPoint(x, y);
+    renderWalls(state);
+  }
+  function showGhost(tool, x, y) {
+    var g = $('dragGhost');
+    if (!g._tool || g._tool !== tool) { g.innerHTML = tool === 'e' ? '<span class="rub"></span>' : '<span class="bar ' + tool + '"></span>'; g._tool = tool; }
+    g.hidden = false; g.style.left = x + 'px'; g.style.top = (y - 26) + 'px'; // a little above the finger so the spot stays visible
+  }
+  document.querySelectorAll('.piece').forEach(function (pc) {
+    pc.addEventListener('pointerdown', function (ev) {
+      if (pc.disabled || ev.button > 0) return;
+      drag = { tool: pc.dataset.tool, x: ev.clientX, y: ev.clientY, moved: false, id: ev.pointerId };
+      try { pc.setPointerCapture(ev.pointerId); } catch (e) { /* ignore */ }
+    });
+    pc.addEventListener('pointermove', function (ev) {
+      if (!drag || drag.id !== ev.pointerId) return;
+      if (!drag.moved && Math.abs(ev.clientX - drag.x) + Math.abs(ev.clientY - drag.y) < 8) return;
+      if (!drag.moved) { drag.moved = true; pickTool(drag.tool, true); if (!forge) { drag = null; return; } }
+      showGhost(drag.tool, ev.clientX, ev.clientY);
+      dragAim(ev.clientX, ev.clientY - (ev.pointerType === 'touch' ? 26 : 0));
+    });
+    function endDrag(ev, cancel) {
+      if (!drag || drag.id !== ev.pointerId) return;
+      var d = drag; drag = null; $('dragGhost').hidden = true;
+      if (!d.moved) return;                         // a tap: the click handler picks the tool
+      pc._noClick = true; setTimeout(function () { pc._noClick = false; }, 0);
+      var y = ev.clientY - (ev.pointerType === 'touch' ? 26 : 0);
+      if (cancel || !overBoard(ev.clientX, y)) { pickTool(null); say('Dropped outside the board. Nothing placed.'); return; }
+      if (erasing) { var t = wallFromPoint(ev.clientX, y); if (t) eraseWall(t); else { say('Drop the eraser right on a wall.'); render(); } }
+      else { wallSlot = slotFromPoint(ev.clientX, y); placeWall(); }
+      focusBoard();
+    }
+    pc.addEventListener('pointerup', function (ev) { endDrag(ev, false); });
+    pc.addEventListener('pointercancel', function (ev) { endDrag(ev, true); });
+    pc.addEventListener('click', function () { if (pc._noClick) return; pickTool(pc.dataset.tool); focusBoard(); });
+  });
   $('undo').addEventListener('click', undo);
   $('tomenu').addEventListener('click', askLeave);
   $('start').addEventListener('click', newGame);
@@ -575,6 +746,7 @@
   $('result-menu').addEventListener('click', function () { if (isOnline()) GLMP.exit(); else showMenu(); });
   $('viewReplay').addEventListener('click', function () { openReplay(lastReplay, 'result'); });
   $('dlVideo').addEventListener('click', downloadVideo);
+  $('shareVideo').addEventListener('click', shareVideo);
   $('dlData').addEventListener('click', downloadData);
   $('lastReplay').addEventListener('click', function () { openReplay(loadReplay(), 'menu'); });
   $('replayFile').addEventListener('change', function () {
@@ -610,9 +782,9 @@
       if (match.kind === 'local' && ((state.turn === 0 && !d0) || (state.turn === 1 && !d1))) { say(colorName(state.turn) + ' plays with ' + (state.turn === 0 ? 'W A S D' : 'the arrow keys') + '.'); return; }
       var now = Date.now(); if (now < moveLock) return; // ignore accidental double presses
       var n = state.size;
-      if (forge) {                                   // keys move the wall preview between grid points
+      if (forge) {                                   // keys move the wall preview (or the eraser) between grid points
         var m = n - 1, wr = Math.floor(wallSlot / m) + d[0], wc = wallSlot % m + d[1];
-        if (wr >= 0 && wc >= 0 && wr < m && wc < m) { wallSlot = wr * m + wc; render(); }
+        if (wr >= 0 && wc >= 0 && wr < m && wc < m) { wallSlot = wr * m + wc; if (erasing) eraseT = wallAtSlot(wallSlot, eraseT && eraseT.o); render(); }
         return;
       }
       var me = state.pawns[state.turn], r0 = Math.floor(me / n) + d[0], c0 = me % n + d[1];
@@ -627,10 +799,12 @@
       if (!act({ type: 'move', to: to })) say("Can't move there.");
       return;
     }
-    if (ev.code === 'KeyF' || ev.code === 'KeyB') toggleForge();
-    else if (ev.code === 'Escape') { if (forge) toggleForge(false); }
+    if (ev.code === 'KeyF' || ev.code === 'KeyB') { if (forge && erasing) pickTool(wallO, true); else toggleForge(); }
+    else if (ev.code === 'KeyE') pickTool('e');
+    else if (ev.code === 'Escape') { if (forge) pickTool(null); }
+    else if (ev.code === 'KeyR' && forge && erasing && humanTurn()) { eraseT = wallAtSlot(wallSlot, eraseT && eraseT.o === 'h' ? 'v' : 'h'); render(); }
     else if (ev.code === 'KeyR' && forge && humanTurn()) rotateWall();
-    else if ((ev.code === 'Enter' || ev.code === 'Space') && forge && humanTurn()) { ev.preventDefault(); placeWall(); }
+    else if ((ev.code === 'Enter' || ev.code === 'Space') && forge && humanTurn()) { ev.preventDefault(); if (erasing) eraseWall(eraseT || wallAtSlot(wallSlot)); else placeWall(); }
     else if (ev.code === 'KeyH' && humanTurn()) { hint = !hint; render(); }
     else if (ev.code === 'KeyU') undo();
   });
@@ -649,7 +823,7 @@
       var s = viewState();
       return { mode: mode, kind: match.kind, level: match.level || null, turn: s && s.turn, winner: s ? s.winner : null, stock: s && s.stock.slice(),
         pawns: s && s.pawns.slice(), blocks: s ? wallCount(s) : 0, walls: s ? wallCount(s) : 0, wallO: wallO, wallSlot: wallSlot, sparks: s ? s.sparks.filter(Boolean).length : 0,
-        actions: actions.length, forge: forge, myColor: isOnline() ? myColor : null, replayIdx: rp ? rp.idx : null };
+        actions: actions.length, forge: forge, erasing: erasing, eraseT: eraseT, erasers: s && s.erasers ? s.erasers.slice() : null, myColor: isOnline() ? myColor : null, replayIdx: rp ? rp.idx : null };
     },
     core: function () { return state; },
     replay: function () { return lastReplay; },

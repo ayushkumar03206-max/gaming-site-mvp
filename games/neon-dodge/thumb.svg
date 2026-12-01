@@ -1,24 +1,40 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400">
+  <!-- RUSH ARENA (2026-12-01): falling pink bars, a laser with its warning line, an orange shard, an energy core and the orb -->
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1030"/><stop offset="1" stop-color="#05060e"/></linearGradient>
-    <radialGradient id="orb" cx="35%" cy="30%"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#29f0ff"/><stop offset="1" stop-color="#0a7f8c"/></radialGradient>
-    <filter id="gl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#7a7dff" stroke-opacity=".12"/></pattern>
+    <radialGradient id="bg" cx="50%" cy="35%" r="80%"><stop offset="0" stop-color="#1b1747"/><stop offset="1" stop-color="#070814"/></radialGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#2a2f66" stroke-opacity=".55" stroke-width="1"/></pattern>
+    <linearGradient id="bar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd2ee"/><stop offset=".45" stop-color="#ff4fc0"/><stop offset="1" stop-color="#b01478"/></linearGradient>
+    <linearGradient id="trail" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff4fc0" stop-opacity="0"/><stop offset="1" stop-color="#ff4fc0" stop-opacity=".35"/></linearGradient>
+    <radialGradient id="orb" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#7ff7ff"/><stop offset=".7" stop-color="#14c8dc"/><stop offset="1" stop-color="#06606c"/></radialGradient>
+    <radialGradient id="halo" r="50%"><stop offset="0" stop-color="#29f0ff" stop-opacity=".55"/><stop offset="1" stop-color="#29f0ff" stop-opacity="0"/></radialGradient>
+    <radialGradient id="core" cx="40%" cy="35%" r="65%"><stop offset="0" stop-color="#fff8d0"/><stop offset=".5" stop-color="#ffd23f"/><stop offset="1" stop-color="#d98a00"/></radialGradient>
+    <radialGradient id="coreHalo" r="50%"><stop offset="0" stop-color="#ffd23f" stop-opacity=".6"/><stop offset="1" stop-color="#ffd23f" stop-opacity="0"/></radialGradient>
+    <filter id="gl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
   </defs>
   <rect width="640" height="400" fill="url(#bg)"/>
   <rect width="640" height="400" fill="url(#grid)"/>
-  <g fill="#ff3fb4" filter="url(#gl)">
-    <rect x="60" y="60" width="170" height="16" rx="8"/>
-    <rect x="380" y="110" width="200" height="16" rx="8"/>
-    <rect x="120" y="190" width="130" height="16" rx="8"/>
-    <rect x="430" y="250" width="150" height="16" rx="8"/>
+  <g fill="#c9d2ff" fill-opacity=".55">
+    <circle cx="60" cy="40" r="1.4"/><circle cx="150" cy="300" r="1.2"/><circle cx="250" cy="70" r="1"/><circle cx="420" cy="330" r="1.3"/><circle cx="560" cy="60" r="1.1"/><circle cx="600" cy="240" r="1.4"/><circle cx="90" cy="200" r="1"/><circle cx="340" cy="20" r="1.2"/><circle cx="500" cy="180" r="1"/>
   </g>
-  <g filter="url(#gl)">
-    <line x1="0" y1="330" x2="640" y2="330" stroke="#ff4d4d" stroke-width="12"/>
-    <line x1="0" y1="330" x2="640" y2="330" stroke="#fff" stroke-width="4"/>
-  </g>
-  <path d="M520 170 l20 26 l-20 26 l-20 -26z" fill="#ff8a3d" filter="url(#gl)" transform="rotate(20 520 196)"/>
-  <circle cx="300" cy="140" r="11" fill="#ffd23f" filter="url(#gl)"/>
-  <circle cx="330" cy="262" r="24" fill="url(#orb)" filter="url(#gl)"/>
-  <g stroke="#29f0ff" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"><path d="M290 270h-30M292 258h-44M296 282h-24"/></g>
+  <!-- falling bars with motion trails -->
+  <rect x="70" y="10" width="170" height="40" fill="url(#trail)"/>
+  <rect x="70" y="48" width="170" height="20" rx="10" fill="url(#bar)" filter="url(#gl)"/>
+  <rect x="380" y="70" width="190" height="44" fill="url(#trail)"/>
+  <rect x="380" y="112" width="190" height="20" rx="10" fill="url(#bar)" filter="url(#gl)"/>
+  <rect x="210" y="150" width="120" height="30" fill="url(#trail)"/>
+  <rect x="210" y="178" width="120" height="18" rx="9" fill="url(#bar)" filter="url(#gl)"/>
+  <!-- laser: warning line across, firing half filled -->
+  <line x1="0" y1="262" x2="640" y2="262" stroke="#ff5a5a" stroke-width="3" stroke-dasharray="14 9" stroke-opacity=".8"/>
+  <rect x="0" y="254" width="300" height="16" fill="#ff3b3b" fill-opacity=".85" filter="url(#gl)"/>
+  <path d="M0 262 l14 -10 v20z M640 262 l-14 -10 v20z" fill="#fff"/>
+  <!-- spinning orange shard -->
+  <g transform="translate(540 205) rotate(28)" filter="url(#gl)"><path d="M0 -24 L16 0 L0 24 L-16 0Z" fill="#ff8a2a"/><path d="M0 -11 L7 0 L0 11 L-7 0Z" fill="#ffd9a8"/></g>
+  <!-- energy core -->
+  <circle cx="150" cy="140" r="34" fill="url(#coreHalo)"/>
+  <circle cx="150" cy="140" r="15" fill="url(#core)"/>
+  <!-- the orb, dodging upward-right -->
+  <circle cx="330" cy="330" r="62" fill="url(#halo)"/>
+  <g stroke="#29f0ff" stroke-opacity=".6" stroke-width="4" stroke-linecap="round"><path d="M262 352h-36"/><path d="M268 366h-26"/><path d="M262 338h-20"/></g>
+  <circle cx="330" cy="330" r="27" fill="none" stroke="#b6ff3b" stroke-opacity=".8" stroke-width="2.5"/>
+  <circle cx="330" cy="330" r="21" fill="url(#orb)"/>
 </svg>

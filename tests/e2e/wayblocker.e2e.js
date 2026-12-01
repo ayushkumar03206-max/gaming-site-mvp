@@ -23,7 +23,7 @@ async function open(opts = {}) {
   page.on('pageerror', e => problems.push('pageerror: ' + e.message));
   page.on('console', m => { if (m.type() === 'error' && !AD_CONSOLE.test(m.text())) problems.push('console: ' + m.text()); });
   page.on('requestfailed', r => { if (!AD_HOSTS.test(r.url())) problems.push('requestfailed: ' + r.url()); });
-  await page.goto(BASE + 'games/pathforge/index.html');
+  await page.goto(BASE + 'games/wayblocker/index.html');
   await page.click('[data-play]');
   const f = await (await page.waitForSelector('[data-player] iframe')).contentFrame();
   await f.waitForFunction(() => !!window.GLDebug);
@@ -44,8 +44,8 @@ async function gridPoint(f, r, c) {
 }
 /** Enter wall mode (if needed), choose the orientation and place a wall at slot (r, c) the way a player would. */
 async function placeWall(f, o, r, c, touch) {
-  if (!(await st(f)).forge) await (touch ? f.tap('#mode') : f.click('#mode'));
-  if ((await st(f)).wallO !== o) await (touch ? f.tap('#hint') : f.click('#hint'));
+  const s0 = await st(f);
+  if (!s0.forge || s0.erasing || s0.wallO !== o) await (touch ? f.tap(o === 'h' ? '#pieceH' : '#pieceV') : f.click(o === 'h' ? '#pieceH' : '#pieceV'));
   const position = await gridPoint(f, r, c);
   if (touch) { await f.locator('#cells').tap({ position }); await f.locator('#cells').tap({ position }); } // aim, then place
   else await f.locator('#cells').click({ position });
@@ -75,7 +75,8 @@ for (const size of [7, 9]) {
     // Cyan first uses one wall (a spark only refills used walls, max 10), Magenta replies, then Cyan walks onto a spark
     await placeWall(f, 'v', 0, 0);
     await f.press('#board', 'ArrowRight'); await f.waitForTimeout(200);
-    assert.deepStrictEqual((await st(f)).stock, [9, 10]);
+    const full = size === 9 ? 10 : 7;
+    assert.deepStrictEqual((await st(f)).stock, [full - 1, full]);
     const core = await f.evaluate(() => GLDebug.core());
     const n = core.size, sparkCells = core.sparks.map((v, i) => v ? i : -1).filter(i => i >= 0);
     const target = sparkCells.sort((a, b) => b - a)[0]; // the spark nearest Cyan's side
@@ -94,7 +95,7 @@ for (const size of [7, 9]) {
     }
     const after = await st(f);
     assert.strictEqual(after.sparks, sparkCells.length - 1, 'a spark was collected');
-    assert.strictEqual(after.stock[0], 10, 'collecting a spark gives back exactly one wall (max 10)');
+    assert.strictEqual(after.stock[0], full, 'collecting a spark gives back exactly one wall (never above the start)');
     assert.deepStrictEqual(await sizes(), s0, 'cells did not change size');
     assert.strictEqual(await f.textContent('#hud0 .stock .n'), String(after.stock[0]), 'counter shows the real number');
     assert.deepStrictEqual(problems, []);
@@ -107,11 +108,13 @@ test('walls + counter: a 2-cell wall uses exactly one blocker, overlaps are refu
   await start(f, 'normal', 7);
   await f.click('.cell.target'); await waitHuman(f);
   const before = await st(f);
-  await f.click('#mode');
-  assert.ok(await f.$('.wall.preview'), 'wall mode shows where the wall will go');
-  assert.match(await f.textContent('#hint'), /Horizontal/);
-  await f.click('#hint');
-  assert.match(await f.textContent('#hint'), /Vertical/, 'the second button turns the wall');
+  assert.strictEqual(await f.$('#mode'), null, 'the old Blocker button is gone');
+  assert.strictEqual(await f.textContent('#wallsLeft'), String(before.stock[0]), 'tray shows ONE shared count of walls left');
+  assert.strictEqual(await f.$('#pieceH .n'), null, 'no separate number per piece (7 + 7 would look like 14)');
+  await f.click('#pieceH');
+  assert.ok(await f.$('.wall.preview.h'), 'picking the horizontal wall shows where it will go');
+  await f.click('#pieceV');
+  assert.strictEqual((await st(f)).wallO, 'v', 'picking the vertical piece turns the wall');
   await placeWall(f, 'h', 2, 1);
   await waitHuman(f);
   const after = await st(f);
@@ -128,7 +131,8 @@ test('walls + counter: a 2-cell wall uses exactly one blocker, overlaps are refu
   await placeWall(f, 'v', 2, 1);
   assert.match(await f.textContent('#msg'), /overlap or cross/);
   assert.strictEqual((await st(f)).stock[0], after.stock[0], 'refused walls cost nothing');
-  await f.click('#mode');                                  // leave wall mode
+  await f.click('#pieceV');                                // tap the active piece again (vertical): put it down
+  assert.strictEqual((await st(f)).forge, false);
   await f.click('#undo');
   assert.strictEqual((await st(f)).stock[0], before.stock[0], 'undo gives the blocker back');
   assert.deepStrictEqual(problems, []);
@@ -152,7 +156,7 @@ test('local 2 players: Cyan uses WASD, Magenta the arrows, one move per key pres
   assert.strictEqual(s.winner, 0, JSON.stringify(s));
   assert.strictEqual(await f.textContent('#turn'), 'Game over');
   assert.match(await f.textContent('#msg'), /Cyan reached the goal/);
-  for (const id of ['mode', 'hint', 'undo']) assert.ok(await f.$eval('#' + id, b => b.disabled), id + ' disabled after the end');
+  for (const id of ['pieceH', 'pieceV', 'pieceE', 'hint', 'undo']) assert.ok(await f.$eval('#' + id, b => b.disabled), id + ' disabled after the end');
   await f.press('#board', 'ArrowDown');
   assert.strictEqual((await st(f)).actions, s.actions, 'no moves after the end');
   await f.waitForSelector('#result:not([hidden])');
@@ -183,13 +187,16 @@ test('PF-05: Menu during a match asks first; Continue keeps the match, Leave end
 test('replay: after a match it can be viewed step by step, downloaded as a file and as a video, and dies with the tab', async () => {
   const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 }, acceptDownloads: true });
   const { page, f, problems } = await open({ ctx });
+  // optional on-device profile: its handle goes into the shared caption
+  await f.click('.profile summary'); await f.fill('#pfIg', 'my.handle'); await f.press('#pfIg', 'Tab');
+  assert.strictEqual(await f.inputValue('#pfIg'), '@my.handle');
   await start(f, 'human', 7);
   await placeWall(f, 'v', 0, 0);                         // a wall in the match, so the replay and the video must show it
   await f.press('#board', 'ArrowRight'); await f.waitForTimeout(260);
   for (const k of ['KeyW', 'ArrowLeft', 'KeyW', 'ArrowDown', 'KeyW', 'ArrowDown', 'KeyW', 'ArrowDown', 'KeyW', 'ArrowDown', 'KeyW']) { await f.press('#board', k); await f.waitForTimeout(260); }
   await f.waitForSelector('#result:not([hidden])');
   const rec = await f.evaluate(() => GLDebug.replay());
-  assert.strictEqual(rec.format, 'wayblocker-replay'); assert.strictEqual(rec.v, 2); assert.strictEqual(rec.winner, 0); assert.ok(rec.actions.length >= 9);
+  assert.strictEqual(rec.format, 'wayblocker-replay'); assert.strictEqual(rec.v, 4); assert.strictEqual(rec.walls, 7); assert.strictEqual(rec.winner, 0); assert.ok(rec.actions.length >= 9);
   assert.deepStrictEqual(rec.actions[0], { type: 'block', o: 'v', at: 0 }, 'the wall is in the replay');
   // viewer
   await f.click('#viewReplay');
@@ -214,12 +221,26 @@ test('replay: after a match it can be viewed step by step, downloaded as a file 
   const [dl2] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), f.click('#dlVideo')]);
   assert.match(dl2.suggestedFilename(), /^wayblocker-replay-.*\.(mp4|webm)$/);
   assert.ok(fs.statSync(await dl2.path()).size > 10000, 'video has content');
+  // share: the same video file goes to the system share sheet (stubbed here: a test browser has no Instagram app)
+  await f.evaluate(() => { window.__shared = null; navigator.canShare = () => true; navigator.share = d => { window.__shared = { name: d.files[0].name, type: d.files[0].type, size: d.files[0].size, text: d.text }; return Promise.resolve(); }; });
+  await f.click('#shareVideo');
+  await f.waitForFunction(() => !!window.__shared);
+  const sh = await f.evaluate(() => window.__shared);
+  assert.match(sh.name, /^wayblocker-replay-.*\.(mp4|webm)$/); assert.match(sh.type, /^video\//); assert.ok(sh.size > 10000);
+  assert.match(sh.text, /@my\.handle/); assert.match(sh.text, /gridlightarcade\.games\/games\/wayblocker\//); assert.match(sh.text, /#Wayblocker/);
+  assert.match(await f.textContent('#dlStatus'), /Shared/);
+  // no share sheet: the video downloads, the caption is offered, and the app links appear
+  await f.evaluate(() => { navigator.canShare = () => false; });
+  const [dl3] = await Promise.all([page.waitForEvent('download'), f.click('#shareVideo')]);
+  assert.match(dl3.suggestedFilename(), /\.(mp4|webm)$/);
+  await f.waitForSelector('#shareLinks:not([hidden])');
+  assert.match(await f.textContent('#dlStatus'), /video is saved/);
   // same tab: still there after a reload; a new tab (new session) has none
   await page.reload(); await page.click('[data-play]');
   const f2 = await (await page.waitForSelector('[data-player] iframe')).contentFrame(); await f2.waitForFunction(() => !!window.GLDebug);
   assert.ok(await f2.isVisible('#lastReplay'), 'kept for this tab');
   const fresh = await browser.newContext();
-  const p3 = await fresh.newPage(); await p3.goto(BASE + 'games/pathforge/index.html'); await p3.click('[data-play]');
+  const p3 = await fresh.newPage(); await p3.goto(BASE + 'games/wayblocker/index.html'); await p3.click('[data-play]');
   const f3 = await (await p3.waitForSelector('[data-player] iframe')).contentFrame(); await f3.waitForFunction(() => !!window.GLDebug);
   assert.ok(await f3.isHidden('#lastReplay'), 'a new session starts without a replay');
   assert.strictEqual(await f3.evaluate(() => localStorage.getItem('gl_wayblocker_replay')), null, 'never in permanent storage');
@@ -275,5 +296,66 @@ test('PF-03: after Share, Restart and Fullscreen the keyboard still drives the g
     assert.strictEqual(await page.evaluate(() => scrollY), y0, 'page did not scroll after ' + sel);
   }
   assert.deepStrictEqual(problems.filter(p => !/share|clipboard/i.test(p)), []);
+  await ctx.close();
+});
+
+/** Drag a tray piece and drop it on a grid point, like a player with a mouse. */
+async function dragPiece(page, f, sel, r, c) {
+  const fr = await (await page.$('iframe')).boundingBox();
+  const pb = await f.$eval(sel, e => { const b = e.getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; });
+  const tgt = await f.evaluate(([r, c]) => {
+    const n = GLDebug.core().size, cs = document.querySelectorAll('.cell'), a = cs[r * n + c].getBoundingClientRect(), d = cs[(r + 1) * n + c + 1].getBoundingClientRect();
+    return { x: (a.right + d.left) / 2, y: (a.bottom + d.top) / 2 };
+  }, [r, c]);
+  await page.mouse.move(fr.x + pb.x, fr.y + pb.y);
+  await page.mouse.down();
+  await page.mouse.move(fr.x + (pb.x + tgt.x) / 2, fr.y + (pb.y + tgt.y) / 2, { steps: 4 });
+  await page.mouse.move(fr.x + tgt.x, fr.y + tgt.y, { steps: 4 });
+  await page.mouse.up();
+}
+
+test('tray drag-and-drop: drop a wall, then erase it with an eraser; erased walls are not refunded; only 2 erasers', async () => {
+  const { ctx, page, f, problems } = await open();
+  await start(f, 'human', 7);
+  assert.deepStrictEqual((await st(f)).erasers, [2, 2]);
+  assert.strictEqual(await f.$eval('#pieceE', b => b.disabled), false, 'eraser looks available from the start');
+  assert.match(await f.getAttribute('#pieceE', 'aria-label'), /Usable once a wall is on the board/, 'but it says when it can be used');
+  await f.click('#pieceE');
+  assert.match(await f.textContent('#msg'), /no walls on the board yet/);
+  assert.strictEqual((await st(f)).forge, false, 'nothing armed');
+  await dragPiece(page, f, '#pieceH', 2, 1);                          // Cyan drags a horizontal wall
+  let s = await st(f), core = await f.evaluate(() => GLDebug.core());
+  assert.strictEqual(core.hw[2 * 6 + 1], 1, 'dropped where it was released');
+  assert.deepStrictEqual(s.stock, [6, 7]);
+  await dragPiece(page, f, '#pieceV', 4, 3);                          // Magenta drags a vertical wall
+  core = await f.evaluate(() => GLDebug.core());
+  assert.strictEqual(core.vw[4 * 6 + 3], 2);
+  // Cyan erases Magenta's wall; Magenta erases Cyan's wall
+  assert.strictEqual(await f.textContent('#erasersLeft'), '2');
+  await dragPiece(page, f, '#pieceE', 4, 3);
+  core = await f.evaluate(() => GLDebug.core()); s = await st(f);
+  assert.strictEqual(core.vw[4 * 6 + 3], 0, 'rival wall erased');
+  assert.deepStrictEqual(s.erasers, [1, 2]);
+  assert.deepStrictEqual(s.stock, [6, 6], 'erasing gives nobody a wall back');
+  assert.match(await f.textContent('#msg'), /erased a wall/);
+  await dragPiece(page, f, '#pieceE', 2, 1);
+  core = await f.evaluate(() => GLDebug.core()); s = await st(f);
+  assert.strictEqual(core.hw[2 * 6 + 1], 0);
+  assert.deepStrictEqual(s.erasers, [1, 1]);
+  assert.deepStrictEqual(s.stock, [6, 6], '2 placed, 2 erased: still 6 each, not refunded');
+  // tap-to-pick also works: Cyan places, Magenta places, Cyan uses the last eraser by tapping the piece then the wall
+  await placeWall(f, 'h', 0, 0); await placeWall(f, 'h', 5, 4);
+  await f.click('#pieceE');
+  assert.strictEqual((await st(f)).erasing, true);
+  const pos = await f.evaluate(() => { const cs = document.querySelectorAll('.cell'), b = document.getElementById('cells').getBoundingClientRect(), a = cs[5 * 7 + 4].getBoundingClientRect(), d = cs[6 * 7 + 5].getBoundingClientRect(); return { x: (a.right + d.left) / 2 - b.left, y: (a.bottom + d.top) / 2 - b.top }; });
+  await f.locator('#cells').click({ position: pos });
+  s = await st(f);
+  assert.deepStrictEqual(s.erasers, [0, 1]);
+  assert.ok(await f.$eval('#pieceE', b => b.disabled) === false, 'Magenta still has one');
+  await f.press('#board', 'ArrowDown');
+  assert.ok(await f.$eval('#pieceE', b => b.disabled), 'Cyan has no erasers left: piece disabled');
+  await f.press('#board', 'KeyE');
+  assert.match(await f.textContent('#msg'), /No erasers left/);
+  assert.deepStrictEqual(problems, []);
   await ctx.close();
 });

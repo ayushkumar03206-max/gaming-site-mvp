@@ -97,7 +97,7 @@ html.has-touch .board:focus-visible { outline: none; }
 .cell.goal1 { background: linear-gradient(0deg, rgba(255, 63, 180, .45), rgba(255, 63, 180, .14)); box-shadow: inset 0 0 0 1px rgba(255, 63, 180, .35); }
 .cell.spark::after { content: ""; position: absolute; left: 50%; top: 50%; width: 56%; height: 56%; transform: translate(-50%, -50%); pointer-events: none;
   clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
-  background: radial-gradient(circle, #fff 0 6%, #ffe066 16%, #ffc21a 40%, #ff9d00 100%); filter: drop-shadow(0 0 7px rgba(255, 190, 40, 1)); animation: twinkle 1.8s ease-in-out infinite; }
+  background: radial-gradient(circle, #fff 0 6%, #ffe066 16%, #ffc21a 40%, #ff9d00 100%); will-change: transform, opacity; animation: twinkle 1.8s ease-in-out infinite; } /* no drop-shadow: clip-path cut it off anyway, and it re-rendered every frame */
 @keyframes twinkle { 50% { opacity: .65; transform: translate(-50%, -50%) scale(.82) rotate(20deg); } }
 .cell.target { background: linear-gradient(160deg, rgba(182, 255, 59, .28), rgba(182, 255, 59, .12)); box-shadow: inset 0 0 0 2px rgba(182, 255, 59, .75), 0 0 12px rgba(182, 255, 59, .25); }
 .cell.target:hover { background: rgba(182, 255, 59, .38); }
@@ -133,6 +133,12 @@ html.has-touch .board:focus-visible { outline: none; }
 
 /* walls: glowing bars in the gaps between cells, two cells long, in the colour of the player who placed them */
 .walls { position: absolute; inset: var(--pad); pointer-events: none; z-index: 3; }
+/* anchor dots where the channels cross: every wall is centred on one of these */
+.pegs { position: absolute; inset: var(--pad); pointer-events: none; z-index: 1;
+  background-image: radial-gradient(circle, rgba(170, 180, 255, .28) 0 2px, transparent 2.6px);
+  background-size: calc(var(--cell) + var(--gap)) calc(var(--cell) + var(--gap));
+  background-position: calc(var(--cell) / 2) calc(var(--cell) / 2); }
+.forge .pegs { background-image: radial-gradient(circle, rgba(200, 210, 255, .6) 0 2.5px, transparent 3.2px); }
 .wall { position: absolute; border-radius: 999px; --wc: var(--c0); --wd: var(--c0d);
   background: linear-gradient(180deg, color-mix(in srgb, var(--wc) 50%, #fff), var(--wc) 45%, var(--wd));
   box-shadow: 0 0 14px var(--wc), 0 0 4px var(--wc), inset 0 1px 0 rgba(255, 255, 255, .7); }
@@ -158,7 +164,8 @@ html.has-touch .board:focus-visible { outline: none; }
 .pawn.p0::before { background: radial-gradient(circle at 34% 28%, #fff 0 8%, #b8fbff 16%, var(--c0) 45%, var(--c0d) 80%, #053c45); box-shadow: 0 0 18px var(--c0), inset 0 -4px 8px rgba(0, 0, 0, .35); }
 .pawn.p1::before { background: radial-gradient(circle at 34% 28%, #fff 0 8%, #ffd0ec 16%, var(--c1) 45%, var(--c1d) 80%, #4a0632); box-shadow: 0 0 18px var(--c1), inset 0 -4px 8px rgba(0, 0, 0, .35); }
 .pawn.active::before { animation: pulse 1.2s ease-in-out infinite; }
-@keyframes pulse { 50% { transform: scale(1.07); filter: brightness(1.15); } }
+@keyframes pulse { 50% { transform: scale(1.07); } }
+.pawn::before { will-change: transform; }
 .pawn.win::before { animation: winpulse .8s ease-in-out infinite; }
 @keyframes winpulse { 50% { transform: scale(1.15); filter: brightness(1.4); } }
 .burst { position: absolute; width: var(--cell); height: var(--cell); border-radius: 50%; border: 3px solid var(--spark); animation: burst .6s ease-out forwards; }
@@ -167,7 +174,7 @@ html.has-touch .board:focus-visible { outline: none; }
 @keyframes rise { to { transform: translate(-50%, -80%); opacity: 0; } }
 
 /* ---------- controls ---------- */
-.controls, .replay-bar { width: var(--bw); max-width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; flex: none; }
+.controls, .replay-bar { width: var(--bw); max-width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; flex: none; }
 .ctl { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 6px 4px; display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 50px; transition: border-color .15s, background .15s, opacity .15s; }
 .ctl:hover:not(:disabled) { border-color: #5a64c0; }
 .ctl .ico { font-size: 1.15rem; line-height: 1; }
@@ -192,7 +199,8 @@ html.has-touch .board:focus-visible { outline: none; }
 #confirmLeave h2 { font-size: 1.35rem; }
 .win { color: var(--c0); text-shadow: 0 0 18px rgba(41, 240, 255, .5); } .lose { color: var(--c1); text-shadow: 0 0 18px rgba(255, 63, 180, .5); }
 .dl-status { margin: 0; min-height: 1.1em; font-size: .82rem; color: var(--muted); }
-#replayBar[hidden], #controls[hidden] { display: none !important; }
+#replayBar[hidden], #controls[hidden], #tray[hidden] { display: none !important; }
+.replay-bar { grid-template-columns: repeat(4, 1fr); }
 .replaying .cell { cursor: default; }
 
 @media (max-width: 420px) {
@@ -204,3 +212,53 @@ html.has-touch .board:focus-visible { outline: none; }
 @media (prefers-reduced-motion: reduce) {
   .pawn, .pawn::before, .cell.spark::after, .cell.block.fresh .bar, .burst, .overlay, .overlay .menu-card { animation: none !important; transition: none !important; }
 }
+
+/* ---------- wall tray (2026-11-30): drag a wall or the eraser onto the board ---------- */
+.ers { display: inline-flex; align-items: center; gap: 3px; padding: 2px 6px; border-radius: 9px; background: rgba(255, 255, 255, .06); font-size: .8rem; color: var(--muted); flex: none; }
+.ers .n { color: var(--text); font-variant-numeric: tabular-nums; }
+.tray { width: var(--bw); max-width: 100%; display: flex; align-items: center; gap: 8px; flex: none; }
+.piece { position: relative; flex: 0 0 auto; width: 74px; height: 46px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); display: grid; place-items: center; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; transition: border-color .15s, background .15s, transform .12s, opacity .15s; }
+.piece:hover:not(:disabled) { border-color: #5a64c0; transform: translateY(-1px); }
+.piece:active:not(:disabled) { cursor: grabbing; }
+.piece[aria-pressed="true"] { border-color: var(--mine, var(--c0)); background: color-mix(in srgb, var(--mine, var(--c0)) 22%, transparent); }
+.piece:disabled { opacity: .35; cursor: default; filter: grayscale(.6); }
+.piece .n { position: absolute; right: 5px; bottom: 2px; font-size: .72rem; font-variant-numeric: tabular-nums; color: var(--text); }
+.bar { display: block; border-radius: 999px; background: linear-gradient(180deg, #fff, var(--mine, var(--c0)) 45%, color-mix(in srgb, var(--mine, var(--c0)) 55%, #000)); box-shadow: 0 0 10px var(--mine, var(--c0)); }
+.bar.h { width: 44px; height: 8px; }
+.bar.v { width: 8px; height: 34px; }
+.rub { display: block; width: 30px; height: 18px; border-radius: 5px; transform: rotate(-18deg); background: linear-gradient(90deg, #ff8fa3 0 55%, #e9ecff 55%); box-shadow: 0 0 8px rgba(255, 143, 163, .6); }
+.tray-tip { margin-left: auto; font-size: .74rem; color: var(--muted); font-weight: 700; text-align: right; }
+.wall.doomed { --wc: #ff4d4d; --wd: #7a1010; animation: wallpv .7s ease-in-out infinite; }
+.wall.doomed::before { content: "✕"; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); color: #fff; font-weight: 900; font-size: 12px; text-shadow: 0 0 4px #000; }
+.board.erasing .cell { cursor: crosshair; }
+.drag-ghost { position: fixed; left: 0; top: 0; z-index: 50; pointer-events: none; opacity: .8; transform: translate(-50%, -50%); }
+.drag-ghost .bar.h { width: 56px; } .drag-ghost .bar.v { height: 56px; }
+.share { background: linear-gradient(90deg, #f9ce34, #ee2a7b 50%, #6228d7); color: #fff; }
+.share-links { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.share-links a { color: var(--text); font-weight: 800; font-size: .85rem; padding: 6px 12px; border-radius: 10px; border: 1px solid var(--line); text-decoration: none; }
+.profile label { display: grid; grid-template-columns: 6.5em 1fr; align-items: center; gap: 8px; margin: 6px 0; font-size: .85rem; font-weight: 700; }
+.profile input { background: rgba(255, 255, 255, .06); border: 1px solid var(--line); border-radius: 8px; color: var(--text); padding: 6px 8px; font: inherit; min-width: 0; }
+.profile .note { font-size: .76rem; color: var(--muted); margin: 4px 0; }
+@media (max-width: 420px) { .piece { width: 60px; height: 42px; } .tray-tip { font-size: .66rem; } .ers { font-size: .72rem; padding: 2px 4px; } }
+
+/* ---------- HUD chips + tray groups (2026-12-01): one shared wall count, eraser always visible ---------- */
+.chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px 3px 6px; border-radius: 10px; flex: none; white-space: nowrap;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, .03)); border: 1px solid rgba(255, 255, 255, .08); }
+.chip .n { font-size: .95rem; font-weight: 900; color: var(--text); font-variant-numeric: tabular-nums; min-width: 1ch; text-align: center; }
+.ic-wall { width: 16px; height: 5px; border-radius: 3px; flex: none; }
+.p0 .ic-wall { background: linear-gradient(180deg, #e6feff, var(--c0) 55%, var(--c0d)); box-shadow: 0 0 6px var(--c0); }
+.p1 .ic-wall { background: linear-gradient(180deg, #ffe3f3, var(--c1) 55%, var(--c1d)); box-shadow: 0 0 6px var(--c1); }
+.ic-rub { width: 14px; height: 9px; border-radius: 2.5px; transform: rotate(-20deg); flex: none;
+  background: linear-gradient(90deg, #ff8fa3 0 55%, #eef0ff 55%); box-shadow: 0 0 5px rgba(255, 143, 163, .55); }
+.side .ers { font-size: inherit; color: inherit; }
+.stock.chip .n { font-size: .95rem; }
+@container hud (max-width: 430px) { .side .who { display: none; } .chip { padding: 2px 6px 2px 5px; gap: 4px; } }
+.tray { align-items: flex-end; }
+.tray-group { display: grid; gap: 3px; flex: none; }
+.tg-label { font-size: .7rem; font-weight: 800; color: var(--muted); letter-spacing: .02em; padding-left: 4px; white-space: nowrap; }
+.tg-label .n { color: var(--text); font-size: .85rem; font-variant-numeric: tabular-nums; }
+.tg-pieces { display: flex; gap: 6px; padding: 4px; border-radius: 16px; background: rgba(255, 255, 255, .035); border: 1px solid rgba(255, 255, 255, .06); }
+.piece { width: 62px; height: 42px; }
+.piece.eraser.waiting { opacity: .8; }
+.piece.eraser.waiting .rub { animation: none; filter: saturate(.75); }
+@media (max-width: 420px) { .piece { width: 52px; height: 38px; } .tg-label { font-size: .64rem; } .tray { gap: 6px; } .tg-pieces { gap: 4px; padding: 3px; } }

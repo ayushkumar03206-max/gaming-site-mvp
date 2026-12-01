@@ -29,6 +29,7 @@ module.exports = {
     let a;
     if (action.type === 'move' && Number.isInteger(action.to)) a = { type: 'move', to: action.to };
     else if (action.type === 'block' && Number.isInteger(action.at) && (action.o === 'h' || action.o === 'v')) a = { type: 'block', o: action.o, at: action.at };
+    else if (action.type === 'erase' && Number.isInteger(action.at) && (action.o === 'h' || action.o === 'v')) a = { type: 'erase', o: action.o, at: action.at };
     else if (action.type === 'pass') a = { type: 'pass' };
     else return { ok: false, reason: 'bad-action' };
     if (!C.isLegal(state.game, a)) return { ok: false, reason: 'illegal' };
@@ -46,7 +47,7 @@ module.exports = {
     const g = state.game;
     return {
       size: g.size, hw: g.hw.slice(), vw: g.vw.slice(), sparks: g.sparks.slice(), pawns: g.pawns.slice(), goals: g.goals.slice(),
-      stock: g.stock.slice(), turn: g.turn, winner: g.winner, ply: g.ply, maxPly: g.maxPly, last: g.last,
+      stock: g.stock.slice(), maxWalls: g.maxWalls, erasers: (g.erasers || [0, 0]).slice(), turn: g.turn, winner: g.winner, ply: g.ply, maxPly: g.maxPly, last: g.last,
       colors: [colorOf(state, 0), colorOf(state, 1)], actions: state.actions.slice()
     };
   },

@@ -75,3 +75,18 @@ test('wayblocker: leaving forfeits only while the match is on', () => {
   assert.deepStrictEqual(W.forfeit(m, 0, 'opponent left'), { winnerSeat: 1, reason: 'opponent left' });
   assert.strictEqual(W.applyAction(m, 0, { type: 'move', to: 41 }).reason, 'game-over');
 });
+
+test('wayblocker: the server accepts erasers, checks them and never refunds the wall', () => {
+  const { rm, clock } = setup();
+  const s = room(rm, clock, { size: 7 });
+  const m = s.room.match;
+  assert.ok(W.applyAction(m, 0, { type: 'block', o: 'h', at: 2 * 6 + 3 }).ok);
+  assert.strictEqual(W.applyAction(m, 1, { type: 'erase', o: 'v', at: 2 * 6 + 3 }).reason, 'illegal', 'no wall there');
+  assert.strictEqual(W.applyAction(m, 1, { type: 'erase', at: 15 }).reason, 'bad-action', 'needs an orientation');
+  assert.ok(W.applyAction(m, 1, { type: 'erase', o: 'h', at: 2 * 6 + 3 }).ok, 'rival wall erased');
+  const pub = W.publicState(m);
+  assert.deepStrictEqual(pub.erasers, [2, 1]);
+  assert.deepStrictEqual(pub.stock, [6, 7], 'no refund');
+  assert.strictEqual(pub.hw[15], 0);
+  assert.deepStrictEqual(pub.actions[1], { type: 'erase', o: 'h', at: 15 });
+});

@@ -1,6 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400">
   <defs>
     <radialGradient id="bg" cx="50%" cy="0%" r="90%"><stop offset="0" stop-color="#232a66"/><stop offset="1" stop-color="#0a0c1c"/></radialGradient>
+    <linearGradient id="wc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9fdff"/><stop offset=".5" stop-color="#29f0ff"/><stop offset="1" stop-color="#0a7f8c"/></linearGradient>
+    <linearGradient id="wcv" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d9fdff"/><stop offset=".5" stop-color="#29f0ff"/><stop offset="1" stop-color="#0a7f8c"/></linearGradient>
+    <linearGradient id="wm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd6ef"/><stop offset=".5" stop-color="#ff3fb4"/><stop offset="1" stop-color="#8a0f5b"/></linearGradient>
+    <linearGradient id="wmv" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffd6ef"/><stop offset=".5" stop-color="#ff3fb4"/><stop offset="1" stop-color="#8a0f5b"/></linearGradient>
     <linearGradient id="blk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b3a6ff"/><stop offset=".5" stop-color="#7b6cff"/><stop offset="1" stop-color="#3c2fb0"/></linearGradient>
     <radialGradient id="c0" cx="35%" cy="30%"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#29f0ff"/><stop offset="1" stop-color="#0a7f8c"/></radialGradient>
     <radialGradient id="c1" cx="35%" cy="30%"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#ff3fb4"/><stop offset="1" stop-color="#8a0f5b"/></radialGradient>
@@ -19,9 +23,16 @@
       <rect x="0" y="250" width="46" height="46" rx="7"/><rect x="50" y="250" width="46" height="46" rx="7"/><rect x="100" y="250" width="46" height="46" rx="7"/><rect x="150" y="250" width="46" height="46" rx="7"/><rect x="200" y="250" width="46" height="46" rx="7"/><rect x="250" y="250" width="46" height="46" rx="7"/><rect x="300" y="250" width="46" height="46" rx="7"/>
       <rect x="0" y="300" width="46" height="46" rx="7" fill="#3a1640"/><rect x="50" y="300" width="46" height="46" rx="7" fill="#3a1640"/><rect x="100" y="300" width="46" height="46" rx="7" fill="#3a1640"/><rect x="150" y="300" width="46" height="46" rx="7" fill="#3a1640"/><rect x="200" y="300" width="46" height="46" rx="7" fill="#3a1640"/><rect x="250" y="300" width="46" height="46" rx="7" fill="#3a1640"/><rect x="300" y="300" width="46" height="46" rx="7" fill="#3a1640"/>
     </g>
-    <g fill="url(#blk)" filter="url(#gl)">
-      <rect x="100" y="100" width="46" height="46" rx="7"/><rect x="150" y="100" width="46" height="46" rx="7"/><rect x="250" y="150" width="46" height="46" rx="7"/><rect x="50" y="200" width="46" height="46" rx="7"/>
+    <!-- walls sit in the gaps between cells and cover two cells (2026-11-30 rules) -->
+    <g filter="url(#gl)">
+      <rect x="100" y="94" width="96" height="9" rx="4.5" fill="url(#wc)"/>
+      <rect x="44" y="200" width="9" height="96" rx="4.5" fill="url(#wcv)"/>
+      <rect x="250" y="194" width="96" height="9" rx="4.5" fill="url(#wm)"/>
+      <rect x="294" y="0" width="9" height="96" rx="4.5" fill="url(#wmv)"/>
     </g>
+    <g fill="#fff" fill-opacity=".85"><rect x="108" y="97.5" width="80" height="2"/><rect x="47.5" y="208" width="2" height="80"/><rect x="258" y="197.5" width="80" height="2"/><rect x="297.5" y="8" width="2" height="80"/></g>
+    <!-- a wall being erased -->
+    <rect x="144" y="150" width="9" height="96" rx="4.5" fill="#ff4d4d" fill-opacity=".45" stroke="#ff8f8f" stroke-dasharray="6 5" stroke-width="2"/>
     <g fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round">
       <path d="M173 273 V223 H223 V123 H273 V23"/>
     </g>
@@ -29,5 +40,16 @@
     <text x="273" y="238" font-size="30" text-anchor="middle" fill="#ffd23f" font-family="sans-serif" filter="url(#gl)">✦</text>
     <circle cx="173" cy="273" r="17" fill="url(#c0)" filter="url(#gl)"/>
     <circle cx="223" cy="73" r="17" fill="url(#c1)" filter="url(#gl)"/>
+  </g>
+  <!-- tray: horizontal + vertical wall pieces and the eraser -->
+  <g filter="url(#gl)">
+    <rect x="40" y="150" width="96" height="62" rx="14" fill="#141a3d" stroke="#3a4390" stroke-width="2"/>
+    <rect x="58" y="176" width="60" height="11" rx="5.5" fill="url(#wc)"/>
+    <rect x="40" y="226" width="96" height="62" rx="14" fill="#141a3d" stroke="#3a4390" stroke-width="2"/>
+    <rect x="82" y="234" width="11" height="46" rx="5.5" fill="url(#wcv)"/>
+    <g transform="translate(560 250) rotate(-20)">
+      <rect x="-34" y="-20" width="68" height="40" rx="9" fill="#e9ecff"/>
+      <rect x="-34" y="-20" width="38" height="40" rx="9" fill="#ff8fa3"/>
+    </g>
   </g>
 </svg>

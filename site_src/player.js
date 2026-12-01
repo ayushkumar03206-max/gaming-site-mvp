@@ -49,7 +49,7 @@
     if (restartBtn) restartBtn.disabled = true;
     frame = document.createElement('iframe');
     frame.title = title + ' game';
-    frame.setAttribute('allow', 'fullscreen; autoplay');
+    frame.setAttribute('allow', 'fullscreen; autoplay; web-share; clipboard-write');
     frame.setAttribute('allowfullscreen', '');
     frame.addEventListener('load', function () {
       if (ready) return;
