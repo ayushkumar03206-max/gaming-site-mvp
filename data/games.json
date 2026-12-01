@@ -3,7 +3,9 @@
   "games": [
     {
       "id": "gl-001",
-      "slug": "pathforge",
+      "slug": "wayblocker",
+      "old_slugs": ["pathforge"],
+      "mp_id": "pathforge",
       "title": "Wayblocker",
       "status": "published",
       "categories": [
@@ -20,7 +22,7 @@
         "strategy"
       ],
       "short_description": "Race your runner across a neon grid while placing glowing two-cell walls to reroute your rival.",
-      "description": "Wayblocker (formerly Pathforge) is a turn-based strategy race on a glowing grid. Each turn you choose: step your runner one cell, or place a glowing wall between the cells to lengthen your rival's route. Each wall is two cells long and lies horizontally or vertically. You can never seal a runner in completely, so every wall is a trade-off between slowing them down now and saving it for later. Each player has 7 walls on the 7×7 board and 10 on the 9×9 board; sparks give a used wall back. Each player also has 2 erasers that remove any wall on the board, yours or your rival's. Play against four AI levels from Easy to Expert, challenge a friend on the same device, or play a friend online with a room code. After every match you can watch the replay, download it, or share the video to Instagram, YouTube or Snapchat.",
+      "description": "Wayblocker is a turn-based strategy race on a glowing grid. Each turn you choose: step your runner one cell, or place a glowing wall between the cells to lengthen your rival's route. Each wall is two cells long and lies horizontally or vertically. You can never seal a runner in completely, so every wall is a trade-off between slowing them down now and saving it for later. Each player has 7 walls on the 7×7 board and 10 on the 9×9 board; sparks give a used wall back. Each player also has 2 erasers that remove any wall on the board, yours or your rival's. Play against four AI levels from Easy to Expert, challenge a friend on the same device, or play a friend online with a room code. After every match you can watch the replay, download it, or share the video to Instagram, YouTube or Snapchat.",
       "instructions": [
         "Cyan starts at the bottom and must reach the top row. Magenta starts at the top and must reach the bottom row.",
         "On your turn either move one cell (up, down, left or right), place one wall, or erase one wall.",
@@ -34,7 +36,7 @@
         "desktop": "Click a highlighted cell to move, or use the arrow keys / WASD. Drag a wall from the tray onto the board, or press B, point at the gap between cells and click; R turns the wall. Drag the eraser onto a wall (or press E) to remove it. H shows your shortest path, U undoes. Two players on one keyboard: Cyan uses WASD, Magenta uses the arrow keys.",
         "mobile": "Tap a highlighted cell to move. Drag a horizontal or vertical wall from the tray and drop it between cells (or tap the piece, then tap the board twice). Drag the eraser onto a wall to remove it."
       },
-      "entry": "play/pathforge/index.html",
+      "entry": "play/wayblocker/index.html",
       "source_dir": "games/pathforge",
       "thumbnail": "thumb.svg",
       "orientation": "square",
@@ -56,7 +58,8 @@
     },
     {
       "id": "gl-002",
-      "slug": "neon-dodge",
+      "slug": "rush-arena",
+      "old_slugs": ["neon-dodge"],
       "title": "RUSH ARENA",
       "status": "published",
       "categories": [
@@ -81,7 +84,7 @@
         "desktop": "Arrow keys or WASD to move (the same speed in every direction). Click and drag to steer with the mouse. P / Esc to pause, Enter or R to play again. 🔊 toggles sound.",
         "mobile": "Touch and drag anywhere. The orb follows your finger's movement, so your finger never covers it."
       },
-      "entry": "play/neon-dodge/index.html",
+      "entry": "play/rush-arena/index.html",
       "source_dir": "games/neon-dodge",
       "thumbnail": "thumb.svg",
       "orientation": "landscape",

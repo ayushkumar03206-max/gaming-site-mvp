@@ -15,7 +15,7 @@ const AD_HOSTS = /^https:\/\/([a-z0-9-]+\.)*(googlesyndication\.com|doubleclick\
 const BASE = (process.env.BASE_URL || 'http://localhost:8765/').replace(/\/?$/, '/');
 const CHANNEL = process.env.PW_CHANNEL || 'chrome';
 const ROOT = path.resolve(__dirname, '..', '..');
-const LEGACY = new Set(['pathforge', 'neon-dodge', 'chroma-shift']); // covered by browser.e2e.js
+const LEGACY = new Set(['wayblocker', 'rush-arena', 'chroma-shift']); // covered by browser.e2e.js
 const ONLY = process.env.GAMES ? process.env.GAMES.split(',') : null;
 const GAMES = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'games.json'), 'utf8')).games
   .map(g => g.slug).filter(s => !LEGACY.has(s) && (!ONLY || ONLY.includes(s)));

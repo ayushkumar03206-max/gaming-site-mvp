@@ -104,9 +104,10 @@
     if (run) {
       run.pickups.forEach(function (p) {
         var py = playerY - p.y * CL, r = LW * 0.17;
-        ctx.save(); ctx.fillStyle = '#ffd23f'; ctx.shadowColor = '#ffd23f'; ctx.shadowBlur = 12;
-        ctx.beginPath(); ctx.arc(laneX(p.lane), py, r, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#b8860b'; ctx.shadowBlur = 0; ctx.fillRect(laneX(p.lane) - r * 0.2, py - r * 0.55, r * 0.4, r * 1.1); ctx.restore();
+        // glow as a soft halo circle: much cheaper than shadowBlur, which re-blurs every frame (perf pass 2026-12-01)
+        ctx.fillStyle = 'rgba(255,210,63,.28)'; ctx.beginPath(); ctx.arc(laneX(p.lane), py, r * 1.7, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.arc(laneX(p.lane), py, r, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#b8860b'; ctx.fillRect(laneX(p.lane) - r * 0.2, py - r * 0.55, r * 0.4, r * 1.1);
       });
       run.traffic.forEach(function (c) { car(laneX(c.lane), playerY - c.y * CL, CAR_COLORS[c.hue], false); });
       if (mode !== 'over' || shake > 0.2) car(laneX(run.x), playerY, '#ff5d3a', true);

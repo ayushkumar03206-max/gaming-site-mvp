@@ -69,9 +69,9 @@ class BuildTests(unittest.TestCase):
             (data / "assets.json").write_text(json.dumps(assets), encoding="utf-8")
             out = data / "dist"
             build_static_site.build(out, data_dir=data)
-            self.assertFalse((out / "games" / "neon-dodge").exists())
-            self.assertFalse((out / "play" / "neon-dodge").exists())
-            self.assertNotIn("neon-dodge", (out / "assets" / "site-data.js").read_text(encoding="utf-8"))
+            self.assertFalse((out / "games" / "rush-arena").exists())
+            self.assertFalse((out / "play" / "rush-arena").exists())
+            self.assertNotIn("rush-arena", (out / "assets" / "site-data.js").read_text(encoding="utf-8"))
             with self.assertRaises(SystemExit):
                 build_static_site.build(data / "dist2", data_dir=data, strict=True)
         finally:
@@ -105,7 +105,7 @@ class BuildTests(unittest.TestCase):
         self.assertTrue(build_static_site.is_placeholder_email(""))
 
     def test_player_has_error_states_and_no_fake_ready(self):
-        page = self.read("games/neon-dodge/index.html")
+        page = self.read("games/rush-arena/index.html")
         for marker in ('data-state="loading"', 'data-state="error"', "data-retry", "data-notice", "data-exit-fs"):
             self.assertIn(marker, page)
         js = self.read("assets/player.js")
@@ -113,7 +113,7 @@ class BuildTests(unittest.TestCase):
         self.assertIn("gl:ready", js)
 
     def test_games_announce_ready_and_errors(self):
-        for slug in ("pathforge", "neon-dodge", "chroma-shift"):
+        for slug in ("wayblocker", "rush-arena", "chroma-shift"):
             js = (self.out / "play" / slug / "game.js").read_text(encoding="utf-8")
             self.assertIn("gl:ready", js, slug)
             self.assertIn("gl:error", js, slug)
@@ -174,7 +174,7 @@ class BuildTests(unittest.TestCase):
             js = (out / "play" / "_kit" / "mp-config.js").read_text(encoding="utf-8")
             self.assertIn("https://mp.example.test", js)
             self.assertIn("tic-tac-toe", js); self.assertIn("chess", js)
-            self.assertNotIn("neon-dodge", js)
+            self.assertNotIn("rush-arena", js)
             page = (out / "games" / "chess" / "index.html").read_text(encoding="utf-8")
             self.assertIn("Online with a friend", page)
             privacy = (out / "privacy" / "index.html").read_text(encoding="utf-8")
@@ -187,7 +187,7 @@ class BuildTests(unittest.TestCase):
 
     def test_sitemap_lists_game_pages(self):
         sm = self.read("sitemap.xml")
-        self.assertIn("/games/pathforge/", sm)
+        self.assertIn("/games/wayblocker/", sm)
         self.assertNotIn("404", sm)
 
 

@@ -573,7 +573,7 @@
     var rec = lastReplay, w = rec.winner, by = byline();
     var res = w === 'draw' ? 'played a draw' : rec.kind === 'ai' ? (w === 0 ? 'beat the ' + rec.names[1] : 'lost to the ' + rec.names[1]) : rec.names[w] + ' won';
     return 'Wayblocker: ' + res + '! Race across, wall off your rival.' + (by ? ' ' + by : '') +
-      '\nPlay free: https://gridlightarcade.games/games/pathforge/\n#Wayblocker #GridlightArcade #BrowserGames';
+      '\nPlay free: https://gridlightarcade.games/games/wayblocker/\n#Wayblocker #GridlightArcade #BrowserGames';
   }
   function copyText(t) { try { return navigator.clipboard.writeText(t).then(function () { return true; }, function () { return false; }); } catch (e) { return Promise.resolve(false); } }
   function shareFallback(blob, ext, why) {

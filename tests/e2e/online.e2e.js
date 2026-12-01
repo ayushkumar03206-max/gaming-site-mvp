@@ -211,7 +211,7 @@ test('sleeping server (free host cold start): button shows a waking state, then 
 });
 
 test('online Wayblocker: 9x9 room, same board on both devices, turn ownership, blocker sync, reconnect, result and replay', { skip }, async () => {
-  const url = BASE + 'games/pathforge/index.html';
+  const url = BASE + 'games/wayblocker/index.html';
   const host = await person('desktop', url), guest = await person('mobile', url);
   const wst = f => f.evaluate(() => GLDebug.state());
   try {

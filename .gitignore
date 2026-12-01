@@ -8,3 +8,4 @@ data/*.tmp
 Thumbs.db
 .env
 server/.env
+dist-old/

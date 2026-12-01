@@ -17,7 +17,7 @@ const { chromium } = require('playwright-core');
 const AD_HOSTS = /^https:\/\/([a-z0-9-]+\.)*(googlesyndication\.com|doubleclick\.net|adtrafficquality\.google|google\.com\/recaptcha|googleadservices\.com|gstatic\.com)\//;
 const BASE = (process.env.BASE_URL || 'http://localhost:8765/').replace(/\/?$/, '/');
 const CHANNEL = process.env.PW_CHANNEL || 'chrome';
-const GAMES = ['pathforge', 'neon-dodge', 'chroma-shift'];
+const GAMES = ['wayblocker', 'rush-arena', 'chroma-shift'];
 const VIEWPORTS = {
   desktop: { viewport: { width: 1366, height: 900 } },
   tablet: { viewport: { width: 768, height: 1024 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 },
@@ -146,12 +146,12 @@ for (const kind of Object.keys(VIEWPORTS)) {
 
 test('player shows an error with Retry when a game fails to load (no fake success)', async () => {
   const { ctx, page } = await open('desktop');
-  await page.route('**/play/pathforge/pathforge-core.js', r => r.abort());
-  await page.goto(BASE + 'games/pathforge/index.html');
+  await page.route('**/play/wayblocker/pathforge-core.js', r => r.abort());
+  await page.goto(BASE + 'games/wayblocker/index.html');
   await page.click('[data-play]');
   await page.waitForSelector('[data-state=error]:not([hidden])', { timeout: 20000 });
   assert.ok(await page.isDisabled('[data-restart]'));
-  await page.unroute('**/play/pathforge/pathforge-core.js');
+  await page.unroute('**/play/wayblocker/pathforge-core.js');
   await page.click('[data-retry]');
   await page.waitForFunction(() => document.querySelector('[data-state=loading]').hidden && document.querySelector('[data-state=error]').hidden, null, { timeout: 20000 });
   await ctx.close();
@@ -160,8 +160,8 @@ test('player shows an error with Retry when a game fails to load (no fake succes
 test('player detects a wrong game path quickly (not after a 15 s timeout)', async () => {
   const { ctx, page } = await open('desktop');
   // Simulate a wrong/missing game path: the host serves a normal HTML 404 page instead of the game.
-  await page.route('**/play/pathforge/index.html', r => r.fulfill({ status: 404, contentType: 'text/html', body: '<!doctype html><title>Not found</title><h1>404</h1>' }));
-  await page.goto(BASE + 'games/pathforge/index.html');
+  await page.route('**/play/wayblocker/index.html', r => r.fulfill({ status: 404, contentType: 'text/html', body: '<!doctype html><title>Not found</title><h1>404</h1>' }));
+  await page.goto(BASE + 'games/wayblocker/index.html');
   const t0 = Date.now();
   await page.click('[data-play]');
   await page.waitForSelector('[data-state=error]:not([hidden])', { timeout: 20000 });
@@ -187,7 +187,7 @@ test('fullscreen falls back to in-page fullscreen when the API is missing (iPhon
 // ---------------------------------------------------------------- Pathforge
 test('pathforge: vs AI, move, forge, invalid block, undo, host restart [mobile]', async () => {
   const { ctx, page, problems } = await open('mobile');
-  const f = await startGame(page, 'pathforge');
+  const f = await startGame(page, 'wayblocker');
   await f.tap('[data-opp="normal"]');
   await f.tap('#start');
   const before = await f.$$eval('.cell.target', c => c.length);
@@ -216,7 +216,7 @@ test('pathforge: vs AI, move, forge, invalid block, undo, host restart [mobile]'
 
 test('pathforge: two-player mode and keyboard play to a win [desktop]', async () => {
   const { ctx, page, problems } = await open('desktop');
-  const f = await startGame(page, 'pathforge');
+  const f = await startGame(page, 'wayblocker');
   await f.click('[data-opp="human"]');
   await f.click('[data-size="7"]');
   await f.click('#start');
@@ -235,7 +235,7 @@ test('pathforge: two-player mode and keyboard play to a win [desktop]', async ()
 for (const lvl of ['easy', 'normal', 'hard']) {
   test(`pathforge: full game vs ${lvl} AI finishes with a result [desktop]`, async () => {
     const { ctx, page, problems } = await open('desktop');
-    const f = await startGame(page, 'pathforge');
+    const f = await startGame(page, 'wayblocker');
     await f.click(`[data-opp="${lvl}"]`);
     await f.click('#start');
     for (let i = 0; i < 200; i++) {
@@ -262,7 +262,7 @@ for (const lvl of ['easy', 'normal', 'hard']) {
 // ---------------------------------------------------------------- Neon Dodge
 test('rush arena (neon-dodge): start, keyboard move, pause/resume, crash, best score [desktop]', async () => {
   const { ctx, page, problems } = await open('desktop');
-  const f = await startGame(page, 'neon-dodge');
+  const f = await startGame(page, 'rush-arena');
   await f.click('#playBtn');
   const hook = await f.evaluate(() => !!window.NeonDodgeDebug);
   assert.ok(hook, 'debug state hook available');
@@ -292,7 +292,7 @@ test('rush arena (neon-dodge): start, keyboard move, pause/resume, crash, best s
 
 test('rush arena (neon-dodge): touch drag moves the orb; host restart [mobile]', async () => {
   const { ctx, page, problems } = await open('mobile');
-  const f = await startGame(page, 'neon-dodge');
+  const f = await startGame(page, 'rush-arena');
   await f.tap('#playBtn');
   const box = await (await page.$('[data-player] iframe')).boundingBox();
   const cdp = await ctx.newCDPSession(page);

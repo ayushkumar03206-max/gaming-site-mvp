@@ -1,31 +1,69 @@
 {
   "_comment": "Extra editorial content for game pages: strategy tips and a short FAQ. Keyed by game slug. Keep every statement consistent with the game's own rules in games.json.",
-  "pathforge": {
+  "wayblocker": {
     "tips": [
-      "Count both routes before every turn. If your shortest path is already shorter than your rival's, moving is usually better than forging.",
-      "Save blocks for the endgame. A single block placed when your rival is two steps from their goal can add several moves to their route.",
-      "Place blocks where they force a long detour, such as next to an existing wall, rather than in open space where the runner simply steps around.",
-      "Spark cells are worth a short detour early in the game, because every extra block becomes more valuable later.",
-      "Use the H key to show your shortest path and check that a block you are about to forge really lengthens your rival's route."
+      "Count both routes before every turn. If your shortest route is already shorter than your rival's, just move: a wall is only worth a turn when it adds two or more steps to their route.",
+      "Walls are scarce: 7 each on the 7×7 board and 10 on the 9×9 board. Keep a few for the end, when your rival is two or three steps from their goal and one wall can add several moves.",
+      "Place walls next to the board edge or next to another wall. In open space a runner simply steps around a wall; against an edge it forces a long detour.",
+      "A horizontal wall stops moves up and down, so it is the one that slows a runner heading for a goal row. Vertical walls are best for closing the side door of a corridor you have already built.",
+      "Save your 2 erasers for emergencies. Erase a rival wall when it adds three or more steps to your route, or to open a corridor right before you race through it. An erased wall is gone for good: nobody gets it back.",
+      "Erasing one of your own walls is sometimes right too, when it now blocks you more than your rival.",
+      "Sparks give a used wall back. A one-step detour to a spark early in the game usually pays for itself later.",
+      "Press H (or Path) to see your shortest route before you commit a wall or an eraser."
     ],
     "faq": [
-      ["Can I trap my rival completely?", "No. A block that would cut off every route to a goal is not allowed, and those cells are not highlighted. You can only make the route longer."],
-      ["What does vaulting do?", "When your rival stands directly next to you and the cell behind them is free, you can jump straight over them. It is a quick way to get past a runner who is blocking a corridor."],
-      ["How do I play with a friend?", "Choose the two-player mode and take turns on the same device. Cyan heads for the top row and magenta for the bottom row."]
+      [
+        "How many walls and erasers do I get?",
+        "Each player gets 7 walls on the 7×7 board and 10 walls on the 9×9 board, plus 2 erasers per match. Sparks give a used wall back, but you never hold more than you started with."
+      ],
+      [
+        "How do I place a wall?",
+        "Drag the horizontal (━) or vertical (┃) wall from the tray above the board and drop it between the cells. You can also tap a wall in the tray and then tap the board: the first tap aims, the second places it. On a keyboard press B, aim with the arrows, R turns the wall and Enter places it."
+      ],
+      [
+        "How does the eraser work?",
+        "Drag the eraser onto any wall, yours or your rival's, and it disappears. It uses your turn and the wall is not returned to anyone's stock, so 2 walls placed and 2 erased means 2 fewer walls for good."
+      ],
+      [
+        "Can I trap my rival completely?",
+        "No. A wall that would cut off every route to a goal is not allowed; the preview turns red. You can only make the route longer."
+      ],
+      [
+        "What does vaulting do?",
+        "When your rival stands directly next to you and nothing blocks the cell behind them, you can jump straight over them."
+      ],
+      [
+        "How do I play with a friend online?",
+        "Choose Play online, then Invite a friend, and send the link (there is a WhatsApp button). When your friend opens the link they join at once and the match starts by itself. You can also play two players on one device."
+      ],
+      [
+        "Can I share my game?",
+        "Yes. After a match tap Share video: on a phone it opens Instagram, YouTube, Snapchat or any app with the video attached, and you write your caption there. On a computer the video downloads and the caption is copied."
+      ]
     ]
   },
-  "neon-dodge": {
+  "rush-arena": {
     "tips": [
-      "Stay near the middle of the arena. It gives you room to escape in every direction when bars and shards arrive together.",
-      "Watch for the flashing laser warning and move away early. Waiting until the last moment gets harder as the game speeds up.",
-      "Only chase an energy core when the path to it is clear. A +50 bonus is not worth ending the run.",
-      "Make small, controlled movements. Big sweeps across the arena often steer you straight into the next obstacle.",
-      "Pause with P or Esc if you need a break. The pace rises every 15 seconds, so a fresh focus helps on long runs."
+      "Stay near the middle of the arena. It gives you room to escape in every direction when bars, shards and lasers arrive together.",
+      "Lasers start at level 3. A flashing line and a filling bar show where the next one will fire: move off that line early, not at the last moment.",
+      "Only chase an energy core (+50) when the path to it is clear. Ten seconds of survival is worth just as much.",
+      "Make small, controlled moves. Big sweeps across the arena often steer you straight into the next obstacle.",
+      "On a phone, drag anywhere on the screen: the orb follows your finger's movement, so your thumb never hides it.",
+      "Pause with P or Esc when you need a break. A new level starts every 15 seconds, so fresh focus helps on long runs."
     ],
     "faq": [
-      ["How is the score calculated?", "Your score grows every second you survive, and each energy core you collect adds a 50-point bonus."],
-      ["Does the game get harder?", "Yes. The speed increases every 15 seconds, so obstacles arrive faster the longer you last."],
-      ["Is my best score saved?", "Yes. Your personal best is stored in your browser on this device."]
+      [
+        "How is the score calculated?",
+        "10 points for every second you survive, plus 50 for each energy core you collect."
+      ],
+      [
+        "Does the game get harder?",
+        "Yes. A new level starts every 15 seconds: bars fall faster and more often, orange shards join at level 2 and lasers at level 3."
+      ],
+      [
+        "Is my best score saved?",
+        "Yes. Your personal best is stored in your browser on this device."
+      ]
     ]
   },
   "chroma-shift": {
@@ -37,9 +75,18 @@
       "Try a level once without hints. A hint helps when you are stuck, but it limits that level to two stars."
     ],
     "faq": [
-      ["Do I have to match a particular colour?", "No. Any colour counts, as long as every tile on the board ends up the same."],
-      ["How do stars work?", "Clearing a level within the move limit completes it, and using fewer moves earns more stars. Using a hint caps the level at two stars."],
-      ["Can I play if I find some colours hard to tell apart?", "Yes. Every colour has its own symbol, so you can solve every level by symbol alone."]
+      [
+        "Do I have to match a particular colour?",
+        "No. Any colour counts, as long as every tile on the board ends up the same."
+      ],
+      [
+        "How do stars work?",
+        "Clearing a level within the move limit completes it, and using fewer moves earns more stars. Using a hint caps the level at two stars."
+      ],
+      [
+        "Can I play if I find some colours hard to tell apart?",
+        "Yes. Every colour has its own symbol, so you can solve every level by symbol alone."
+      ]
     ]
   },
   "highway-rush": {
@@ -51,9 +98,18 @@
       "Each difficulty keeps its own best score, so practise reading traffic on an easier level before chasing a record on the hardest one."
     ],
     "faq": [
-      ["Is there always a way through the traffic?", "Yes. Every row of traffic leaves at least one gap that you can reach."],
-      ["How is my score worked out?", "Your score is the distance you drive in metres plus bonuses: +25 for each coin and +5 for each near miss."],
-      ["Does the car get faster?", "Yes. Your speed keeps increasing the longer you drive, which is what makes long runs difficult."]
+      [
+        "Is there always a way through the traffic?",
+        "Yes. Every row of traffic leaves at least one gap that you can reach."
+      ],
+      [
+        "How is my score worked out?",
+        "Your score is the distance you drive in metres plus bonuses: +25 for each coin and +5 for each near miss."
+      ],
+      [
+        "Does the car get faster?",
+        "Yes. Your speed keeps increasing the longer you drive, which is what makes long runs difficult."
+      ]
     ]
   },
   "brick-breaker": {
@@ -65,9 +121,18 @@
       "Steel bricks never break, so plan angles around them instead of hitting them repeatedly."
     ],
     "faq": [
-      ["What do the brick colours mean?", "Orange bricks break in one hit, yellow in two and red in three. Grey steel bricks never break, and green bricks always drop a power-up."],
-      ["What do the power-ups do?", "W makes the paddle wider, M adds two extra balls, S slows the ball down and the heart gives an extra life, up to five lives."],
-      ["How do I finish a level?", "Clear every breakable brick. Steel bricks do not need to be broken."]
+      [
+        "What do the brick colours mean?",
+        "Orange bricks break in one hit, yellow in two and red in three. Grey steel bricks never break, and green bricks always drop a power-up."
+      ],
+      [
+        "What do the power-ups do?",
+        "W makes the paddle wider, M adds two extra balls, S slows the ball down and the heart gives an extra life, up to five lives."
+      ],
+      [
+        "How do I finish a level?",
+        "Clear every breakable brick. Steel bricks do not need to be broken."
+      ]
     ]
   },
   "fruit-slice": {
@@ -79,9 +144,18 @@
       "Bombs appear more often later in the round, so take more risks in the first half and play carefully near the end."
     ],
     "faq": [
-      ["How long is a round?", "Each round lasts 60 seconds. Hitting a bomb takes five seconds off the clock."],
-      ["How do combos work?", "Slice fruit in quick succession: the second piece scores double, the third triple, and so on up to five times."],
-      ["Is my best score saved?", "Yes. Your best score is stored in your browser on this device."]
+      [
+        "How long is a round?",
+        "Each round lasts 60 seconds. Hitting a bomb takes five seconds off the clock."
+      ],
+      [
+        "How do combos work?",
+        "Slice fruit in quick succession: the second piece scores double, the third triple, and so on up to five times."
+      ],
+      [
+        "Is my best score saved?",
+        "Yes. Your best score is stored in your browser on this device."
+      ]
     ]
   },
   "space-shooter": {
@@ -93,9 +167,18 @@
       "Avoid heavy hits: they can knock a level off your weapon, so dodging well also protects your firepower."
     ],
     "faq": [
-      ["Do I have to keep pressing fire?", "No. Auto-fire is on by default. You can turn it off on the title screen or with F, and then fire with Space."],
-      ["What do the pick-up letters mean?", "B is the rapid blaster, S the wide spread gun, P the piercing pulse cannon, + is a repair kit and O is a shield."],
-      ["When do bosses appear?", "Every fifth wave. When a boss's health bar falls below half, it switches to a second attack pattern."]
+      [
+        "Do I have to keep pressing fire?",
+        "No. Auto-fire is on by default. You can turn it off on the title screen or with F, and then fire with Space."
+      ],
+      [
+        "What do the pick-up letters mean?",
+        "B is the rapid blaster, S the wide spread gun, P the piercing pulse cannon, + is a repair kit and O is a shield."
+      ],
+      [
+        "When do bosses appear?",
+        "Every fifth wave. When a boss's health bar falls below half, it switches to a second attack pattern."
+      ]
     ]
   },
   "memory-match": {
@@ -107,9 +190,18 @@
       "In two-player games, remember the cards your friend reveals too. Their misses are free information for you."
     ],
     "faq": [
-      ["How is the solo score calculated?", "Fewer moves and a faster time give a higher score. Finishing within the move target earns three stars."],
-      ["How does two-player mode work?", "Players take turns on one device. Finding a pair earns a point and another turn; a miss passes the turn. Whoever finds the most pairs wins."],
-      ["How big are the boards?", "Easy is 4×3 with 6 pairs, Medium is 4×4 with 8 pairs and Hard is 6×5 with 15 pairs."]
+      [
+        "How is the solo score calculated?",
+        "Fewer moves and a faster time give a higher score. Finishing within the move target earns three stars."
+      ],
+      [
+        "How does two-player mode work?",
+        "Players take turns on one device. Finding a pair earns a point and another turn; a miss passes the turn. Whoever finds the most pairs wins."
+      ],
+      [
+        "How big are the boards?",
+        "Easy is 4×3 with 6 pairs, Medium is 4×4 with 8 pairs and Hard is 6×5 with 15 pairs."
+      ]
     ]
   },
   "tic-tac-toe": {
@@ -121,9 +213,18 @@
       "Against Hard, the computer plays perfectly. A draw means you made no mistakes."
     ],
     "faq": [
-      ["Can I beat the Hard computer?", "No. Hard plays perfectly and never loses, so a draw is the best possible result."],
-      ["Who goes first?", "The first move alternates every round, so both players get the same number of starts."],
-      ["How do I play with a friend online?", "Create a private room, send your friend the 6-character code or invite link, and both press Ready. The host then starts the game, and the server checks every move."]
+      [
+        "Can I beat the Hard computer?",
+        "No. Hard plays perfectly and never loses, so a draw is the best possible result."
+      ],
+      [
+        "Who goes first?",
+        "The first move alternates every round, so both players get the same number of starts."
+      ],
+      [
+        "How do I play with a friend online?",
+        "Create a private room, send your friend the 6-character code or invite link, and both press Ready. The host then starts the game, and the server checks every move."
+      ]
     ]
   },
   "snake-arena": {
@@ -135,9 +236,18 @@
       "Use pause (P, Space or Esc) to look at the board when the arena is crowded."
     ],
     "faq": [
-      ["What ends the game?", "Hitting a wall or any part of your own body. You cannot turn straight back into yourself."],
-      ["How do points work?", "Each normal meal is worth 10 points and adds one segment. Every fifth meal a gold bonus appears for a few seconds, worth 50 points and three segments."],
-      ["Are scores saved for each speed?", "Yes. Relaxed, classic and fast each keep their own best score on your device."]
+      [
+        "What ends the game?",
+        "Hitting a wall or any part of your own body. You cannot turn straight back into yourself."
+      ],
+      [
+        "How do points work?",
+        "Each normal meal is worth 10 points and adds one segment. Every fifth meal a gold bonus appears for a few seconds, worth 50 points and three segments."
+      ],
+      [
+        "Are scores saved for each speed?",
+        "Yes. Relaxed, classic and fast each keep their own best score on your device."
+      ]
     ]
   },
   "tile-fusion": {
@@ -149,9 +259,18 @@
       "Save your three undos for real mistakes late in the game, when one bad move can end a long run."
     ],
     "faq": [
-      ["What happens when I reach 2048?", "You win the game, and you can keep playing afterwards to push your score higher."],
-      ["How is the score calculated?", "Every time two tiles fuse, the value of the new tile is added to your score."],
-      ["Will I lose my game if I close the page?", "No. An unfinished game is saved on your device so you can continue later."]
+      [
+        "What happens when I reach 2048?",
+        "You win the game, and you can keep playing afterwards to push your score higher."
+      ],
+      [
+        "How is the score calculated?",
+        "Every time two tiles fuse, the value of the new tile is added to your score."
+      ],
+      [
+        "Will I lose my game if I close the page?",
+        "No. An unfinished game is saved on your device so you can continue later."
+      ]
     ]
   },
   "tower-builder": {
@@ -163,9 +282,18 @@
       "The blocks speed up as the tower grows, so stay calm and keep a steady tapping rhythm."
     ],
     "faq": [
-      ["What counts as a perfect drop?", "A block that lands almost exactly on top of the one below. It keeps the full width and earns a streak bonus of up to +5."],
-      ["How can I make my block wider again?", "Land three perfect drops in a row."],
-      ["When does the game end?", "When a block misses the tower completely."]
+      [
+        "What counts as a perfect drop?",
+        "A block that lands almost exactly on top of the one below. It keeps the full width and earns a streak bonus of up to +5."
+      ],
+      [
+        "How can I make my block wider again?",
+        "Land three perfect drops in a row."
+      ],
+      [
+        "When does the game end?",
+        "When a block misses the tower completely."
+      ]
     ]
   },
   "bubble-shooter": {
@@ -177,9 +305,18 @@
       "Save bomb bubbles for dense clusters, and use rainbow bubbles to complete a group that is one bubble short."
     ],
     "faq": [
-      ["When does the game end?", "When any bubble reaches the red line at the bottom of the board."],
-      ["What do the special bubbles do?", "A bomb bubble pops everything it touches. A rainbow bubble takes the colour of the first bubble it touches."],
-      ["Can I play if I find some colours hard to tell apart?", "Yes. Every colour also has its own symbol."]
+      [
+        "When does the game end?",
+        "When any bubble reaches the red line at the bottom of the board."
+      ],
+      [
+        "What do the special bubbles do?",
+        "A bomb bubble pops everything it touches. A rainbow bubble takes the colour of the first bubble it touches."
+      ],
+      [
+        "Can I play if I find some colours hard to tell apart?",
+        "Yes. Every colour also has its own symbol."
+      ]
     ]
   },
   "car-parking": {
@@ -191,9 +328,18 @@
       "Get a clean finish first, then replay a level to beat the par time for three stars."
     ],
     "faq": [
-      ["How do I complete a level?", "Drive into the green bay marked P, line the car up with it and stop. Hold still for a moment to finish."],
-      ["What fails a level?", "Touching a wall, a barrier or another car. Press R or Retry to start again instantly."],
-      ["Can every level be solved?", "Yes. Every level has been checked by an automatic solver to make sure it can be completed."]
+      [
+        "How do I complete a level?",
+        "Drive into the green bay marked P, line the car up with it and stop. Hold still for a moment to finish."
+      ],
+      [
+        "What fails a level?",
+        "Touching a wall, a barrier or another car. Press R or Retry to start again instantly."
+      ],
+      [
+        "Can every level be solved?",
+        "Yes. Every level has been checked by an automatic solver to make sure it can be completed."
+      ]
     ]
   },
   "chess": {
@@ -205,9 +351,18 @@
       "Start against the casual computer and move up to normal and strong as your play improves."
     ],
     "faq": [
-      ["Are all the official rules included?", "Yes: castling, en passant, promotion to any piece, check, checkmate, stalemate, and draws by threefold repetition, the 50-move rule and insufficient material."],
-      ["How does undo work against the computer?", "Undo takes back your last move and the computer's reply, so it is your turn again."],
-      ["Can I play chess with a friend online?", "Yes. Create a private room and share the code or invite link. Colours swap every game, and you can offer a draw or resign."]
+      [
+        "Are all the official rules included?",
+        "Yes: castling, en passant, promotion to any piece, check, checkmate, stalemate, and draws by threefold repetition, the 50-move rule and insufficient material."
+      ],
+      [
+        "How does undo work against the computer?",
+        "Undo takes back your last move and the computer's reply, so it is your turn again."
+      ],
+      [
+        "Can I play chess with a friend online?",
+        "Yes. Create a private room and share the code or invite link. Colours swap every game, and you can offer a draw or resign."
+      ]
     ]
   }
 }

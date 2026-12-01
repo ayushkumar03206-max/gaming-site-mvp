@@ -98,7 +98,7 @@ html.has-touch .board:focus-visible { outline: none; }
 .cell.goal1 { background: linear-gradient(0deg, rgba(255, 63, 180, .45), rgba(255, 63, 180, .14)); box-shadow: inset 0 0 0 1px rgba(255, 63, 180, .35); }
 .cell.spark::after { content: ""; position: absolute; left: 50%; top: 50%; width: 56%; height: 56%; transform: translate(-50%, -50%); pointer-events: none;
   clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
-  background: radial-gradient(circle, #fff 0 6%, #ffe066 16%, #ffc21a 40%, #ff9d00 100%); filter: drop-shadow(0 0 7px rgba(255, 190, 40, 1)); animation: twinkle 1.8s ease-in-out infinite; }
+  background: radial-gradient(circle, #fff 0 6%, #ffe066 16%, #ffc21a 40%, #ff9d00 100%); will-change: transform, opacity; animation: twinkle 1.8s ease-in-out infinite; } /* no drop-shadow: clip-path cut it off anyway, and it re-rendered every frame */
 @keyframes twinkle { 50% { opacity: .65; transform: translate(-50%, -50%) scale(.82) rotate(20deg); } }
 .cell.target { background: linear-gradient(160deg, rgba(182, 255, 59, .28), rgba(182, 255, 59, .12)); box-shadow: inset 0 0 0 2px rgba(182, 255, 59, .75), 0 0 12px rgba(182, 255, 59, .25); }
 .cell.target:hover { background: rgba(182, 255, 59, .38); }
@@ -165,7 +165,8 @@ html.has-touch .board:focus-visible { outline: none; }
 .pawn.p0::before { background: radial-gradient(circle at 34% 28%, #fff 0 8%, #b8fbff 16%, var(--c0) 45%, var(--c0d) 80%, #053c45); box-shadow: 0 0 18px var(--c0), inset 0 -4px 8px rgba(0, 0, 0, .35); }
 .pawn.p1::before { background: radial-gradient(circle at 34% 28%, #fff 0 8%, #ffd0ec 16%, var(--c1) 45%, var(--c1d) 80%, #4a0632); box-shadow: 0 0 18px var(--c1), inset 0 -4px 8px rgba(0, 0, 0, .35); }
 .pawn.active::before { animation: pulse 1.2s ease-in-out infinite; }
-@keyframes pulse { 50% { transform: scale(1.07); filter: brightness(1.15); } }
+@keyframes pulse { 50% { transform: scale(1.07); } }
+.pawn::before { will-change: transform; }
 .pawn.win::before { animation: winpulse .8s ease-in-out infinite; }
 @keyframes winpulse { 50% { transform: scale(1.15); filter: brightness(1.4); } }
 .burst { position: absolute; width: var(--cell); height: var(--cell); border-radius: 50%; border: 3px solid var(--spark); animation: burst .6s ease-out forwards; }

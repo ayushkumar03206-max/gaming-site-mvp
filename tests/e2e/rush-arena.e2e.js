@@ -24,7 +24,7 @@ async function open(opts = {}) {
   page.on('pageerror', e => problems.push('pageerror: ' + e.message));
   page.on('console', m => { if (m.type() === 'error' && !AD_CONSOLE.test(m.text())) problems.push('console: ' + m.text()); });
   page.on('requestfailed', r => { if (!AD_HOSTS.test(r.url())) problems.push('requestfailed: ' + r.url()); });
-  await page.goto(BASE + 'games/neon-dodge/index.html');
+  await page.goto(BASE + 'games/rush-arena/index.html');
   await page.click('[data-play]');
   const f = await (await page.waitForSelector('[data-player] iframe')).contentFrame();
   await f.waitForFunction(() => !!window.RushDebug);

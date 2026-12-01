@@ -91,7 +91,12 @@
   }
 
   // Popular with you (local only)
-  function plays() { try { return JSON.parse(localStorage.getItem(PLAYS_KEY) || '{}'); } catch (e) { return {}; } }
+  var RENAMED = { pathforge: 'wayblocker', 'neon-dodge': 'rush-arena' }; // games renamed 2026-12-01: keep their play counts
+  function plays() {
+    var p; try { p = JSON.parse(localStorage.getItem(PLAYS_KEY) || '{}'); } catch (e) { return {}; }
+    Object.keys(RENAMED).forEach(function (o) { if (p[o]) { var n = RENAMED[o], a = p[o], b = p[n] || { n: 0, last: 0 }; p[n] = { n: a.n + b.n, last: Math.max(a.last, b.last) }; delete p[o]; } });
+    return p;
+  }
   window.GLRecordPlay = function (slug) {
     var p = plays(); var r = p[slug] || { n: 0, last: 0 }; r.n++; r.last = Date.now(); p[slug] = r;
     try { localStorage.setItem(PLAYS_KEY, JSON.stringify(p)); } catch (e) { /* ignore */ }

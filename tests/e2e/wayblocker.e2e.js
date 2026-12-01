@@ -23,7 +23,7 @@ async function open(opts = {}) {
   page.on('pageerror', e => problems.push('pageerror: ' + e.message));
   page.on('console', m => { if (m.type() === 'error' && !AD_CONSOLE.test(m.text())) problems.push('console: ' + m.text()); });
   page.on('requestfailed', r => { if (!AD_HOSTS.test(r.url())) problems.push('requestfailed: ' + r.url()); });
-  await page.goto(BASE + 'games/pathforge/index.html');
+  await page.goto(BASE + 'games/wayblocker/index.html');
   await page.click('[data-play]');
   const f = await (await page.waitForSelector('[data-player] iframe')).contentFrame();
   await f.waitForFunction(() => !!window.GLDebug);
@@ -226,7 +226,7 @@ test('replay: after a match it can be viewed step by step, downloaded as a file 
   await f.waitForFunction(() => !!window.__shared);
   const sh = await f.evaluate(() => window.__shared);
   assert.match(sh.name, /^wayblocker-replay-.*\.(mp4|webm)$/); assert.match(sh.type, /^video\//); assert.ok(sh.size > 10000);
-  assert.match(sh.text, /@my\.handle/); assert.match(sh.text, /gridlightarcade\.games\/games\/pathforge\//); assert.match(sh.text, /#Wayblocker/);
+  assert.match(sh.text, /@my\.handle/); assert.match(sh.text, /gridlightarcade\.games\/games\/wayblocker\//); assert.match(sh.text, /#Wayblocker/);
   assert.match(await f.textContent('#dlStatus'), /Shared/);
   // no share sheet: the video downloads, the caption is offered, and the app links appear
   await f.evaluate(() => { navigator.canShare = () => false; });
@@ -239,7 +239,7 @@ test('replay: after a match it can be viewed step by step, downloaded as a file 
   const f2 = await (await page.waitForSelector('[data-player] iframe')).contentFrame(); await f2.waitForFunction(() => !!window.GLDebug);
   assert.ok(await f2.isVisible('#lastReplay'), 'kept for this tab');
   const fresh = await browser.newContext();
-  const p3 = await fresh.newPage(); await p3.goto(BASE + 'games/pathforge/index.html'); await p3.click('[data-play]');
+  const p3 = await fresh.newPage(); await p3.goto(BASE + 'games/wayblocker/index.html'); await p3.click('[data-play]');
   const f3 = await (await p3.waitForSelector('[data-player] iframe')).contentFrame(); await f3.waitForFunction(() => !!window.GLDebug);
   assert.ok(await f3.isHidden('#lastReplay'), 'a new session starts without a replay');
   assert.strictEqual(await f3.evaluate(() => localStorage.getItem('gl_wayblocker_replay')), null, 'never in permanent storage');

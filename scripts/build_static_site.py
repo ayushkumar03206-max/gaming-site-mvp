@@ -15,6 +15,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import shutil
@@ -688,7 +689,7 @@ def copy_games(ctx: Ctx) -> None:
         # modes.online = true AND when a server URL is configured; the game still checks /health before showing it.
         mp = ctx.site.get("multiplayer") or {}
         cfg = {"serverUrl": (mp.get("server_url") or "").rstrip("/"),
-               "games": [g["slug"] for g in ctx.games if modes(g)["online"]] if mp.get("server_url") else []}
+               "games": [g.get("mp_id", g["slug"]) for g in ctx.games if modes(g)["online"]] if mp.get("server_url") else []}
         (ctx.out / "play" / "_kit" / "mp-config.js").write_text(
             "window.GL_MP=" + json.dumps(cfg) + ";\n", encoding="utf-8")
     for g in ctx.games:
@@ -698,6 +699,47 @@ def copy_games(ctx: Ctx) -> None:
         dst = ctx.out / "play" / g["slug"]
         shutil.copytree(src, dst, dirs_exist_ok=True,
                         ignore=shutil.ignore_patterns("*.test.js", "README.md", "__pycache__"))
+        stamp_assets(dst / "index.html")
+
+
+def stamp_assets(page: Path) -> None:
+    """Add ?v=<content hash> to the page's own .js/.css links, so after a release a browser never mixes a cached old
+    script with a new page (each file's URL changes only when its content does)."""
+    html = page.read_text(encoding="utf-8")
+
+    def repl(m: re.Match) -> str:
+        url = m.group(2)
+        if "://" in url or url.startswith("/") or "?" in url:
+            return m.group(0)
+        f = (page.parent / url).resolve()
+        if not f.is_file():
+            return m.group(0)
+        v = hashlib.sha256(f.read_bytes()).hexdigest()[:10]
+        return f'{m.group(1)}="{url}?v={v}"'
+    page.write_text(re.sub(r'\b(src|href)="([^"#]+\.(?:js|css))"', repl, html), encoding="utf-8")
+
+
+REDIRECT_PAGE = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>{title} has moved</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="{title} has moved to a new address.">
+<meta name="robots" content="noindex"><link rel="canonical" href="{canonical}">
+<meta http-equiv="refresh" content="0; url={target}">
+<script>location.replace({target_js} + location.search + location.hash);</script>
+</head><body><h1>{title} has moved</h1><p>New address: <a href="{target}">{title}</a>.</p></body></html>
+"""
+
+
+def build_redirects(ctx: Ctx) -> None:
+    """Old addresses of renamed games keep working (bookmarks, shared links, invite links with #join=CODE)."""
+    for g in ctx.games:
+        for old in g.get("old_slugs", []):
+            for kind, page_path in (("games", f"games/{g['slug']}/index.html"), ("play", g["entry"])):
+                target = "../../" + page_path
+                out = ctx.out / kind / old / "index.html"
+                out.parent.mkdir(parents=True, exist_ok=True)
+                out.write_text(REDIRECT_PAGE.format(title=e(g["title"]), canonical=e(ctx.url(f"games/{g['slug']}/index.html")),
+                                                    target=e(target), target_js=json.dumps(target)), encoding="utf-8")
 
 
 def build_meta(ctx: Ctx) -> None:
@@ -746,6 +788,7 @@ def build(out: Path, data_dir: Path = None, strict: bool = False, today: date | 
     out.mkdir(parents=True)
     copy_assets(ctx)
     copy_games(ctx)
+    build_redirects(ctx)
     build_home(ctx)
     build_all_games(ctx)
     build_categories(ctx)
