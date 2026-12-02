@@ -42,7 +42,8 @@
   });
 
   // video of the level for "Post on social media" / download (GLKit.clip), 2026-12-01
-  var K = window.GLKit, HEX = ['#29f0ff', '#ff3fb4', '#ffd23f', '#b6ff3b', '#9b7bff'];
+  var K = window.GLKit; if (K) K.init('Chroma Shift'); // kit error reporting (it also posts gl:error)
+  var HEX = ['#29f0ff', '#ff3fb4', '#ffd23f', '#b6ff3b', '#9b7bff'];
   function rrect(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
   function drawChroma(c, st, x, y, size) {
     var n = st.n, gap = size * 0.02, cs = (size - gap * (n - 1)) / n;
@@ -174,5 +175,5 @@
   }
   window.addEventListener('resize', resize);
   resize(); home();
-  post({ type: 'gl:ready' });
+  if (K) K.ready(); else post({ type: 'gl:ready' }); // K.ready() tells the site player the game loaded
 })();
