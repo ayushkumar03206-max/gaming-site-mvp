@@ -187,9 +187,11 @@ test('PF-05: Menu during a match asks first; Continue keeps the match, Leave end
 test('replay: after a match it can be viewed step by step, downloaded as a file and as a video, and dies with the tab', async () => {
   const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 }, acceptDownloads: true });
   const { page, f, problems } = await open({ ctx });
-  // optional on-device profile: its handle goes into the shared caption
-  await f.click('.profile summary'); await f.fill('#pfIg', 'my.handle'); await f.press('#pfIg', 'Tab');
-  assert.strictEqual(await f.inputValue('#pfIg'), '@my.handle');
+  // optional profile name (the only profile field): it goes into the caption and the video
+  assert.strictEqual(await f.$('#pfIg'), null, 'no Instagram / Snapchat / YouTube fields any more');
+  await f.click('.profile summary'); await f.fill('#pfName', '  Asha  K '); await f.press('#pfName', 'Tab');
+  assert.strictEqual(await f.inputValue('#pfName'), 'Asha K');
+  assert.strictEqual(await f.evaluate(() => GLKit.profile.get()), 'Asha K', 'one name shared by every game');
   await start(f, 'human', 7);
   await placeWall(f, 'v', 0, 0);                         // a wall in the match, so the replay and the video must show it
   await f.press('#board', 'ArrowRight'); await f.waitForTimeout(260);
@@ -217,24 +219,25 @@ test('replay: after a match it can be viewed step by step, downloaded as a file 
   assert.match(dl1.suggestedFilename(), /^wayblocker-replay-.*\.json$/);
   const saved = JSON.parse(fs.readFileSync(await dl1.path(), 'utf8'));
   assert.deepStrictEqual(saved.actions, rec.actions);
-  // video download (real MediaRecorder recording)
-  const [dl2] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), f.click('#dlVideo')]);
-  assert.match(dl2.suggestedFilename(), /^wayblocker-replay-.*\.(mp4|webm)$/);
+  // ⬇ download next to "Post on social media" (real MediaRecorder recording)
+  assert.match(await f.textContent('#shareSlot [data-share-post]'), /Post on social media/);
+  assert.match(await f.textContent('#shareSlot [data-share-profile]'), /Posting as Asha K/);
+  const [dl2] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), f.click('#shareSlot [data-share-dl]')]);
+  assert.match(dl2.suggestedFilename(), /^wayblocker-.*\.(mp4|webm)$/);
   assert.ok(fs.statSync(await dl2.path()).size > 10000, 'video has content');
   // share: the same video file goes to the system share sheet (stubbed here: a test browser has no Instagram app)
   await f.evaluate(() => { window.__shared = null; navigator.canShare = () => true; navigator.share = d => { window.__shared = { name: d.files[0].name, type: d.files[0].type, size: d.files[0].size, text: d.text }; return Promise.resolve(); }; });
-  await f.click('#shareVideo');
+  await f.click('#shareSlot [data-share-post]');                       // the video is already made, so one tap posts
   await f.waitForFunction(() => !!window.__shared);
   const sh = await f.evaluate(() => window.__shared);
-  assert.match(sh.name, /^wayblocker-replay-.*\.(mp4|webm)$/); assert.match(sh.type, /^video\//); assert.ok(sh.size > 10000);
-  assert.match(sh.text, /@my\.handle/); assert.match(sh.text, /gridlightarcade\.games\/games\/wayblocker\//); assert.match(sh.text, /#Wayblocker/);
-  assert.match(await f.textContent('#dlStatus'), /Shared/);
-  // no share sheet: the video downloads, the caption is offered, and the app links appear
+  assert.match(sh.name, /^wayblocker-.*\.(mp4|webm)$/); assert.match(sh.type, /^video\//); assert.ok(sh.size > 10000);
+  assert.match(sh.text, /by Asha K/); assert.match(sh.text, /\/games\/wayblocker\//); assert.match(sh.text, /#GridlightArcade/);
+  assert.match(await f.textContent('#shareSlot [data-share-status]'), /caption is copied/);
+  // no share sheet (computer): the video downloads and the caption is copied
   await f.evaluate(() => { navigator.canShare = () => false; });
-  const [dl3] = await Promise.all([page.waitForEvent('download'), f.click('#shareVideo')]);
+  const [dl3] = await Promise.all([page.waitForEvent('download'), f.click('#shareSlot [data-share-post]')]);
   assert.match(dl3.suggestedFilename(), /\.(mp4|webm)$/);
-  await f.waitForSelector('#shareLinks:not([hidden])');
-  assert.match(await f.textContent('#dlStatus'), /video is saved/);
+  assert.match(await f.textContent('#shareSlot [data-share-status]'), /Video saved and caption copied/);
   // same tab: still there after a reload; a new tab (new session) has none
   await page.reload(); await page.click('[data-play]');
   const f2 = await (await page.waitForSelector('[data-player] iframe')).contentFrame(); await f2.waitForFunction(() => !!window.GLDebug);

@@ -57,6 +57,7 @@
       show: function (id) {
         this.current = id;
         K.replay.onScreen(id);
+        K.clip.onScreen(id);
         ids.forEach(function (x) { var el = K.$(x); if (el) el.hidden = x !== id; });
         if (id) { var el = K.$(id), f = el && el.querySelector('[autofocus], .big'); if (f) try { f.focus(); } catch (e) { /* ignore */ } }
       }
@@ -162,7 +163,8 @@
   function pickMime() {
     var M = window.MediaRecorder;
     if (!M || !M.isTypeSupported) return null;
-    var list = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4'];
+    // MP4 first (2026-12-01): Instagram / YouTube / Snapchat take MP4 uploads; WebM only where MP4 can't be recorded
+    var list = ['video/mp4;codecs=avc1.42E01E', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
     for (var i = 0; i < list.length; i++) if (M.isTypeSupported(list[i])) return list[i];
     return null;
   }
@@ -219,6 +221,7 @@
       var blobs = segs.map(function (x) { return x.blob; }).filter(Boolean);
       if (!blobs.length) return;
       release();
+      rs.blobs = blobs;
       rs.last = blobs.map(function (b) { return URL.createObjectURL(b); });
       rs.bytes = blobs.reduce(function (a, b) { return a + b.size; }, 0);
       showButton(screenId);
@@ -226,7 +229,7 @@
   }
   function release() {
     rs.last.forEach(function (u) { try { URL.revokeObjectURL(u); } catch (e) { /* ignore */ } });
-    rs.last = []; rs.bytes = 0;
+    rs.last = []; rs.bytes = 0; rs.blobs = [];
   }
   function showButton(screenId) {
     var ov = K.$(screenId), panel = ov && ov.querySelector('.panel');
@@ -241,8 +244,11 @@
       if (big && big.nextSibling) panel.insertBefore(b, big.nextSibling); else panel.appendChild(b);
     }
     b.hidden = false;
+    // the recording is the share source: the last part (a long run is kept as up to 3 one-minute parts)
+    K.share.setSource(function () { var bl = rs.blobs[rs.blobs.length - 1]; return Promise.resolve(bl ? { blob: bl, ext: /mp4/.test(bl.type) ? 'mp4' : 'webm' } : null); });
+    K.share.attach(panel, b);
   }
-  function hideButtons() { Array.prototype.forEach.call(document.querySelectorAll('[data-replay]'), function (b) { b.hidden = true; }); }
+  function hideButtons() { Array.prototype.forEach.call(document.querySelectorAll('[data-replay]'), function (b) { b.hidden = true; }); K.share.hide(); }
   function openPlayer() {
     if (!rs.last.length) return;
     var p = rs.player;
@@ -303,6 +309,186 @@
   R.open = openPlayer; R.close = closePlayer;
   window.addEventListener('pagehide', function () { if (rs.run) endRun(false); release(); });
   K.replay = R;
+
+  /* ---- Profile name, "Post on social media" and download (2026-12-01).
+   * One optional profile name for every game on this site (localStorage on this device only; never sent to a server).
+   * On every end screen: [Post on social media] [⬇]. Post opens the phone's share sheet with the gameplay video
+   * attached (Instagram, YouTube, Snapchat, WhatsApp...) and copies a caption to paste there. ⬇ saves the video.
+   * A website cannot post by itself or log in to those apps; the share sheet is the way they support. */
+  var PROFILE_KEY = 'gl_profile_v1';
+  K.profile = {
+    get: function () { var p = K.load(PROFILE_KEY, null); return p && typeof p.name === 'string' ? p.name : ''; },
+    set: function (n) { n = String(n || '').replace(/\s+/g, ' ').trim().slice(0, 24); K.save(PROFILE_KEY, { name: n }); return n; }
+  };
+  var SH = { source: null, video: null, making: false, ui: null, armed: false };
+  function gameTitle() { return (K.name || document.title || 'this game').replace(/\s*\|.*$/, ''); }
+  function pageUrl() {
+    var u = '';
+    try { u = window.parent.location.href; } catch (e) { u = document.referrer || location.href; }
+    return u.split('#')[0].split('?')[0];
+  }
+  function caption() {
+    var name = K.profile.get(), url = pageUrl();
+    return 'My ' + gameTitle() + ' game' + (name ? ' by ' + name : '') + ' on Gridlight Arcade. Can you beat it?' +
+      (/^https?:\/\//.test(url) ? '\nPlay free: ' + url : '') + '\n#GridlightArcade #BrowserGames';
+  }
+  function fileName(ext) {
+    var d = new Date(), z = function (x) { return ('0' + x).slice(-2); };
+    return (gameTitle().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'game') + '-' + d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()) + '-' + z(d.getHours()) + z(d.getMinutes()) + '.' + ext;
+  }
+  function say(t) { if (SH.ui) SH.ui.querySelector('[data-share-status]').textContent = t || ''; }
+  function saveFile(blob, name) {
+    var a = document.createElement('a'), url = URL.createObjectURL(blob);
+    a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+  }
+  function copyCaption() {
+    try { return navigator.clipboard.writeText(caption()).then(function () { return true; }, function () { return false; }); } catch (e) { return Promise.resolve(false); }
+  }
+  /** Resolves {blob, ext} for the last game, making it first if needed (cached until the next game). */
+  function getVideo(progress) {
+    if (SH.video) return Promise.resolve(SH.video);
+    if (!SH.source || SH.making) return Promise.resolve(null);
+    SH.making = true; setBusy(true);
+    return SH.source(progress).then(function (v) { SH.making = false; setBusy(false); SH.video = v || null; return SH.video; },
+      function () { SH.making = false; setBusy(false); return null; });
+  }
+  function setBusy(on) { if (SH.ui) Array.prototype.forEach.call(SH.ui.querySelectorAll('button'), function (b) { b.disabled = on; }); }
+  function postNow(v) {
+    var file = null;
+    try { file = new File([v.blob], fileName(v.ext), { type: v.blob.type }); } catch (e) { file = null; }
+    copyCaption();                                            // Instagram ignores shared text, so the caption goes to the clipboard
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+      navigator.share({ files: [file], title: gameTitle(), text: caption() }).then(function () {
+        say('Choose Instagram, YouTube, Snapchat or any app. The caption is copied: paste it there.');
+      }, function (e) {
+        if (e && e.name === 'AbortError') say('Not posted.');
+        else { saveFile(v.blob, fileName(v.ext)); say('Video saved and caption copied. Open Instagram, YouTube or Snapchat and pick it from your gallery.'); }
+      });
+    } else {
+      saveFile(v.blob, fileName(v.ext));
+      say('Video saved and caption copied. Open Instagram, YouTube or Snapchat and upload it from your files.');
+    }
+  }
+  function onPost() {
+    if (SH.video) return postNow(SH.video);
+    // making the video takes a moment; phones only open the share sheet right after a tap, so we ask for one more tap
+    getVideo(function (pc) { say('Making your video… ' + pc + '%'); }).then(function (v) {
+      if (!v) { say("Sorry, this browser can't record video."); return; }
+      SH.ui.querySelector('[data-share-post]').textContent = 'Video ready · tap to post';
+      say('Your video is ready. Tap again to post it.');
+    });
+  }
+  function onDownload() {
+    getVideo(function (pc) { say('Making your video… ' + pc + '%'); }).then(function (v) {
+      if (!v) { say("Sorry, this browser can't record video."); return; }
+      saveFile(v.blob, fileName(v.ext));
+      say('Video saved (' + v.ext.toUpperCase() + ').');
+    });
+  }
+  function profileRow() {
+    var n = K.profile.get();
+    return n ? 'Posting as ' + n + ' · change' : 'Add your profile name (optional)';
+  }
+  function ensureUi() {
+    if (SH.ui) return SH.ui;
+    var d = document.createElement('div');
+    d.className = 'share-box'; d.setAttribute('data-share', '');
+    d.innerHTML = '<div class="share-row"><button type="button" class="ghost share-post" data-share-post>📤 Post on social media</button>' +
+      '<button type="button" class="ghost share-dl" data-share-dl aria-label="Download gameplay video" title="Download gameplay video">⬇</button></div>' +
+      '<button type="button" class="share-profile" data-share-profile></button>' +
+      '<form class="share-name" data-share-name hidden><label>Profile name (optional)<input name="n" maxlength="24" autocomplete="nickname" placeholder="Your name"></label><button type="submit" class="ghost">Save</button></form>' +
+      '<p class="hint share-status" data-share-status role="status" aria-live="polite"></p>';
+    d.querySelector('[data-share-post]').addEventListener('click', onPost);
+    d.querySelector('[data-share-dl]').addEventListener('click', onDownload);
+    d.querySelector('[data-share-profile]').addEventListener('click', function () {
+      var f = d.querySelector('[data-share-name]'); f.hidden = !f.hidden; f.n.value = K.profile.get(); if (!f.hidden) try { f.n.focus(); } catch (e) { /* ignore */ }
+    });
+    d.querySelector('[data-share-name]').addEventListener('submit', function (e) {
+      e.preventDefault(); K.profile.set(this.n.value); this.hidden = true;
+      d.querySelector('[data-share-profile]').textContent = profileRow(); say(K.profile.get() ? 'Saved on this device.' : 'Profile name removed.');
+    });
+    SH.ui = d; return d;
+  }
+  K.share = {
+    caption: caption,
+    /** fn(progress) -> Promise<{blob, ext}|null>: where the last game's video comes from. A new source forgets the old video. */
+    setSource: function (fn) { SH.source = fn; SH.video = null; SH.making = false; },
+    /** Show the share buttons inside an end-screen panel (after `after`, or at the end). */
+    attach: function (panel, after) {
+      if (!panel || !SH.source) return;
+      var d = ensureUi();
+      if (after && after.parentNode === panel) panel.insertBefore(d, after.nextSibling); else if (d.parentNode !== panel) panel.appendChild(d);
+      d.hidden = false; setBusy(false);
+      d.querySelector('[data-share-post]').textContent = SH.video ? 'Video ready · tap to post' : '📤 Post on social media';
+      d.querySelector('[data-share-profile]').textContent = profileRow();
+      d.querySelector('[data-share-name]').hidden = true; say('');
+    },
+    hide: function () { if (SH.ui) SH.ui.hidden = true; },
+    state: function () { return { source: !!SH.source, video: SH.video ? { type: SH.video.blob.type, bytes: SH.video.blob.size } : null, shown: !!(SH.ui && !SH.ui.hidden && SH.ui.parentNode) }; }
+  };
+
+  /* ---- Move-by-move video for games without a canvas (Chess, Tic Tac Toe, Memory, Tile Fusion, Chroma Shift).
+   * The game calls K.clip.start(draw) when a game starts and K.clip.snap(state) after every move; `draw(ctx, state, x, y, size)`
+   * paints one position into a square. At the end the kit plays the positions into a video (about 0.7 s per move). */
+  var CL = { draw: null, frames: [], opts: {} };
+  function makeClip(progress) {
+    var frames = CL.frames.slice(), draw = CL.draw, mime = pickMime();
+    if (!frames.length || !draw || !mime || !window.MediaRecorder) return Promise.resolve(null);
+    var W = 720, H = 900, c = document.createElement('canvas'); c.width = W; c.height = H;
+    c.style.cssText = 'position:fixed;left:-9999px;top:0;width:1px;height:1px;pointer-events:none';
+    document.body.appendChild(c);
+    var g = c.getContext('2d'), stream, rec, chunks = [];
+    try { stream = c.captureStream(30); rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 2500000 }); }
+    catch (e) { c.remove(); return Promise.resolve(null); }
+    var title = gameTitle(), name = K.profile.get(), step = CL.opts.stepMs || 700, holdMs = 2200, total = frames.length * step + holdMs;
+    function paint(i) {
+      var bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#1d1b4f'); bg.addColorStop(1, '#070915');
+      g.fillStyle = bg; g.fillRect(0, 0, W, H);
+      g.textAlign = 'center'; g.fillStyle = '#ffffff'; g.font = '900 44px system-ui, sans-serif'; g.fillText(title, W / 2, 70);
+      g.font = '700 24px system-ui, sans-serif'; g.fillStyle = '#a3a9d6';
+      g.fillText(name ? 'played by ' + name : 'gridlightarcade.games', W / 2, 106);
+      g.save(); draw(g, frames[i], 40, 140, W - 80); g.restore();
+      g.textAlign = 'center'; g.font = '700 22px system-ui, sans-serif'; g.fillStyle = i === frames.length - 1 ? '#b6ff3b' : '#a3a9d6';
+      g.fillText(i === frames.length - 1 ? (CL.opts.endText ? CL.opts.endText(frames[i]) : 'Final position') : 'Move ' + i + ' / ' + (frames.length - 1), W / 2, H - 60);
+      g.fillStyle = '#6f76b5'; g.font = '600 18px system-ui, sans-serif'; g.fillText('gridlightarcade.games', W / 2, H - 24);
+    }
+    return new Promise(function (res) {
+      rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+      rec.onstop = function () {
+        try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) { /* ignore */ }
+        c.remove();
+        var type = mime.split(';')[0];
+        res(chunks.length ? { blob: new Blob(chunks, { type: type }), ext: /mp4/.test(type) ? 'mp4' : 'webm' } : null);
+      };
+      rec.start(500);
+      var t0 = performance.now(), shown = -1;
+      (function tick() {
+        var t = performance.now() - t0, i = Math.min(frames.length - 1, Math.floor(t / step));
+        if (i !== shown) { paint(i); shown = i; } else paint(i);  // repaint so the stream always has fresh frames
+        if (progress) progress(Math.min(100, Math.round(100 * t / total)));
+        if (t < total) setTimeout(tick, 60); else rec.stop();
+      })();
+    });
+  }
+  K.clip = {
+    /** A new game: draw(ctx, state, x, y, size) paints one position. opts: {stepMs, endText(state)}. */
+    start: function (draw, opts) { CL.draw = draw; CL.opts = opts || {}; CL.frames = []; K.share.hide(); },
+    /** Remember the position after a move (a copy is stored; keep it small). */
+    snap: function (state) { if (CL.draw) CL.frames.push(JSON.parse(JSON.stringify(state))); },
+    /** The game is over: offer Post / Download in that end-screen panel (or any element). */
+    end: function (panel) {
+      if (!CL.draw || !CL.frames.length) return;
+      K.share.setSource(makeClip);
+      K.share.attach(panel && panel.querySelector ? (panel.querySelector('.panel') || panel) : panel);
+    },
+    onScreen: function (id) {
+      if (!CL.draw) return;
+      if (id && R.END_SCREENS.indexOf(id) >= 0) K.clip.end(K.$(id));
+      else if (id === null) K.share.hide();
+    },
+    frames: function () { return CL.frames.length; }
+  };
 
   /* ---- Party: several players on ONE device (pass-and-play or shared turns).
    * K.party.picker(el, key, max, onChange)  -> renders "Solo · 2 · 3 · 4" buttons, remembers the choice per game

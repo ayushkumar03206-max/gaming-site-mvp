@@ -17,19 +17,15 @@
   if (['easy', 'normal', 'hard', 'expert', 'human'].indexOf(data.settings.opp) < 0) data.settings.opp = 'normal';
   data.record = data.record || {};
   function save() { K.save(STORE, data); }
-  // optional on-device profile (no login, never sent anywhere): name + social handles for shared videos
-  data.profile = data.profile || { name: '', ig: '', sc: '', yt: '' };
-  function cleanHandle(v) { v = String(v || '').trim().replace(/^https?:\/\/[^/]+\//, '').replace(/[^\w.@-]/g, ''); return v && v[0] !== '@' ? '@' + v : v; }
-  [['pfName', 'name'], ['pfIg', 'ig'], ['pfSc', 'sc'], ['pfYt', 'yt']].forEach(function (f) {
-    var el = document.getElementById(f[0]); if (!el) return;
-    el.value = data.profile[f[1]] || '';
-    el.addEventListener('change', function () {
-      data.profile[f[1]] = f[1] === 'name' ? el.value.trim().slice(0, 20) : cleanHandle(el.value);
-      el.value = data.profile[f[1]]; save(); videoCache = null;
-      document.getElementById('pfSaved').textContent = 'Saved on this device.';
-    });
-  });
-  function byline() { var pf = data.profile; return pf.ig || pf.yt || pf.sc || pf.name || ''; }
+  // optional profile name (2026-12-01): one name for every game on this device (GLKit.profile), shown on shared videos
+  (function () {
+    var el = document.getElementById('pfName'); if (!el) return;
+    if (data.profile && data.profile.name && !K.profile.get()) K.profile.set(data.profile.name);   // carry over the old Wayblocker-only name
+    delete data.profile; save();
+    el.value = K.profile.get();
+    el.addEventListener('change', function () { el.value = K.profile.set(el.value); videoCache = null; document.getElementById('pfSaved').textContent = el.value ? 'Saved on this device.' : 'Profile name removed.'; });
+  })();
+  function byline() { return K.profile.get(); }
   var LEVEL_NAME = { easy: 'Easy', normal: 'Normal', hard: 'Hard', expert: 'Expert' };
 
   // ------------------------------------------------------------------ state
@@ -386,7 +382,15 @@
     render();
     setTimeout(function () { if (mode === 'over') showResult(); }, 650);
   }
-  function showResult() { $('result').hidden = false; $('dlStatus').textContent = ''; $('shareLinks').hidden = true; $('shareVideo').textContent = 'Share video · Instagram, YouTube, Snapchat'; try { $('again').focus(); } catch (e) { /* ignore */ } }
+  function showResult() {
+    $('result').hidden = false; $('dlStatus').textContent = '';
+    // Post on social media + ⬇ download: the same buttons as every other game (GLKit.share), with this game's own video
+    if (lastReplay) {
+      K.share.setSource(function () { return new Promise(function (res) { makeVideo(function (blob, ext) { res({ blob: blob, ext: ext }); }, res); }); });
+      K.share.attach($('shareSlot'));
+    }
+    try { $('again').focus(); } catch (e) { /* ignore */ }
+  }
 
   function keepReplay() {
     lastReplay = {
@@ -529,29 +533,25 @@
 
   var making = false, videoCache = null;
   function videoName(ext) { return 'wayblocker-replay-' + stamp() + '.' + ext; }
-  function downloadVideo() {
-    makeVideo(function (blob, ext) {
-      download(blob, videoName(ext));
-      $('dlStatus').textContent = 'Video saved (' + ext.toUpperCase() + ').' + (ext === 'webm' ? ' Your browser records WebM; it plays in Chrome, Firefox and VLC.' : '');
-    });
-  }
-  /** Builds the replay video (or reuses the one already made for this match) and hands it to done(blob, ext). */
-  function makeVideo(done) {
-    if (!lastReplay || making) return;
+  /** Builds the replay video (or reuses the one already made for this match) and hands it to done(blob, ext);
+   *  fail() when the browser can't record. */
+  function makeVideo(done, fail) {
+    fail = fail || function () {};
+    if (!lastReplay || making) return fail(null);
     if (videoCache && videoCache.rec === lastReplay) { done(videoCache.blob, videoCache.ext); return; }
     var mime = videoMime(), canvas = $('videoCanvas');
-    if (!mime || !canvas.captureStream) { $('dlStatus').textContent = "This browser can't record video. Saving the replay file instead."; downloadData(); return; }
-    making = true; $('dlVideo').disabled = true; $('shareVideo').disabled = true;
+    if (!mime || !canvas.captureStream) { $('dlStatus').textContent = "This browser can't record video. You can still save the replay file."; return fail(null); }
+    making = true;
     var g = canvas.getContext('2d'), states = replayStates(lastReplay), rec = lastReplay;
     var by = byline();
     var info = { names: rec.names, title: (rec.kind === 'ai' ? 'vs ' + rec.names[1] : rec.kind === 'online' ? 'Online match' : '2 players') + ' · ' + rec.size + '×' + rec.size + (by ? ' · ' + by : ''), status: '' };
     var stream = canvas.captureStream(30), chunks = [], mr;
-    try { mr = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 2500000 }); } catch (e) { making = false; $('dlVideo').disabled = false; downloadData(); return; }
+    try { mr = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 2500000 }); } catch (e) { making = false; return fail(null); }
     mr.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
     mr.onstop = function () {
       stream.getTracks().forEach(function (t) { t.stop(); });
       var type = mime.split(';')[0], ext = type === 'video/mp4' ? 'mp4' : 'webm', blob = new Blob(chunks, { type: type });
-      making = false; $('dlVideo').disabled = false; $('shareVideo').disabled = false;
+      making = false; $('dlStatus').textContent = '';
       videoCache = { rec: rec, blob: blob, ext: ext };
       done(blob, ext);
     };
@@ -571,44 +571,6 @@
       $('dlStatus').textContent = 'Making the video… ' + Math.round(100 * idx / Math.max(1, last)) + '%';
       if (t < last * frameMs + 2200) setTimeout(tick, 80); else mr.stop();
     })();
-  }
-
-  // ------------------------------------------------------------------ share the video (Instagram / YouTube / Snapchat)
-  // A website can't post to these apps by itself (they don't allow it without their own approval), so we use the
-  // phone's share sheet: it opens the app's own post screen with the video attached, and you write the caption there.
-  function caption() {
-    var rec = lastReplay, w = rec.winner, by = byline();
-    var res = w === 'draw' ? 'played a draw' : rec.kind === 'ai' ? (w === 0 ? 'beat the ' + rec.names[1] : 'lost to the ' + rec.names[1]) : rec.names[w] + ' won';
-    return 'Wayblocker: ' + res + '! Race across, wall off your rival.' + (by ? ' ' + by : '') +
-      '\nPlay free: https://gridlightarcade.games/games/wayblocker/\n#Wayblocker #GridlightArcade #BrowserGames';
-  }
-  function copyText(t) { try { return navigator.clipboard.writeText(t).then(function () { return true; }, function () { return false; }); } catch (e) { return Promise.resolve(false); } }
-  function shareFallback(blob, ext, why) {
-    download(blob, videoName(ext));
-    copyText(caption()).then(function (ok) {
-      $('dlStatus').textContent = (why ? why + ' ' : '') + 'The video is saved' + (ok ? ' and the caption is copied' : '') +
-        '. Open Instagram, YouTube or Snapchat, pick the video from your gallery' + (ok ? ' and paste the caption.' : '.');
-    });
-    $('shareLinks').hidden = false;
-  }
-  function shareVideo() {
-    if (videoCache && videoCache.rec === lastReplay) return shareNow(videoCache.blob, videoCache.ext);
-    // making the video takes a few seconds; browsers only open the share sheet straight after a tap, so we ask for a second tap
-    makeVideo(function () {
-      $('shareVideo').textContent = 'Video ready · tap to share';
-      $('dlStatus').textContent = 'Video ready. Tap Share again to choose Instagram, YouTube, Snapchat…';
-    });
-  }
-  function shareNow(blob, ext) {
-    var file = null;
-    try { file = new File([blob], videoName(ext), { type: blob.type }); } catch (e) { file = null; }
-    if (!file || !navigator.canShare || !navigator.canShare({ files: [file] })) { shareFallback(blob, ext, 'This browser has no share sheet for videos.'); return; }
-    navigator.share({ files: [file], title: 'Wayblocker', text: caption() }).then(function () {
-      $('dlStatus').textContent = 'Shared. Finish your post in the app.';
-    }, function (e) {
-      if (e && e.name === 'AbortError') $('dlStatus').textContent = 'Share cancelled.';
-      else shareFallback(blob, ext, 'Sharing was blocked here.');
-    });
   }
 
   // ------------------------------------------------------------------ online play (server-authoritative)
@@ -745,8 +707,7 @@
   $('again').addEventListener('click', function () { if (isOnline()) { $('result').hidden = true; GLMP.showLobby(); } else newGame(); });
   $('result-menu').addEventListener('click', function () { if (isOnline()) GLMP.exit(); else showMenu(); });
   $('viewReplay').addEventListener('click', function () { openReplay(lastReplay, 'result'); });
-  $('dlVideo').addEventListener('click', downloadVideo);
-  $('shareVideo').addEventListener('click', shareVideo);
+
   $('dlData').addEventListener('click', downloadData);
   $('lastReplay').addEventListener('click', function () { openReplay(loadReplay(), 'menu'); });
   $('replayFile').addEventListener('change', function () {

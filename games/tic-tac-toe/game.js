@@ -74,6 +74,8 @@
     room.players.forEach(function (p) { sc[m.marks[p.seat]] = room.scores[p.seat]; });
     scores = sc;
     mode = 'play'; $('app').hidden = false; screens.show(null); render();
+    if (firstUpdate) clipStart(); else clipSnap();
+    if (room.status === 'finished') K.clip.end($('shareSlot'));
     if (firstUpdate) K.announce('Online match started. You are ' + myMark() + '. ' + (m.turn === myMark() ? 'Your turn.' : "Opponent's turn."));
     if (room.status === 'finished' && !wasFinished) {
       K.sound.play(room.result.winnerSeat === room.you.seat ? 'win' : room.result.winnerSeat === null ? 'pop' : 'lose');
@@ -89,11 +91,27 @@
     if (GLMP.inviteCode()) startOnline(); // opened from an invite link
   });
 
+  // video of the round for "Post on social media" / download (GLKit.clip), 2026-12-01
+  function drawTTT(c, st, x, y, size) {
+    var pad = size * 0.04, gap = size * 0.03, cs = (size - pad * 2 - gap * 2) / 3;
+    c.fillStyle = '#21285a'; rr(c, x, y, size, size, size * 0.05); c.fill();
+    for (var i = 0; i < 9; i++) {
+      var cx = x + pad + (i % 3) * (cs + gap), cy = y + pad + Math.floor(i / 3) * (cs + gap);
+      c.fillStyle = st.line && st.line.indexOf(i) >= 0 ? '#245a3c' : '#12173a'; rr(c, cx, cy, cs, cs, cs * 0.12); c.fill();
+      var v = st.b[i], m = cs * 0.24;
+      c.lineWidth = cs * 0.12; c.lineCap = 'round';
+      if (v === 'X') { c.strokeStyle = '#29f0ff'; c.beginPath(); c.moveTo(cx + m, cy + m); c.lineTo(cx + cs - m, cy + cs - m); c.moveTo(cx + cs - m, cy + m); c.lineTo(cx + m, cy + cs - m); c.stroke(); }
+      else if (v === 'O') { c.strokeStyle = '#ff3fb4'; c.beginPath(); c.arc(cx + cs / 2, cy + cs / 2, cs / 2 - m, 0, 6.283); c.stroke(); }
+    }
+  }
+  function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+  function clipStart() { K.clip.start(drawTTT, { endText: function (st) { var n = names(); return st.w === 'draw' ? 'Draw!' : st.w ? n[st.w] + ' wins!' : 'Final position'; } }); clipSnap(); }
+  function clipSnap() { K.clip.snap({ b: g.board.slice(), line: g.line || null, w: g.winner || null }); }
   function newRound() {
     clearTimeout(aiTimer);
     first = round % 2 === 0 ? 'X' : 'O'; round++;
     g = T.createGame(first); mode = 'play';
-    $('app').hidden = false; screens.show(null); render();
+    $('app').hidden = false; screens.show(null); render(); clipStart();
     K.announce('New round. ' + names()[g.turn] + ' moves first.');
     if (aiTurn()) scheduleAI(); else focusCell(focusIdx);
   }
@@ -112,8 +130,9 @@
     var mover = g.turn, r = T.play(g, i);
     if (!r.ok) return;
     K.sound.play(mover === 'X' ? 'place' : 'blip');
-    render();
+    render(); clipSnap();
     if (g.winner) {
+      K.clip.end($('shareSlot'));
       if (g.winner === 'draw') scores.D++; else scores[g.winner]++;
       render();
       K.sound.play(g.winner === 'draw' ? 'pop' : (opp === 'ai' && g.winner !== human ? 'lose' : 'win'));

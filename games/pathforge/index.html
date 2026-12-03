@@ -39,11 +39,8 @@
       <label class="ghost file-btn">Open a replay file<input type="file" id="replayFile" accept=".json,application/json"></label>
       <p class="record" id="record"></p>
       <details class="rules profile"><summary>My profile (optional)</summary>
-        <p class="note">No login needed. This stays on this device only and is used for the name and @handle on your shared videos.</p>
-        <label>Name <input id="pfName" maxlength="20" autocomplete="nickname" placeholder="Player"></label>
-        <label>Instagram <input id="pfIg" maxlength="30" placeholder="@yourname"></label>
-        <label>Snapchat <input id="pfSc" maxlength="30" placeholder="@yourname"></label>
-        <label>YouTube <input id="pfYt" maxlength="40" placeholder="@yourchannel"></label>
+        <p class="note">No login needed. It stays on this device only and is shown on the videos you post. The same name is used in every game.</p>
+        <label>Profile name <input id="pfName" maxlength="24" autocomplete="nickname" placeholder="Your name"></label>
         <p class="note" id="pfSaved" role="status"></p>
       </details>
       <details class="rules"><summary>How to play</summary>
@@ -129,15 +126,9 @@
       <button type="button" class="big" id="again">Play again</button>
       <div class="row2">
         <button type="button" class="ghost" id="viewReplay">▶ View replay</button>
-        <button type="button" class="ghost" id="dlVideo">⬇ Download video</button>
+        <button type="button" class="ghost" id="dlData">⬇ Replay file</button>
       </div>
-      <button type="button" class="big share" id="shareVideo">Share video · Instagram, YouTube, Snapchat</button>
-      <div class="share-links" id="shareLinks" hidden>
-        <a href="https://www.instagram.com/" target="_blank" rel="noopener">Instagram</a>
-        <a href="https://www.youtube.com/upload" target="_blank" rel="noopener">YouTube</a>
-        <a href="https://web.snapchat.com/" target="_blank" rel="noopener">Snapchat</a>
-      </div>
-      <button type="button" class="ghost small" id="dlData">⬇ Download replay file</button>
+      <div id="shareSlot"></div>
       <p class="dl-status" id="dlStatus" role="status" aria-live="polite"></p>
       <button type="button" class="ghost" id="result-menu">Back to menu</button>
     </div>

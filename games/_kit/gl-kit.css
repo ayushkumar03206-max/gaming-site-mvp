@@ -101,3 +101,15 @@ html:not(.has-touch) .touch-pad, html:not(.has-touch) .touch { display: none !im
 .party-rank small { grid-column: 2 / -1; color: var(--muted); }
 .party-pick { margin: 0; }
 .turn-pill { border-width: 2px !important; }
+
+/* Post on social media + download (GLKit.share) */
+.share-box { display: grid; gap: 6px; width: 100%; }
+.share-row { display: flex; gap: 8px; }
+.share-row .share-post { flex: 1; background: linear-gradient(90deg, #f9ce34, #ee2a7b 55%, #6228d7); color: #fff; border: 0; font-weight: 800; }
+.share-row .share-dl { width: 52px; flex: none; font-size: 1.2rem; font-weight: 900; }
+.share-profile { background: none; border: 0; color: var(--muted, #a3a9d6); font: inherit; font-size: .82rem; text-decoration: underline; cursor: pointer; padding: 2px; justify-self: center; }
+.share-name { display: flex; gap: 8px; align-items: end; }
+.share-name[hidden], .share-box[hidden] { display: none; }
+.share-name label { flex: 1; display: grid; gap: 4px; font-size: .82rem; font-weight: 700; text-align: left; }
+.share-name input { font: inherit; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line, #2b3266); background: #0d1030; color: inherit; min-width: 0; }
+.share-status { min-height: 1em; margin: 0; font-size: .8rem; }
