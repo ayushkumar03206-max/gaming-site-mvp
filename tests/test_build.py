@@ -145,7 +145,7 @@ class BuildTests(unittest.TestCase):
             self.assertNotIn('badge-new">Online<', text, page)
             self.assertNotIn("Online with a friend", text, page)
         self.assertIn("2P same device", self.read("games/chess/index.html"))
-        self.assertIn("Online play not available yet", self.read("games/chess/index.html"))
+        self.assertNotIn("Online play not available yet", self.read("games/chess/index.html"))
         self.assertNotIn("Online play with friends", self.read("privacy/index.html"))
 
     def test_preview_build_is_marked_and_not_indexable(self):

@@ -54,6 +54,8 @@ class Ctx:
         self.tracking = load("tracking.json")
         guides_path = DATA / "game_guides.json"
         self.guides = json.loads(guides_path.read_text(encoding="utf-8")) if guides_path.exists() else {}
+        hiw_path = DATA / "how_it_works.json"
+        self.how_it_works = json.loads(hiw_path.read_text(encoding="utf-8")) if hiw_path.exists() else {}
         gate = rights_gate.evaluate(load("games.json"), load("assets.json"), allow_pending=preview_pending)
         self.gate = gate
         self.games = sorted(gate.publishable, key=lambda g: (g.get("date_added", ""), g["title"]), reverse=True)
@@ -280,7 +282,9 @@ def mode_text(ctx: Ctx, g) -> str:
     n = local_max(g)
     local = "2 players on one device" if n == 2 else f"2–{n} players on one device"
     parts = (["Single player"] if m["single"] else []) + ([local] if m["local"] else [])
-    parts.append("Online with a friend" if online_live(ctx, g) else "Online play not available yet")
+    # Only mention online play where it works. "Not available yet" on every game read as an unfinished site.
+    if online_live(ctx, g):
+        parts.append("Online with a friend")
     return " · ".join(parts)
 
 
@@ -462,6 +466,10 @@ def build_game_pages(ctx: Ctx) -> None:
         steps = "".join(f"<li>{e(s)}</li>" for s in g.get("instructions", []))
         guide = ctx.guides.get(slug) or {}
         guide_html = ""
+        hiw = ctx.how_it_works.get(slug) or []
+        if hiw:
+            # Facts read from the game's own code: speeds, scoring, AI levels. See data/how_it_works.json.
+            guide_html += f"<h2>How {e(g['title'])} works</h2>\n    " + "".join(f"<p>{e(t)}</p>" for t in hiw) + "\n    "
         if guide.get("tips"):
             guide_html += f"<h2>Tips &amp; strategy</h2>\n    <ul class=\"tips\">{''.join(f'<li>{e(t)}</li>' for t in guide['tips'])}</ul>"
         if guide.get("faq"):
