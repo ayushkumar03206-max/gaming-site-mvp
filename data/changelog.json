@@ -1,0 +1,60 @@
+{
+  "_comment": "Public update log shown on /updates/. Add a dated entry whenever a game or the site changes in a way players notice. Newest first.",
+  "entries": [
+    [
+      "2026-12-11",
+      "Site",
+      "Category pages now explain what their games have in common and which one to try first. New Updates page (this one)."
+    ],
+    [
+      "2026-12-01",
+      "All games",
+      "Share a short video of your game, or download it, from the end screen. Optional profile name, stored only on your device."
+    ],
+    [
+      "2026-12-01",
+      "All games",
+      "New board artwork: a wooden chess board with drawn pieces, a real car park, a city skyline for Tower Builder, a roadside for Highway Rush and more."
+    ],
+    [
+      "2026-12-01",
+      "Wayblocker",
+      "Smarter computer opponent at every level: no backward moves, more varied Expert play, and Normal never hands you a free win. Erasers (2 per player), a drag-and-drop wall tray and one-tap friend invites."
+    ],
+    [
+      "2026-11-30",
+      "RUSH ARENA",
+      "Neon Dodge became RUSH ARENA: fixed header overlap on small screens, better diagonal and touch input, new look, sound and music."
+    ],
+    [
+      "2026-11-29",
+      "Wayblocker",
+      "Pathforge became Wayblocker: two-cell walls, sparks that give a used wall back, an Expert AI, replays and online rooms."
+    ],
+    [
+      "2026-11-20",
+      "Site",
+      "Faster first load: styles are inlined and the main image loads first."
+    ],
+    [
+      "2026-11-19",
+      "All games",
+      "Strategy tips and a short FAQ added to every game page. Several players on one device for Memory Match, Tower Builder, Car Parking Challenge and Snake Arena."
+    ],
+    [
+      "2026-11-19",
+      "Online play",
+      "Online rooms for Chess and Tic Tac Toe: create a room, share the invite link, play."
+    ],
+    [
+      "2026-11-18",
+      "New games",
+      "Twelve new games: Highway Rush, Brick Breaker, Fruit Slice, Space Shooter, Memory Match, Tic Tac Toe, Snake Arena, Tile Fusion, Tower Builder, Bubble Shooter, Car Parking Challenge and Chess."
+    ],
+    [
+      "2026-11-18",
+      "Site",
+      "Gridlight Arcade opened with Pathforge, Neon Dodge and Chroma Shift."
+    ]
+  ]
+}

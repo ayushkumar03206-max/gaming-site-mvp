@@ -1,0 +1,24 @@
+# Gridlight Arcade — AdSense readiness: master plan & resume state
+
+Branch: `adsense-readiness` (main = production; pushing to main deploys via GitHub Actions → needs owner approval).
+Rejection: Low value content (27 Nov 2026). Target: resubmit when FINAL_READINESS_REPORT says A or B; absolute deadline 31 Dec 2026.
+
+## Roadmap (highest impact first)
+| # | Task | Status |
+|---|---|---|
+| 1 | Initial audit of live site + repo | DONE 2026-12-11 |
+| 2 | Noindex thin utility pages (search, 1-game categories without guide) + drop from sitemap | DONE 2026-12-11 |
+| 3 | Original guide text on every multi-game category page | DONE 2026-12-11 |
+| 4 | Public Updates page (real change history) — "ongoing curation" signal | DONE 2026-12-11 |
+| 5 | About: how games are built/tested | DONE 2026-12-11 |
+| 6 | Owner approval → merge branch to main (deploy) | WAITING (APPROVAL_REQUESTS #1) |
+| 7 | About: name the real person/business behind the site | WAITING (APPROVAL_REQUESTS #2) |
+| 8 | Game-by-game content review + code-verified "How it works" section on all 15 games; drop "Online play not available yet" | DONE 2026-12-11 (GAME_AUDIT_REPORT) |
+| 9 | Original articles (4–6): e.g. "How the Chess AI picks a move", "Why every Highway Rush gap is reachable", "Wayblocker beginner strategy" — written from the actual code | TODO |
+| 10 | Verify consent: EEA/UK ads need a Google-certified CMP (AdSense Privacy & messaging is one). Confirm site uses it, not only consent.js | TODO |
+| 11 | Live checks: console errors on all 15 games DONE (0 errors); Lighthouse + `npm run test:e2e` against live still TODO | PARTIAL |
+| 11b | Homepage: remove repeated cards (Wayblocker 3×), short original intro; sitemap `<lastmod>` | TODO |
+| 12 | Final audit → FINAL_READINESS_REPORT.md (A/B/C) | TODO |
+
+## Resume instructions
+Clone repo, `git checkout adsense-readiness`, read this table, start the first TODO. Build: `python scripts/build_static_site.py --strict && python scripts/check_site.py && python -m unittest discover -s tests`.

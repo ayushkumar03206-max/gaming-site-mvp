@@ -1,0 +1,88 @@
+{
+  "_comment": "'How it works' sections for game pages. Every number here was read from the game's own logic file (games/<dir>/*-logic.js etc.) on 2026-12-11. If you change a constant in a game, update the matching sentence here. Keyed by game slug.",
+  "snake-arena": [
+    "The arena is a 20 × 20 grid and the snake starts three squares long. On classic speed it moves 8 squares a second and gains one more square per second for every four meals, up to 16. Relaxed runs from 6 to 12 squares a second and fast from 11 to 22, which is why each speed keeps its own best score.",
+    "Turns are buffered: the game remembers up to two quick presses, so a fast up-then-left at a corner is not lost. A press that would reverse the snake into itself is ignored.",
+    "You can safely steer into the square your tail is leaving on that same step, so tight tail-chasing loops are legal. The gold bonus food lasts 40 steps, about five seconds at the starting classic speed but only half that once the snake is at full speed.",
+    "In the two-player mode both snakes share one arena and move on the same step. A snake is out if it hits a wall, either body, or meets the other head-on. The survivor wins the round, and if both crash on the same step it is a draw."
+  ],
+  "highway-rush": [
+    "The road has four lanes and all traffic moves at the same speed, so the gaps between rows of cars never close up. Each new row is generated so that, whatever free lane you used in the previous row, there is an open lane no more than one lane away from it. No run can trap you.",
+    "Speed rises steadily from the start of a run. On Easy you begin at about 113 km/h and top out near 243 km/h after roughly 80 seconds. Normal runs from about 130 to 308 km/h, and Hard from about 154 to 373 km/h, reaching its top speed in under a minute.",
+    "Easy rows block at most two of the four lanes; Normal and Hard can block three. Rows are also spaced further apart as you speed up, so the reaction time you get stays roughly constant even when the road feels faster.",
+    "The first two rows never block your starting lane, so you always get a moment to settle in before you need to steer."
+  ],
+  "brick-breaker": [
+    "You start with three lives and can hold up to five. Each hit on a brick scores 5 points, breaking it adds 10 points per hit point it had, and clearing a level adds a bonus of 100 × the level number.",
+    "Where the ball meets the paddle sets its angle: the centre sends it straight up and the very edge sends it out at 60 degrees. That is the main way to aim at the last few bricks.",
+    "The ball speeds up a little with every brick you break, up to a fixed cap, and each new level starts slightly faster than the last. The Slow power-up drops the ball to 70% speed while it lasts.",
+    "Glowing green bricks always drop a power-up; any other brick has a 12% chance. Grey steel bricks cannot be broken, so plan your angles around them instead of waiting for them to go."
+  ],
+  "fruit-slice": [
+    "A round lasts exactly 60 seconds. Slicing a bomb takes 5 seconds off the clock and resets your combo, but letting fruit fall costs nothing except the points you missed.",
+    "Fruit sliced within 0.3 seconds of the previous one extends the combo, and each fruit is worth its value times the combo, capped at ×5. Normal fruit is worth 1 point and the rare star fruit, about 6% of throws, is worth 3.",
+    "Over the first 50 seconds the waves get bigger and more frequent, and the bomb chance for each item rises from about 8% to 20%. The first item of every wave is never a bomb, so there is always something safe to cut.",
+    "Long swipes through a tight group are worth far more than single cuts: five fruits in one quick swipe score 1 + 2 + 3 + 4 + 5 = 15 points, against 5 for cutting them separately."
+  ],
+  "space-shooter": [
+    "There are three weapons. The Blaster fires fastest (about seven shots a second) for 1 damage each. Spread fires less often but covers more width. Pulse fires slowly but each shot does 4 damage and passes through enemies, which makes it the best weapon against tanks and bosses.",
+    "Drones have 2 hit points and are worth 10, zig-zaggers have 3 and are worth 20, and tanks have 8 and are worth 40. Every six waves all enemies gain an extra hit point, and they get about 4% faster each wave. An enemy that escapes off the bottom scores nothing.",
+    "Every fifth wave is a boss with 60 + 14 × the wave number in hit points. It changes its attack once it drops below half health. Beating it scores 500 + 50 × the wave number and always drops a repair kit plus a weapon pickup.",
+    "A shield absorbs one hit completely. Without one, a heavy hit (20 damage or more) also knocks your weapon down a level, so dodging boss volleys matters more than squeezing in extra shots."
+  ],
+  "memory-match": [
+    "Easy is a 4 × 3 board with 6 pairs, Medium is 4 × 4 with 8 pairs, and Hard is 6 × 5 with 15 pairs. A move is one turn of two cards.",
+    "In solo play you get three stars if you finish within par (10 moves on Easy, 16 on Medium, 30 on Hard) and two stars within one and a half times par. The score starts at 100 points per pair and loses 10 points for every move beyond the minimum and 2 points per second, so a careful, quick game beats a fast, sloppy one.",
+    "With 2 to 4 players on one device, finding a pair keeps your turn, so one good memory can win several pairs in a row. A miss passes the turn on. The player with the most pairs wins, and tied players share a place."
+  ],
+  "tic-tac-toe": [
+    "Easy picks random squares and only takes a winning move half the time, so it is beatable by anyone who sets up two threats at once.",
+    "Medium always takes a win and always blocks yours. Otherwise it plays the perfect move 60% of the time and a random one the rest, so it makes the occasional mistake you can punish.",
+    "Hard searches every possible game to the end (minimax) and never loses. It also prefers to win as fast as possible and to lose as slowly as possible. The best you can get against it is a draw, which is what perfect play from both sides always leads to in tic tac toe."
+  ],
+  "tile-fusion": [
+    "The board is 4 × 4. After every move that changes the board, a new tile appears in a random empty square: a 2 nine times out of ten, otherwise a 4.",
+    "Each tile can merge only once per move, so a row of 2, 2, 2, 2 slid left becomes 4, 4 rather than 8. Merging two tiles scores the value of the new tile.",
+    "You get three undos per game, which is enough to rescue one bad slide but not to play carelessly. Reaching 2048 counts as a win, and you can keep playing for higher tiles afterwards."
+  ],
+  "tower-builder": [
+    "Your first block is a little over half the width of the play area. Whatever overhangs the floor below is sliced off, so the tower only ever gets narrower unless you land perfect drops.",
+    "A drop counts as perfect when it lands within 1.6% of the play area's width of the block below. It snaps exactly into place, and three or more perfects in a row start widening the block again, back up to its starting width.",
+    "An ordinary drop scores 1 point. A perfect drop scores 1 plus your current perfect streak, up to a maximum of 6 points per block, so streaks are where big scores come from.",
+    "The block slides faster with every floor and reaches its top speed at around floor 26. In party mode, 2 to 4 players share one tower and take turns: whoever misses loses, and everyone else is ranked by the points from their own drops."
+  ],
+  "bubble-shooter": [
+    "Level 1 starts with 5 rows in 4 colours. Each level adds a row (up to 9) and every second level adds a colour (up to 6), so later boards are both taller and harder to read.",
+    "Popping a group scores 10 points per bubble, and every bubble that falls because it was cut off scores 20. Knocking down a big hanging cluster is worth far more than popping it bubble by bubble.",
+    "Every fifth shot in a row that pops nothing pushes the ceiling down one row; any successful pop resets that count. Your next bubble is always a colour still on the board, and about every twelfth shot is a special bomb or rainbow bubble.",
+    "Clearing a level scores 500 plus 100 for each level number. You can aim up to 80 degrees either side of straight up, which is enough for steep bank shots off the side walls."
+  ],
+  "car-parking": [
+    "There are nine levels in three groups: easy (First bay, Turn in, Back it in), medium (Row of cars, Parallel, Angled bay) and hard (Tight garage, Reverse parallel, Around the block). Each has a par time between 12 and 30 seconds.",
+    "The car steers like a real one: the rear wheels follow the front ones, so you need room to swing the nose round, and you cannot turn on the spot. Top speed in reverse is less than half of top speed going forward, which is why the reverse levels feel slow and controlled.",
+    "To count as parked, all four corners must be inside the bay, the car must be lined up with it within about 8 degrees (either way round is fine), and you must stay there for just over half a second.",
+    "Three stars means finishing within par and two stars within 1.6 times par. Touching any wall or car ends the attempt, so a slow clean park always beats a fast scrape."
+  ],
+  "chess": [
+    "The rules engine is our own and implements the full game: castling, en passant, promotion to any piece, check, checkmate and stalemate, plus draws by the 50-move rule, threefold repetition and insufficient material. It is tested against standard move-count positions (perft).",
+    "Casual looks only one move ahead and adds random noise to its choices, so it misses tactics and is good for learning. Normal looks two half-moves ahead, enough to see your direct replies.",
+    "Strong searches three half-moves ahead with alpha-beta pruning and looks at captures first. It counts material in the usual way (pawn 1, knight about 3.2, bishop about 3.3, rook 5, queen 9), so it rarely leaves pieces hanging but can still be beaten with longer-term plans it cannot see."
+  ],
+  "chroma-shift": [
+    "There are 30 levels. Levels 1–5 use a 3 × 3 board, 6–12 a 4 × 4 board, 13–22 a 5 × 5 board and 23–30 a 6 × 6 board. Levels 1–3 use three colours, 4–12 use four and the rest use five.",
+    "Every level is built by starting from a one-colour board and applying a few taps in reverse. That means every level is guaranteed to be solvable, in at most the number of taps used to build it. The move limit gives you two spare moves (three from level 19).",
+    "The order of your taps never matters, only how many times each tile is tapped. Tapping the same tile as many times as there are colours puts everything back exactly as it was. Use that to work on one area at a time without worrying about sequence.",
+    "Three stars means matching the generator's tap count and two stars means one move more. The hint shows a tile that still needs tapping in the built-in solution, but using it caps that level at two stars."
+  ],
+  "rush-arena": [
+    "You score 10 points for every second you survive and 50 for each energy core. A new core appears about every 4.5 seconds, so collecting them roughly doubles your score compared with just surviving.",
+    "A new level starts every 15 seconds. Pink bars fall from the start, orange shards join at level 2 (15 seconds) and lasers at level 3 (30 seconds). Lasers always flash a warning first, and that warning never gets shorter than 0.75 seconds.",
+    "Bars fall faster and more often each level until they reach their top speed at level 12, about 2 minutes 45 seconds in. After that the pace stops rising, so a run that gets that far is about holding your nerve.",
+    "One hit ends the run. Moving diagonally with the keyboard is no faster than moving straight, and since bars and shards reach the edges and corners as often as the middle, there is no permanently safe spot to hide."
+  ],
+  "wayblocker": [
+    "The computer opponent has four levels. Easy mostly follows its own shortest route and rarely places walls. Normal looks one move ahead and weighs the race lead against the walls it has left. Hard looks two moves ahead: its move plus your best reply.",
+    "Expert uses an alpha-beta search on a short time budget and considers walls on every one of your shortest routes, not just one. It usually answers in well under half a second.",
+    "We tested the levels against each other in automated tournaments with the current two-cell walls: Normal beat Easy 20–0, Hard beat Normal 19–1, and Expert won 38 of 40 games against Hard, with one draw. Each level is a real step up, so move to the next one once you win consistently."
+  ]
+}

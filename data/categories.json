@@ -4,31 +4,55 @@
       "slug": "strategy",
       "name": "Strategy",
       "icon": "♜",
-      "description": "Think a few moves ahead. Board games and tactical duels that reward planning."
+      "description": "Think a few moves ahead. Board games and tactical duels that reward planning.",
+      "guide": [
+        "Strategy games here are about reading the position before you act. Chess and Tic Tac Toe are classics with complete rules, while Wayblocker is our own race-and-block design: you move toward your goal row while spending a small supply of walls to lengthen your rival's route.",
+        "If you are new, start with Tic Tac Toe on Easy to learn how the computer opponent thinks, then try Wayblocker on the 7×7 board. Chess has three AI levels and a full rules engine, including castling, en passant, promotion and every draw rule.",
+        "All three can be played against the computer or with a friend on the same device, and Chess, Tic Tac Toe and Wayblocker also support online rooms."
+      ]
     },
     {
       "slug": "puzzle",
       "name": "Puzzle",
       "icon": "◆",
-      "description": "Logic and pattern games you can solve at your own pace."
+      "description": "Logic and pattern games you can solve at your own pace.",
+      "guide": [
+        "These are games you can think through at your own pace. Chroma Shift has 30 generated levels that are checked to be solvable, with hints and colour-blind symbols. Tile Fusion is a sliding-merge number puzzle with undo and a saved game, and Bubble Shooter rewards planning bank shots off the walls.",
+        "Memory Match tests recall on three board sizes, and Wayblocker adds a puzzle layer to a two-player race: every wall you place changes both players' shortest routes.",
+        "A good first pick is Chroma Shift for short sessions, or Tile Fusion if you like longer games you can leave and resume later."
+      ]
     },
     {
       "slug": "arcade",
       "name": "Arcade",
       "icon": "★",
-      "description": "Fast reflex games built for one more try."
+      "description": "Fast reflex games built for one more try.",
+      "guide": [
+        "Arcade games are short rounds built around reflexes and the urge to beat your last score. Each one here starts in a few seconds, works with keyboard or touch, and gets harder the longer you last.",
+        "Brick Breaker has 8 levels with multi-hit and steel bricks. Space Shooter brings a two-phase boss every fifth wave. Highway Rush always leaves a reachable gap in traffic, so a crash is down to your steering. RUSH ARENA telegraphs each laser before it fires, and Snake Arena offers three speeds.",
+        "For a quick break, try Tower Builder (one tap per block) or Fruit Slice (60-second rounds). For a longer session, Space Shooter's weapon upgrades carry you through many waves."
+      ]
     },
     {
       "slug": "action",
       "name": "Action",
       "icon": "⚡",
-      "description": "Quick, intense games about movement and timing."
+      "description": "Quick, intense games about movement and timing.",
+      "guide": [
+        "Action games ask for quick, accurate movement under pressure. The four games here each test a different skill: dodging in RUSH ARENA, aiming and upgrading weapons in Space Shooter, angle control in Brick Breaker and fast swiping in Fruit Slice.",
+        "RUSH ARENA is the purest reflex test: lasers are shown before they fire, so the challenge is reading them in time as the pace rises. Fruit Slice rewards chaining combos up to ×5 while avoiding bombs.",
+        "On phones, Fruit Slice and RUSH ARENA are the most natural with touch; Space Shooter and Brick Breaker also work well with a keyboard."
+      ]
     },
     {
       "slug": "brain",
       "name": "Brain",
       "icon": "✦",
-      "description": "Short challenges that train focus, memory and reasoning."
+      "description": "Short challenges that train focus, memory and reasoning.",
+      "guide": [
+        "Brain games are short challenges for focus, memory and planning. Memory Match trains recall with three board sizes and a two-player mode, Chroma Shift is about colour logic, and Tile Fusion is about planning merges several moves ahead.",
+        "None of them use a timer that punishes slow thinking, so they suit a calm break as much as a challenge. Chroma Shift adds symbols to every colour, so it can be played without relying on colour vision."
+      ]
     },
     {
       "slug": "racing",
@@ -46,13 +70,21 @@
       "slug": "board",
       "name": "Board",
       "icon": "▦",
-      "description": "Classic board games against the computer or a friend."
+      "description": "Classic board games against the computer or a friend.",
+      "guide": [
+        "Board games here are digital versions of games you may already know, played against the computer or with a friend on one device. Both also support online rooms.",
+        "Chess uses our own rules engine, verified with standard perft move-count tests, with three AI levels and a move list. Tic Tac Toe has three AI levels; the hardest one never loses, which makes it a good way to learn why a perfect game ends in a draw."
+      ]
     },
     {
       "slug": "skill",
       "name": "Skill",
       "icon": "◎",
-      "description": "Timing and precision games that are easy to learn and hard to master."
+      "description": "Timing and precision games that are easy to learn and hard to master.",
+      "guide": [
+        "Skill games are easy to learn and hard to master: the controls are simple, but precise timing or steering separates a good run from a great one.",
+        "Tower Builder is one tap per block, and any overhang is sliced off, so each mistake makes the next drop harder. Car Parking Challenge uses real steering on 9 levels, each one checked by a solver to be possible, with star times to aim for. Both support several players taking turns on one device."
+      ]
     },
     {
       "slug": "simulation",
@@ -64,7 +96,12 @@
       "slug": "multiplayer",
       "name": "Two Player",
       "icon": "⇄",
-      "description": "Games you can play with a friend on the same device."
+      "description": "Games you can play with a friend on the same device.",
+      "guide": [
+        "These games can be played with other people, either taking turns on one device or, for some, in online rooms with an invite link.",
+        "Chess, Tic Tac Toe and Wayblocker support online rooms as well as local two-player games. Memory Match supports 2 to 4 players on the same device, which works well on a tablet passed around a table.",
+        "No account is needed: create a room, share the invite, and play. Online play depends on our multiplayer server, which may take a short moment to wake up."
+      ]
     }
   ]
 }
