@@ -1,6 +1,6 @@
 # Approval requests
 
-## #1 Deploy branch `adsense-readiness` to production (merge into main) — PENDING
+## #1 Deploy branch `adsense-readiness` to production (merge into main) — APPROVED & DEPLOYED 2026-12-11 (merge 33b9a8b; owner condition: AdSense code untouched, verified identical on all pages)
 Changes: category guides, noindex for search + 3 single-game categories, new /updates/ page, expanded About. Risk: low (static pages, all tests + link check pass; reversible by revert). Expected: fewer thin indexed pages, visible curation.
 
 ## #2 Publish owner identity on About page — PENDING

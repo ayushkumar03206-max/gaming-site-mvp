@@ -11,7 +11,7 @@ Rejection: Low value content (27 Nov 2026). Target: resubmit when FINAL_READINES
 | 3 | Original guide text on every multi-game category page | DONE 2026-12-11 |
 | 4 | Public Updates page (real change history) — "ongoing curation" signal | DONE 2026-12-11 |
 | 5 | About: how games are built/tested | DONE 2026-12-11 |
-| 6 | Owner approval → merge branch to main (deploy) | WAITING (APPROVAL_REQUESTS #1) |
+| 6 | Owner approval → merge branch to main (deploy) | DONE 2026-12-11 (deployed, merge 33b9a8b) |
 | 7 | About: name the real person/business behind the site | WAITING (APPROVAL_REQUESTS #2) |
 | 8 | Game-by-game content review + code-verified "How it works" section on all 15 games; drop "Online play not available yet" | DONE 2026-12-11 (GAME_AUDIT_REPORT) |
 | 9 | Original articles (4–6): e.g. "How the Chess AI picks a move", "Why every Highway Rush gap is reachable", "Wayblocker beginner strategy" — written from the actual code | TODO |
