@@ -195,6 +195,7 @@ def footer(ctx: Ctx, root: str, extra_js: str = "") -> str:
       <li><a href="{root}about/index.html">About us</a></li>
       <li><a href="{root}contact/index.html">Contact</a></li>
       <li><a href="{root}faq/index.html">FAQ</a></li>
+      <li><a href="{root}updates/index.html">Updates</a></li>
       <li><a href="{root}licensing/index.html">Game licensing</a></li>
       <li><a href="{root}privacy/index.html">Privacy policy</a></li>
       <li><a href="{root}terms/index.html">Terms &amp; conditions</a></li>
@@ -335,11 +336,14 @@ def write(ctx: Ctx, rel: str, html: str, sitemap: bool = True) -> None:
         ctx.pages.append(rel)
 
 
-def page(ctx: Ctx, rel: str, title: str, desc: str, active: str, body: str, extra_head="", extra_js="", og_image=None) -> None:
+def page(ctx: Ctx, rel: str, title: str, desc: str, active: str, body: str, extra_head="", extra_js="", og_image=None,
+         noindex: bool = False) -> None:
     depth = rel.count("/")
     root = "../" * depth
+    if noindex and not ctx.preview:
+        extra_head = '<meta name="robots" content="noindex, follow">' + extra_head
     html = head(ctx, root, title, desc, rel, extra_head, og_image) + header(ctx, root, active) + body + footer(ctx, root, extra_js)
-    write(ctx, rel, html)
+    write(ctx, rel, html, sitemap=not noindex)
 
 
 def breadcrumb(root, items) -> str:
@@ -422,7 +426,8 @@ def build_all_games(ctx: Ctx) -> None:
 def build_categories(ctx: Ctx) -> None:
     root = "../"
     body = f"""<div class="wrap page-head">{breadcrumb(root, [("Categories", None)])}
-<h1>Categories</h1><p class="lead">Pick a mood.</p></div>
+<h1>Categories</h1><p class="lead">Pick a mood.</p>
+<p>Every game sits in one or more categories, so a game like Wayblocker appears under both Strategy and Puzzle. Each category page explains what its games have in common and which one to try first.</p></div>
 <section class="section tight"><div class="wrap">{cat_tiles(ctx, root)}</div></section>"""
     page(ctx, "categories/index.html", "Game categories", "Browse games by category: strategy, puzzle, arcade and more.", "categories", body)
     for c in ctx.categories:
@@ -433,7 +438,13 @@ def build_categories(ctx: Ctx) -> None:
         body = f"""<div class="wrap page-head">{breadcrumb(r2, [("Categories", r2 + "categories/index.html"), (c["name"], None)])}
 <h1><span aria-hidden="true">{e(c['icon'])}</span> {e(c['name'])} games</h1><p class="lead">{e(c['description'])}</p></div>
 <section class="section tight"><div class="wrap">{grid(ctx, games, r2)}</div></section>"""
-        page(ctx, f"categories/{c['slug']}/index.html", f"{c['name']} games", c["description"], "categories", body)
+        guide = c.get("guide") or []
+        if guide:
+            body += ('<section class="section tight"><div class="wrap prose"><h2>About these games</h2>'
+                     + "".join(f"<p>{e(t)}</p>" for t in guide) + "</div></section>")
+        # A category with one game and no guide adds nothing a game page doesn't: keep it out of search.
+        page(ctx, f"categories/{c['slug']}/index.html", f"{c['name']} games", c["description"], "categories", body,
+             noindex=len(games) < 2 and not guide)
 
 
 def related_for(ctx: Ctx, g, limit=4):
@@ -532,7 +543,7 @@ def build_search(ctx: Ctx) -> None:
 <p class="muted" data-search-count role="status" aria-live="polite"></p>
 <div class="grid" data-search-results></div>
 </div></section>"""
-    page(ctx, "search/index.html", "Search", "Search all games by name, category or tag.", "", body)
+    page(ctx, "search/index.html", "Search", "Search all games by name, category or tag.", "", body, noindex=True)
 
 
 def text_page(ctx: Ctx, slug: str, title: str, desc: str, inner: str, active="") -> None:
@@ -554,7 +565,13 @@ def build_info_pages(ctx: Ctx) -> None:
 <li><strong>Rights first.</strong> Every game passes a recorded rights review before it is published. See <a href="../licensing/index.html">Game licensing</a>.</li>
 <li><strong>Light and fast.</strong> No heavy frameworks and no analytics trackers. Ads are served by Google AdSense, as explained in our <a href="../privacy/index.html">Privacy policy</a>.</li>
 <li><strong>Playable by more people.</strong> Keyboard and touch controls, readable contrast, and color-independent cues where color matters.</li></ul>
-<h2>The games</h2><p>We currently have {len(ctx.games)} games, and we add new ones as they are finished and reviewed.</p>""", "about")
+<h2>How we build and test games</h2>
+<ul><li><strong>Rules are checked, not guessed.</strong> The Chess engine is verified with standard perft move counts, every Car Parking level is checked by a solver to be possible, Chroma Shift levels are generated so they can always be solved, and the hardest Tic Tac Toe opponent is proven unbeatable.</li>
+<li><strong>Automated tests on every change.</strong> Game logic has unit tests, and browser tests play each game on desktop, tablet and phone screen sizes before an update goes live.</li>
+<li><strong>Games keep improving after launch.</strong> We fix bugs players hit, retune difficulty and add features. Every change players would notice is listed on our <a href="../updates/index.html">Updates</a> page.</li></ul>
+<h2>The games</h2><p>We currently have {len(ctx.games)} games, and we add new ones as they are finished and reviewed. Each game page has instructions, controls, strategy tips and a short FAQ written for that game.</p>
+<p>Found a bug or have an idea for a game? <a href="../contact/index.html">Tell us</a>.</p>""", "about")
+    build_updates(ctx)
 
     text_page(ctx, "contact", "Contact us", f"How to reach the {s['name']} team.", f"""
 <p>We read every message. For the fastest reply, choose the topic that fits:</p>
@@ -645,6 +662,17 @@ def build_info_pages(ctx: Ctx) -> None:
 <section class="section tight"><div class="wrap prose faq">{items}</div></section>"""
     page(ctx, "faq/index.html", "FAQ", "Answers to common questions about playing games on this site.", "", body,
          extra_head=f'<script type="application/ld+json">{json.dumps(ld)}</script>')
+
+
+def build_updates(ctx: Ctx) -> None:
+    try:
+        data = load("changelog.json")
+    except FileNotFoundError:
+        data = {"entries": []}
+    rows = "".join(f'<li><time datetime="{e(d)}">{e(d)}</time> <strong>{e(area)}:</strong> {e(t)}</li>'
+                   for d, area, t in data["entries"])
+    text_page(ctx, "updates", "Updates", f"What changed recently on {ctx.site['name']}: new games, fixes and improvements.",
+              f"""<p class="lead">New games, fixes and improvements, newest first.</p><ul class="updates">{rows}</ul>""")
 
 
 def build_404(ctx: Ctx) -> None:
