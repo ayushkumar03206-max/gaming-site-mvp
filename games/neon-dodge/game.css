@@ -49,7 +49,7 @@ canvas:focus { outline: none; }
 .kb { display: inline-block; padding: 1px 6px; border-radius: 5px; border: 1px solid var(--line); background: #0d1030; color: var(--ink); font-size: .78rem; }
 .row { display: flex; gap: 10px; justify-content: center; align-items: center; flex-wrap: wrap; }
 .vol { display: flex; align-items: center; gap: 6px; font-size: .8rem; color: var(--muted); }
-.vol input { width: 110px; accent-color: var(--accent); }
+.vol input { width: 110px; height: 32px; accent-color: var(--accent); }
 @media (hover: hover) and (pointer: fine) { .touch { display: none; } }
 html.has-touch .kbd-only { display: none; }
 @media (max-height: 460px) { .panel { gap: 8px; padding: 14px 16px; } .final { font-size: 2.4rem; } .logo { font-size: 2rem; } }

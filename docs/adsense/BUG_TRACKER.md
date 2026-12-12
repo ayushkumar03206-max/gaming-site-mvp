@@ -4,6 +4,12 @@
 |---|---|---|---|---|
 | 1 | Content | Snake Arena page | 2-player versus mode listed under Modes but never explained | Fixed on branch 2026-12-11 |
 | 2 | Content | 12 game pages | "Online play not available yet" made the site look unfinished | Fixed on branch 2026-12-11 |
-| 3 | A11y (minor) | game pages, mobile | 28 links/buttons under 24 px tall or wide | Open |
+| 3 | A11y (minor) | site pages, mobile | Footer, breadcrumb and game-card title links were 19–23 px tall (under the 24 px WCAG 2.2 minimum) | Fixed on branch 2026-12-12 (min-height 24 px) |
+| 4 | A11y (minor) | Tile Fusion, phone landscape | Sound button squeezed to 29 px wide | Fixed on branch 2026-12-12 (flex-shrink: 0) |
+| 5 | A11y (minor) | Chroma Shift | "Reset progress" button 19 px tall | Fixed on branch 2026-12-12 (min-height 32 px) |
+| 6 | A11y (minor) | Rush Arena | Music volume slider 16 px tall | Fixed on branch 2026-12-12 (height 32 px) |
+| 7 | Test infra | tests/e2e/wayblocker.e2e.js | Run with `--test-name-pattern=pathforge` hung after all 5 matched tests passed; stopped by hand. Not a site bug | Open (low) |
+
+Phone check 2026-12-12 (live, 360x640 and 640x360, all 15 games): no page-level overflow, no unlabelled buttons, 0 JS errors. Menus taller than a landscape phone (Wayblocker, Chroma Shift, Car Parking) scroll inside their panel and every button can be reached, so that is not a bug. A one-off 404 on the first Brick Breaker load did not repeat.
 
 Live checks 2026-12-11: 0 JS console errors on the homepage, the Snake Arena page and all 15 play builds; 0 broken links.

@@ -14,7 +14,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .total { margin: 0; font-weight: 800; color: #ffd23f; min-height: 1.2em; }
 .big { border: 0; border-radius: 999px; padding: 14px; font-weight: 800; font-size: 1.1rem; background: linear-gradient(135deg, #29f0ff, #9b7bff 55%, #ff3fb4); color: #0c0b1d; min-height: 50px; }
 .ghost { border: 1px solid #3a3172; background: rgba(255, 255, 255, .04); border-radius: 999px; padding: 11px 18px; font-weight: 700; min-height: 44px; }
-.linkbtn { background: none; border: 0; color: #8c84c4; font-size: .8rem; text-decoration: underline; }
+.linkbtn { background: none; border: 0; color: #8c84c4; font-size: .8rem; text-decoration: underline; min-height: 32px; padding: 6px 10px; }
 .levels { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
 .lv { aspect-ratio: 1; border-radius: 10px; border: 1px solid #3a3172; background: #1d1844; font-weight: 800; display: grid; place-items: center; align-content: center; gap: 0; font-size: .95rem; padding: 0; }
 .lv small { font-size: .55rem; color: #ffd23f; letter-spacing: -1px; min-height: .8em; }
