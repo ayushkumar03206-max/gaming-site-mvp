@@ -19,6 +19,7 @@ Rejection: Low value content (27 Nov 2026). Target: resubmit when FINAL_READINES
 | 11 | Live checks: console errors on all 15 games DONE (0 errors); Lighthouse + `npm run test:e2e` against live still TODO | PARTIAL |
 | 11b | Homepage: remove repeated cards (Wayblocker 3×), short original intro; sitemap `<lastmod>` | TODO |
 | 12 | Final audit → FINAL_READINESS_REPORT.md (A/B/C) | TODO |
+| 13 | High-quality game boards (owner request 2026-12-13): premium-looking playfields for all 15 games (Chess, Wayblocker first), same rules/controls, 60 fps on phones, before/after screenshots | TODO (daily task, 1–2 games per run) |
 
 ## Resume instructions
 Clone repo, `git checkout adsense-readiness`, read this table, start the first TODO. Build: `python scripts/build_static_site.py --strict && python scripts/check_site.py && python -m unittest discover -s tests`.

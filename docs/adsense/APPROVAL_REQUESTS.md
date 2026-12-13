@@ -3,6 +3,10 @@
 ## #1 Deploy branch `adsense-readiness` to production (merge into main) — APPROVED & DEPLOYED 2026-12-11 (merge 33b9a8b; owner condition: AdSense code untouched, verified identical on all pages)
 Changes: category guides, noindex for search + 3 single-game categories, new /updates/ page, expanded About. Risk: low (static pages, all tests + link check pass; reversible by revert). Expected: fewer thin indexed pages, visible curation.
 
+## #6 Deploy mobile touch-target fixes (bugs #3–#6) — APPROVED & DEPLOYED 2026-12-12 (owner: "Haan, live karo"; commit e28272c; AdSense code and ads.txt verified unchanged on live site)
+
+## #7 Deploy Guides section + 2 articles (commits 1c8ef99, 2bda91d) — PENDING owner approval
+
 ## #2 Publish owner identity on About page — PENDING
 Proposal: one line, e.g. "Gridlight Arcade is made by Ayush Kumar (Brand Banao), India." Reason: AdSense/Google quality reviewers look for who is responsible for a site. Risk: personal name becomes public.
 
