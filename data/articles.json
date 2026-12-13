@@ -1,0 +1,161 @@
+{
+  "_comment": "Long-form guides shown at /guides/<slug>/. Every number and behaviour must be checked in the game's own code (games/<dir>/*-logic.js, *-rules.js, game.js) before it is written here. Write new text; do not copy paragraphs from how_it_works.json, game_guides.json or categories.json. Blocks: {\"h\": heading}, {\"p\": paragraph}, {\"ul\": [items]}.",
+  "articles": [
+    {
+      "slug": "how-the-chess-ai-picks-a-move",
+      "title": "How the Chess AI picks a move",
+      "description": "Inside the Gridlight Chess computer: how Casual, Normal and Strong search, how they score a position, and the blind spots you can use to beat each level.",
+      "game": "chess",
+      "published": "2026-12-13",
+      "blocks": [
+        {
+          "p": "The Chess computer on Gridlight Arcade is not a giant engine on a server. It is a few dozen lines of JavaScript that run in your browser, in the same file that enforces the rules. That makes it small enough to explain completely, and knowing how it thinks tells you how to beat each of its three levels."
+        },
+        {
+          "h": "Step 1: list every legal move"
+        },
+        {
+          "p": "It starts from the same move generator that checks your moves, and drops any move that would leave its own king in check. Castling, en passant and all four promotion choices are included. From the opening position that is 20 moves."
+        },
+        {
+          "h": "Step 2: look ahead a fixed number of half-moves"
+        },
+        {
+          "p": "Each candidate move is played on an internal copy of the board and the computer then looks further ahead. How far depends on the level you picked on the title screen. Casual looks one half-move ahead: it makes its move and immediately judges the result. Normal looks two half-moves ahead, so it also tries every reply you could make. Strong looks three half-moves ahead: its move, every reply of yours, and every follow-up of its own."
+        },
+        {
+          "p": "To stay quick, the search uses alpha-beta pruning: once one good line is known, any branch that is already provably worse is skipped without changing the result. Captures are tried first, most valuable victim first, because they tend to cut the search short early."
+        },
+        {
+          "h": "Step 3: score the final position"
+        },
+        {
+          "p": "At the end of every line the computer adds up a score from its own point of view. Material dominates: a pawn is worth 100 points, a knight 320, a bishop 330, a rook 500 and a queen 900. The king has no material value, because it can never be captured; losing it is handled separately as checkmate."
+        },
+        {
+          "p": "On top of material there are two small positional bonuses. Knights and bishops earn 8 points for every ring they stand closer to the middle of the board, from nothing on the edge to 24 points on d4, e4, d5 or e5. Pawns earn 6 points for every rank they have advanced, and pawns on the c, d, e and f files get a little extra for being central. Those numbers explain why the computer likes to push a centre pawn two squares early: moving the e-pawn from e2 to e4 raises its evaluation by 18 points before any piece has moved."
+        },
+        {
+          "p": "What the score leaves out matters too. Rooks, queens and the king get no positional bonus, and there is no reward for castling, king safety, open files, mobility or pawn structure. The computer castles only when castling happens to score as well as anything else."
+        },
+        {
+          "h": "Checkmate, stalemate and ties"
+        },
+        {
+          "p": "If a line ends with a side that has no legal moves, the computer does not use the material count. Checkmate scores 100,000 points plus a small bonus for every half-move of search left, so a quicker mate always beats a slower one. Stalemate scores zero, the same as a perfectly level position, which means a computer that is ahead will steer away from any stalemate it can see."
+        },
+        {
+          "p": "When several moves tie on score, the computer picks one of them at random, so games against the same level rarely repeat."
+        },
+        {
+          "h": "What each level can and cannot see"
+        },
+        {
+          "p": "Casual adds a random bonus of up to 60 points to every candidate, a bit over half a pawn, so it sometimes prefers a weaker move. Because it judges the board right after its own move, it is greedy: in our tests, when its queen can take a pawn that is defended by another pawn, Casual takes it every time and loses the queen on the next move. It still never misses a mate in one."
+        },
+        {
+          "p": "Normal sees your direct answer to its move, so it does not leave pieces where they can simply be taken and it will not walk into a mate in one if any other move avoids it. In the same defended-pawn test, Normal never took the bait. What it cannot see is a threat that you set up with one move and cash in with the next, such as a knight fork or a discovered attack."
+        },
+        {
+          "p": "Strong sees one move further. In a test position with a forced mate in two, it chose a mating move in ten out of ten tries, while Normal found it only once in the same ten tries. The search still stops after three half-moves, with no extra look at pending captures. If the last move in a line is a capture that you could answer by recapturing, Strong counts the material it won and never sees the piece it loses back. This is known as the horizon effect, and it is the main weakness to aim at."
+        },
+        {
+          "h": "How to beat each level"
+        },
+        {
+          "ul": [
+            "Against Casual, leave a defended pawn or minor piece where its queen or rook can grab it. It will usually take, and you win the bigger piece back.",
+            "Against Normal, play two-move tactics: threaten a fork or a pin that only pays off after its reply. It checks your immediate response, not the one after.",
+            "Against Strong, avoid simple traps and think long term. Trade into endgames where your king is more active, attack its uncastled king, and set up exchanges whose final recapture lands just past its three half-move horizon.",
+            "On every level, the computer does not value king safety, so pressure on its king along open files and diagonals is often more effective than winning a pawn.",
+            "When you play the computer, Undo takes back both your move and its reply, so you can try a different idea from the same position and see how it responds."
+          ]
+        },
+        {
+          "h": "Why it works this way"
+        },
+        {
+          "p": "The computer is meant for practice, not perfection. A short search answers in a moment even on an older phone, and its mistakes are human-sized ones that teach real ideas: defended pieces, two-move tactics and looking one move deeper than your opponent."
+        }
+      ]
+    },
+    {
+      "slug": "why-every-highway-rush-gap-is-reachable",
+      "title": "Why every Highway Rush gap is reachable",
+      "description": "How Highway Rush builds each row of traffic so a free lane is always one lane away, how much time you get to react, and how to score more without crashing.",
+      "game": "highway-rush",
+      "published": "2026-12-13",
+      "blocks": [
+        {
+          "p": "Endless driving games often feel unfair because, sooner or later, the road throws up a wall of cars nobody could get through. Highway Rush is built so that cannot happen. This guide explains how the game places cars, how much time that gives you, and how to use it to score higher."
+        },
+        {
+          "h": "The road and the traffic"
+        },
+        {
+          "p": "The road has four lanes. Traffic arrives in rows: each row blocks between one lane and a maximum that depends on difficulty, and leaves the rest open. On Easy a row blocks at most two lanes, so there are always at least two gaps. Normal and Hard can block three of the four lanes, leaving a single gap. Every car in a row drives at the same speed as every other car on the road, so a gap never closes up as it approaches you."
+        },
+        {
+          "h": "The one-lane promise"
+        },
+        {
+          "p": "Before placing a row, the game remembers which lanes were free in the previous one. It draws a random set of blocked lanes and checks one condition: every free lane of the previous row must have a free lane in the same position or right next to it in the new row. A failed draw is retried up to 60 times; if all fail, the previous free lanes are simply kept open."
+        },
+        {
+          "p": "The important detail is that the check covers every free lane of the previous row, not just one. Whichever gap you chose to drive through, the next gap is at most one lane change away. Automated tests generate 2,000 rows on each difficulty and confirm that this rule holds for every one of them."
+        },
+        {
+          "p": "The very start of a run gets extra care. You begin in the second lane from the left, and the first two rows are never allowed to block that lane, so you have time to settle before you have to steer."
+        },
+        {
+          "h": "How much time you get"
+        },
+        {
+          "p": "Being one lane away is only fair if there is time to move. Steering with the keyboard moves the car 3.4 lanes per second, so one lane change takes about 0.29 seconds. Dragging on a touch screen can move up to 1.4 times faster, about 0.21 seconds per lane."
+        },
+        {
+          "p": "Rows are spaced by how fast you are closing on the traffic, so as you speed up the distance between rows grows and the time between them shrinks far less than the speedometer suggests. The time from one row reaching you to the next is about:"
+        },
+        {
+          "ul": [
+            "Easy: 1.43 seconds at the start (113 km/h), still about 0.99 seconds at the top speed of 243 km/h, which you reach after 80 seconds.",
+            "Normal: 1.17 seconds at the start (130 km/h) and about 0.77 seconds at 308 km/h, reached after about 69 seconds.",
+            "Hard: 0.94 seconds at the start (154 km/h) and about 0.62 seconds at 373 km/h, reached after about 56 seconds."
+          ]
+        },
+        {
+          "p": "Even at Hard's top speed, the window between rows is roughly twice as long as a single lane change. As a further check, the test suite drives a simple bot that only looks at the nearest row of cars and steers to the closest gap. On every difficulty, with five different random seeds, it survives two full minutes and reaches top speed without a crash."
+        },
+        {
+          "h": "Where the promise ends"
+        },
+        {
+          "p": "The guarantee is tied to the lane you were in when the previous row went past. If you then drift into a lane that was blocked in that row, perhaps to chase a coin, the next row only promises a gap near the lanes that were open, not near where you are now. That is the most common way to get trapped: a late swerve leaves you two lanes from the next gap with too little time."
+        },
+        {
+          "p": "The collision box is also slightly wider than half a lane. A car sitting exactly halfway between two lanes overlaps both of them, so hovering on a lane line to keep your options open is risky. Commit to a lane, then move again when the next row is clear."
+        },
+        {
+          "h": "Scoring more without crashing"
+        },
+        {
+          "p": "Your score has three parts. Every car length you travel counts as 4.5 metres, and each metre is one point. Coins are worth 25 points each. They appear in roughly half of all rows, a little more often on Easy and less often on Hard, and they are always placed in a free lane, never on top of a car. Each time you pass a car in the lane right next to you, you earn a near-miss bonus of 5 points."
+        },
+        {
+          "ul": [
+            "Collect coins that sit in the gap you are already using or the one next to it. A coin is never a trap by itself, but swerving for it after a row has passed breaks the one-lane promise described above.",
+            "Near misses happen naturally when you drive through a single-lane gap on Normal or Hard, because the cars on either side are in the next lane. You do not need to take extra risks to earn them.",
+            "Steering is smooth, not snapped to lanes: the car keeps moving while you hold a key and stops where you let go. Hold for about a third of a second to cross one lane, and check that the car sits in the middle of the new lane. On touch screens the car follows your finger, so lift or hold your finger over the centre of a lane, not over a lane line.",
+            "Each difficulty keeps its own best score on your device, so a long Easy run will not hide your Hard record."
+          ]
+        },
+        {
+          "h": "Why build it this way"
+        },
+        {
+          "p": "Random crashes are not fun to retry. Because every row is reachable and the reaction window stays near a second for most of a run, a crash in Highway Rush can usually be traced to one late or wrong steering choice, and that is something you can fix on the next run."
+        }
+      ]
+    }
+  ]
+}

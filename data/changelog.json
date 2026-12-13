@@ -2,6 +2,11 @@
   "_comment": "Public update log shown on /updates/. Add a dated entry whenever a game or the site changes in a way players notice. Newest first.",
   "entries": [
     [
+      "2026-12-13",
+      "Guides",
+      "New Guides section with in-depth reads written from each game's code: how the Chess computer picks its moves, and why every Highway Rush gap can be reached."
+    ],
+    [
       "2026-12-11",
       "Site",
       "Category pages now explain what their games have in common and which one to try first. New Updates page (this one)."

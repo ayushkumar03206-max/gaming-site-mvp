@@ -222,6 +222,9 @@ html.no-scroll, html.no-scroll body { overflow: hidden; }
 .prose { max-width: 780px; }
 .prose h2 { margin-top: 1.6em; }
 .prose ul { padding-left: 1.2em; display: grid; gap: 6px; }
+.guide-list { list-style: none; padding-left: 0 !important; gap: 18px !important; }
+.guide-list h2 { margin: 0 0 4px; font-size: 1.25rem; }
+.guide-list p { margin: 0 0 4px; }
 .callout { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--cyan); padding: 14px 16px; border-radius: 10px; }
 .table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
 table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: .92rem; }

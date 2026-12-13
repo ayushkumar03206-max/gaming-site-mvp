@@ -54,6 +54,8 @@ class Ctx:
         self.tracking = load("tracking.json")
         guides_path = DATA / "game_guides.json"
         self.guides = json.loads(guides_path.read_text(encoding="utf-8")) if guides_path.exists() else {}
+        art_path = DATA / "articles.json"
+        self.articles = json.loads(art_path.read_text(encoding="utf-8"))["articles"] if art_path.exists() else []
         hiw_path = DATA / "how_it_works.json"
         self.how_it_works = json.loads(hiw_path.read_text(encoding="utf-8")) if hiw_path.exists() else {}
         gate = rights_gate.evaluate(load("games.json"), load("assets.json"), allow_pending=preview_pending)
@@ -170,6 +172,7 @@ def header(ctx: Ctx, root: str, active: str) -> str:
       {nav('home', 'index.html', 'Home')}
       {nav('games', 'games/index.html', 'All Games')}
       {nav('categories', 'categories/index.html', 'Categories')}
+      {nav('guides', 'guides/index.html', 'Guides') if ctx.articles else ''}
       {nav('about', 'about/index.html', 'About')}
     </nav>
   </div>
@@ -191,6 +194,7 @@ def footer(ctx: Ctx, root: str, extra_js: str = "") -> str:
     <div><h2>Play</h2><ul>
       <li><a href="{root}games/index.html">All games</a></li>
       <li><a href="{root}categories/index.html">Categories</a></li>
+      {f'<li><a href="{root}guides/index.html">Guides</a></li>' if ctx.articles else ''}
       <li><a href="{root}search/index.html">Search</a></li></ul></div>
     <div><h2>Categories</h2><ul>{cats}</ul></div>
     <div><h2>Info</h2><ul>
@@ -475,6 +479,11 @@ def build_game_pages(ctx: Ctx) -> None:
         if guide.get("faq"):
             guide_html += f"\n    <h2>{e(g['title'])} FAQ</h2>\n    <div class=\"faq\">" + "".join(
                 f"<h3>{e(q)}</h3><p>{e(a)}</p>" for q, a in guide["faq"]) + "</div>"
+        arts = [a for a in ctx.articles if a.get("game") == slug]
+        if arts:
+            guide_html += "\n    <h2>In-depth guides</h2>\n    <ul class=\"tips\">" + "".join(
+                f'<li><a href="{root}guides/{e(a["slug"])}/index.html">{e(a["title"])}</a>: {e(a["description"])}</li>'
+                for a in arts) + "</ul>"
         rec = ctx.assets.get(g["rights_id"], {})
         related = related_for(ctx, g)
         ld = {"@context": "https://schema.org", "@type": "VideoGame", "name": g["title"], "description": g["description"],
@@ -683,6 +692,69 @@ def build_updates(ctx: Ctx) -> None:
               f"""<p class="lead">New games, fixes and improvements, newest first.</p><ul class="updates">{rows}</ul>""")
 
 
+def article_words(a) -> int:
+    parts = []
+    for b in a["blocks"]:
+        parts += b["ul"] if "ul" in b else [b.get("p") or b.get("h") or ""]
+    return len(" ".join(parts).split())
+
+
+def render_blocks(blocks) -> str:
+    out = []
+    for b in blocks:
+        if "h" in b:
+            out.append(f"<h2>{e(b['h'])}</h2>")
+        elif "ul" in b:
+            out.append("<ul>" + "".join(f"<li>{e(t)}</li>" for t in b["ul"]) + "</ul>")
+        else:
+            out.append(f"<p>{e(b['p'])}</p>")
+    return "\n".join(out)
+
+
+def build_guides(ctx: Ctx) -> None:
+    """Long-form, code-verified player guides from data/articles.json: /guides/ index + /guides/<slug>/."""
+    if not ctx.articles:
+        return
+    games = {g["slug"]: g for g in ctx.games}
+    items = []
+    for a in ctx.articles:
+        root = "../../"
+        g = games.get(a.get("game"))
+        mins = max(1, round(article_words(a) / 220))
+        play = ""
+        if g:
+            play = (f'<p class="callout">Try it yourself: <a href="{root}games/{g["slug"]}/index.html">play {e(g["title"])}</a> '
+                    f'free in your browser.</p>')
+        ld = {"@context": "https://schema.org", "@type": "Article", "headline": a["title"], "description": a["description"],
+              "datePublished": a["published"], "dateModified": a.get("updated", a["published"]),
+              "author": {"@type": "Organization", "name": ctx.site["operator"]},
+              "publisher": {"@type": "Organization", "name": ctx.site["name"]},
+              "mainEntityOfPage": ctx.url(f"guides/{a['slug']}/index.html")}
+        crumbs = [("Guides", root + "guides/index.html")]
+        body = f"""<div class="wrap page-head">{breadcrumb(root, crumbs + [(a['title'], None)])}<h1>{e(a['title'])}</h1>
+<p class="muted small">Published <time datetime="{e(a['published'])}">{e(a['published'])}</time> · {mins} min read{' · about ' + e(g['title']) if g else ''}</p></div>
+<section class="section tight"><div class="wrap prose"><article>
+<p class="lead">{e(a['description'])}</p>
+{render_blocks(a['blocks'])}
+{play}
+<p class="muted small">Every number in this guide was checked against the game's source code. If you spot something that no longer matches the game, <a href="{root}contact/index.html">tell us</a>.</p>
+<p><a href="{root}guides/index.html">← All guides</a></p>
+</article></div></section>"""
+        page(ctx, f"guides/{a['slug']}/index.html", a["title"], a["description"], "guides", body,
+             extra_head=f'<script type="application/ld+json">{json.dumps(ld)}</script>')
+        about = f' · <a href="../games/{g["slug"]}/index.html">{e(g["title"])}</a>' if g else ""
+        items.append(f'<li><h2><a href="{e(a["slug"])}/index.html">{e(a["title"])}</a></h2><p>{e(a["description"])}</p>'
+                     f'<p class="muted small"><time datetime="{e(a["published"])}">{e(a["published"])}</time> · {mins} min read{about}</p></li>')
+    root = "../"
+    body = f"""<div class="wrap page-head">{breadcrumb(root, [("Guides", None)])}<h1>Player guides</h1></div>
+<section class="section tight"><div class="wrap prose">
+<p class="lead">Longer reads about how our games work under the hood, and how to use that to play better. Each guide is written from the game's own code, so the numbers match what you see on screen.</p>
+<ul class="guide-list">{''.join(items)}</ul></div></section>"""
+    page(ctx, "guides/index.html", "Player guides",
+         f"In-depth {ctx.site['name']} guides: how the game AIs think, how levels are generated, and strategy written from each game's code.",
+         "guides", body)
+
+
 def build_404(ctx: Ctx) -> None:
     root = ctx.site.get("base_path", "/")
     if not root.endswith("/"):
@@ -831,6 +903,7 @@ def build(out: Path, data_dir: Path = None, strict: bool = False, today: date | 
     build_game_pages(ctx)
     build_search(ctx)
     build_info_pages(ctx)
+    build_guides(ctx)
     build_404(ctx)
     build_meta(ctx)
     return ctx
