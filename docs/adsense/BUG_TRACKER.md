@@ -9,6 +9,7 @@
 | 5 | A11y (minor) | Chroma Shift | "Reset progress" button 19 px tall | Fixed on branch 2026-12-12 (min-height 32 px) |
 | 6 | A11y (minor) | Rush Arena | Music volume slider 16 px tall | Fixed on branch 2026-12-12 (height 32 px) |
 | 7 | Test infra | tests/e2e/wayblocker.e2e.js | Run with `--test-name-pattern=pathforge` hung after all 5 matched tests passed; stopped by hand. Not a site bug | Open (low) |
+| 8 | Test infra | tests/e2e/kit-games.e2e.js, share.e2e.js (chess) | Desktop chess launch sometimes times out waiting 30 s for the game iframe to be visible. Same on the code before 2026-12-14; 0 failures in 12 separate launches; passes on rerun. Also: e2e against a production build fails on CORS from the multiplayer health check, so build with `--mp-server ""` for local e2e | Open (low) |
 
 Phone check 2026-12-12 (live, 360x640 and 640x360, all 15 games): no page-level overflow, no unlabelled buttons, 0 JS errors. Menus taller than a landscape phone (Wayblocker, Chroma Shift, Car Parking) scroll inside their panel and every button can be reached, so that is not a bug. A one-off 404 on the first Brick Breaker load did not repeat.
 

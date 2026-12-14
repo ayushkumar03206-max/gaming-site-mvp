@@ -18,3 +18,13 @@ Done: roadmap #9 part 1 (commit 1c8ef99). New article page type: `data/articles.
 Not done: articles 3–6; #11b homepage dedupe + sitemap `<lastmod>`; PNG share images; Lighthouse run.
 Waiting on owner: #7 owner name on About, #10 EEA consent (CMP) in the AdSense account, domain email; approval to merge this branch to main.
 Next: Wayblocker beginner strategy + Tile Fusion guide, then #11b.
+
+## 2026-12-14
+Done:
+- Roadmap #9 part 2 (commit 62eddbb): two new guides, written from the code and checked by running it. "Wayblocker beginner strategy: walls, races and the vault" (993 words): of the 72 legal first walls on 7×7, 60 add no steps to the rival's route and 12 add one (9×9: 112 and 16); 2 or 3 joined walls add 2 or 3 steps; a pure middle-column race is won by Magenta via the vault. "Tile Fusion strategy guide" (861 words): 200 seeded games per strategy using fusion-logic.js: random swipes average 1,094 points, fixed corner order 2,524, corner + keep more empty squares 2,989 (512 tile in 25 of 200 games). Updates page entry; article test now expects ≥ 4. Both pages checked at 360 px: no overflow, 0 JS errors.
+- Roadmap #13 Chess board (1 of 15). CSS + one small JS block only (no rule, control, AI or save changes): wood-grain squares (static gradients, 3 offsets), walnut frame with gold inlay and inner shade, ivory/ebony gradient pieces (shared SVG gradients, vector so sharp at any devicePixelRatio), warmer last-move highlight, ring + tint on the selected square, gradient legal-move dots, capture rings, hover tint on targets (mouse only), 0.2 s landing animation on the moved piece (off with prefers-reduced-motion). Nothing is drawn per frame, so no 60 fps risk. Squares stay 42 px on a 360 px phone. New `tools/chess-shots.js` (phone 360x640 + desktop 1280x800 at DPR 2).
+  Screenshots (not committed, docs/adsense/reports/boards/): before `chess-before-phone.png`, `chess-before-desk.png`; after `chess-after-phone.png`, `chess-after-desk.png`.
+- Tests: 38 Python OK, 120/120 JS, build OK, `check_site: OK (45 pages)`, ads.txt and ca-pub ID unchanged. Chess e2e (kit-games ×3 viewports + share video): all 4 passed in one run; in other runs desktop + share hit a 30 s "iframe not visible" timeout, which happens the same way on the old code and never in 12 separate launches (bug #8, test flake).
+Not done: Wayblocker board (#13 next); #11b homepage dedupe + sitemap `<lastmod>`; PNG share images; Lighthouse run; optional 5th article (Car Parking).
+Waiting on owner: #7 owner name on About, #10 EEA consent (CMP) in the AdSense account, domain email; approval to merge this branch to main.
+Next: #11b homepage + `<lastmod>`, and Wayblocker board upgrade.

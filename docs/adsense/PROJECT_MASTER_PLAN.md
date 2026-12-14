@@ -14,12 +14,12 @@ Rejection: Low value content (27 Nov 2026). Target: resubmit when FINAL_READINES
 | 6 | Owner approval → merge branch to main (deploy) | DONE 2026-12-11 (deployed, merge 33b9a8b) |
 | 7 | About: name the real person/business behind the site | WAITING (APPROVAL_REQUESTS #2) |
 | 8 | Game-by-game content review + code-verified "How it works" section on all 15 games; drop "Online play not available yet" | DONE 2026-12-11 (GAME_AUDIT_REPORT) |
-| 9 | Original articles (4–6): e.g. "How the Chess AI picks a move", "Why every Highway Rush gap is reachable", "Wayblocker beginner strategy" — written from the actual code | PARTIAL 2026-12-13: /guides/ page type + 2 of 4–6 articles (Chess AI, Highway Rush) on branch, commit 1c8ef99. Next: Wayblocker beginner strategy, Tile Fusion guide, Car Parking guide |
+| 9 | Original articles (4–6): e.g. "How the Chess AI picks a move", "Why every Highway Rush gap is reachable", "Wayblocker beginner strategy" — written from the actual code | PARTIAL 2026-12-14: 4 of 4–6 articles on branch (Chess AI, Highway Rush — 1c8ef99; Wayblocker beginner strategy, Tile Fusion strategy guide — 62eddbb). Optional next: Car Parking driving guide |
 | 10 | Verify consent: EEA/UK ads need a Google-certified CMP (AdSense Privacy & messaging is one). Confirm site uses it, not only consent.js | TODO |
 | 11 | Live checks: console errors on all 15 games DONE (0 errors); Lighthouse + `npm run test:e2e` against live still TODO | PARTIAL |
 | 11b | Homepage: remove repeated cards (Wayblocker 3×), short original intro; sitemap `<lastmod>` | TODO |
 | 12 | Final audit → FINAL_READINESS_REPORT.md (A/B/C) | TODO |
-| 13 | High-quality game boards (owner request 2026-12-13): premium-looking playfields for all 15 games (Chess, Wayblocker first), same rules/controls, 60 fps on phones, before/after screenshots | TODO (daily task, 1–2 games per run) |
+| 13 | High-quality game boards (owner request 2026-12-13): premium-looking playfields for all 15 games (Chess, Wayblocker first), same rules/controls, 60 fps on phones, before/after screenshots | IN PROGRESS: Chess done 2026-12-14 (1 of 15). Next: Wayblocker (games/pathforge), then the rest |
 
 ## Resume instructions
 Clone repo, `git checkout adsense-readiness`, read this table, start the first TODO. Build: `python scripts/build_static_site.py --strict && python scripts/check_site.py && python -m unittest discover -s tests`.
