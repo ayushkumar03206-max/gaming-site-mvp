@@ -156,6 +156,154 @@
           "p": "Random crashes are not fun to retry. Because every row is reachable and the reaction window stays near a second for most of a run, a crash in Highway Rush can usually be traced to one late or wrong steering choice, and that is something you can fix on the next run."
         }
       ]
+    },
+    {
+      "slug": "wayblocker-beginner-strategy",
+      "title": "Wayblocker beginner strategy: walls, races and the vault",
+      "description": "Start winning at Wayblocker: when to walk and when to build, why one wall is rarely enough, how the vault decides close races, and how to spend sparks and erasers.",
+      "game": "wayblocker",
+      "published": "2026-12-14",
+      "blocks": [
+        {
+          "p": "Wayblocker looks like a race, and the first runner to reach the far row does win. But the race is decided by walls, and new players usually lose by building them at the wrong moment or in the wrong place. This guide covers the ideas that matter most. Every number below was measured by running the game's own rules engine."
+        },
+        {
+          "h": "Count the race before you do anything"
+        },
+        {
+          "p": "Both runners start in the middle of their home row, so on the 7×7 board each needs exactly 6 steps and on the 9×9 board exactly 8. Cyan moves first. The question to ask every turn is simple: how many steps do I still need, and how many does my rival need? Press H to see your own shortest path; counting the rival's route the same way takes a few seconds."
+        },
+        {
+          "p": "If you are ahead by two or more steps and the rival has few walls left, walking is usually right. If the race is level or you are behind, you need to build, because a step forward gains you one and a good wall can cost the rival one or more."
+        },
+        {
+          "h": "Why one wall is rarely enough"
+        },
+        {
+          "p": "Each wall covers two cells. On an open board that is easy to walk around. We tried every legal first wall on the 7×7 board: of the 72 placements, 60 do not lengthen the rival's route at all and the other 12 add just one step. On the 9×9 board it is 112 that add nothing and 16 that add one. A lone wall in open space is mostly a wasted turn, since it costs you a step of tempo for at most a step of delay."
+        },
+        {
+          "p": "Walls become strong when they join something. With the rival standing in the middle of their row, one wall in front of them adds a step. A second wall placed beside it, making a barrier four cells wide, brings the total to two extra steps, and a third makes three. Walls that touch the edge of the board work the same way: a rival in a corner can be held up by two steps with a single wall, because the edge already blocks one side. Think in barriers and corridors, not single pieces."
+        },
+        {
+          "h": "Build late, not early"
+        },
+        {
+          "p": "Players often spend half their walls in the first few turns. Early on the rival is far from the goal and has many alternative routes, so walls mostly redirect them. Later, two or three steps from the finish, the routes have narrowed and every wall bites harder. You get 7 walls on the 7×7 board and 10 on the 9×9 board, so keep a healthy stock for the end."
+        },
+        {
+          "p": "There is one exception: when the rival is one step from winning, you must block that step now or lose. The rules guarantee a route to the goal is always left open, so you cannot seal them in, but you can force a detour. Check the rival's possible winning steps every turn once they reach the row before their goal."
+        },
+        {
+          "h": "The vault decides close races"
+        },
+        {
+          "p": "When the two runners stand next to each other, the player whose turn it is may vault straight over the rival onto the cell beyond, as long as no wall is in the way and the cell is on the board. A vault moves you two cells in one turn. In a pure race where both runners only walk straight up and down the middle column, they meet in the centre. In our test Cyan stepped onto the cell directly in front of Magenta, Magenta vaulted over, and Magenta won by one step despite moving second."
+        },
+        {
+          "p": "So avoid stepping into the cell directly in front of a rival who can jump you. Step sideways first, place a wall, or let them come to you so that you get the vault instead."
+        },
+        {
+          "h": "Sparks and erasers"
+        },
+        {
+          "p": "Glowing sparks sit on fixed cells: three on the 7×7 board and five on the 9×9 board, placed symmetrically so neither side is favoured. Stepping onto one gives back one used wall, but only if you are below your starting number; with a full hand the spark stays. Take a spark that is on or next to your route once you have spent a wall; going two steps out of your way for one is rarely worth it."
+        },
+        {
+          "p": "Each player also has 2 erasers per match. An eraser removes any wall on the board, yours or your rival's, and the wall does not go back to anyone. Using one takes your whole turn, so it pays only when the wall it removes costs you more than one step. The game's own computer players follow that rule: they only consider erasing a wall if removing it shortens their route by at least two steps more than it shortens yours. That is a good threshold to copy."
+        },
+        {
+          "h": "A simple plan for your first wins"
+        },
+        {
+          "ul": [
+            "Walk for the first few turns while the race is level and watch where the rival is heading.",
+            "Do not step into the cell directly in front of the rival in the same column.",
+            "Place walls next to an existing wall or the board edge so they form a barrier.",
+            "Keep at least half your walls for when the rival is three or fewer steps from the goal.",
+            "Pick up sparks that are on your route; skip ones that cost extra steps.",
+            "Save erasers for a wall that costs you two or more steps."
+          ]
+        },
+        {
+          "h": "Choosing an opponent"
+        },
+        {
+          "p": "The computer has four levels. Easy walks a shortest route and only builds now and then, which makes it ideal for practising wall placement. Normal looks one move ahead and never leaves you a winning step if it can avoid it. Hard and Expert search further and use the barrier ideas described here. Once you beat Normal most of the time, move up, or play a friend on the same device or online with a room code."
+        }
+      ]
+    },
+    {
+      "slug": "tile-fusion-strategy-guide",
+      "title": "Tile Fusion strategy guide: corners, space and smart undos",
+      "description": "How Tile Fusion's merge rules work and a strategy that doubled a test player's average score: keep your big tile in a corner, protect empty squares, and use undos well.",
+      "game": "tile-fusion",
+      "published": "2026-12-14",
+      "blocks": [
+        {
+          "p": "Tile Fusion is easy to learn: swipe, watch equal numbers fuse, try to build bigger and bigger tiles. Getting past a few hundred points takes a plan, though. This guide explains the rules that shape that plan and backs it up with numbers from the game itself: we ran its own logic file on 200 seeded games for each strategy described below."
+        },
+        {
+          "h": "The rules that matter for strategy"
+        },
+        {
+          "p": "The grid is four squares by four. A swipe moves every tile as far as it can go in that direction. When two equal tiles meet they become one tile of double the value, and your score goes up by that new value. Each tile can only fuse once per swipe, and fusions happen starting from the edge you are swiping toward. A row of 2, 2, 2, 2 swiped left becomes 4, 4, not 8. A row of 4, 4, 8 becomes 8, 8 and stops there; you need a second swipe to make 16."
+        },
+        {
+          "p": "After every swipe that changes the grid, a new tile appears in a random empty square. Nine times in ten it is a 2, otherwise a 4. A swipe that does not move anything is ignored and does not add a tile. The game ends when the grid is full and no two neighbouring tiles match."
+        },
+        {
+          "h": "Why random swiping stalls"
+        },
+        {
+          "p": "We first tested a player that swipes in a random direction every turn. Over 200 games it averaged 1,094 points and about 119 swipes, and the biggest tile it ever reached was 256. The problem is that random swiping scatters large tiles all over the grid. A 64 in one corner and another 64 in the opposite corner cannot meet, and every new 2 lands in the gaps between them."
+        },
+        {
+          "h": "The corner method"
+        },
+        {
+          "p": "The most reliable improvement is to choose one corner, say bottom-left, and keep your largest tile there. In practice that means swiping mainly down and left, using right only when neither of those moves anything, and swiping up only as a last resort. Up is the dangerous direction because it lifts the bottom row away from the corner and lets a small tile drop in underneath your big one."
+        },
+        {
+          "p": "A test player that followed exactly that order, with no other thinking, averaged 2,524 points over the same 200 games, more than twice the random player, and lasted about 225 swipes. It reached 256 in 94 games and 512 in 6, which the random player never did."
+        },
+        {
+          "h": "Protect empty squares"
+        },
+        {
+          "p": "Space is the real resource in Tile Fusion. Every swipe adds a tile, so a swipe that fuses nothing leaves you with one fewer empty square. We gave the corner player one extra rule: when both down and left are possible, pick the one that leaves more empty squares. That small change raised the average to 2,989 points over about 254 swipes, and the 512 tile appeared in 25 of the 200 games, four times as often as before."
+        },
+        {
+          "p": "You can do the same by eye. Before each swipe, glance at which direction produces fusions. If both of your favoured directions fuse, prefer the one that clears more tiles. If neither fuses, prefer the one that keeps the bottom row full, so the corner tile cannot move."
+        },
+        {
+          "h": "Build a chain along the edge"
+        },
+        {
+          "p": "Once a big tile sits in the corner, line up the next biggest ones beside it in falling order, for example 256, 128, 64, 32 along the bottom row. When a new 32 forms next to that 32, the whole row can collapse into the corner with a few left swipes. Avoid putting a small tile in the middle of the chain. If that happens, work it up to match its neighbours rather than swiping up to fix it."
+        },
+        {
+          "h": "Use undos wisely"
+        },
+        {
+          "p": "You have three undos per game. An undo puts the grid and the score back exactly as they were before the last swipe, and the game remembers only the three most recent swipes. That makes undos best for honest mistakes, such as a swipe up that dislodged your corner tile. They do not help you fish for a better random tile: the next tile is placed by the game's own random generator, and you only get three undos in the whole game. Save at least one for the late game, when a single bad swipe can end the run."
+        },
+        {
+          "h": "Reaching 2048 and beyond"
+        },
+        {
+          "p": "None of our simple test players reached 1024 or 2048 in 200 games each, which shows how much careful play the target needs. It takes many fusions in a row without letting the grid fill up. When you do get there, the game congratulates you and lets you keep playing for a higher score. Your unfinished game is saved on your device, so you can stop between sessions and pick it up later without losing the board."
+        },
+        {
+          "ul": [
+            "Pick one corner and keep your biggest tile there.",
+            "Swipe mostly in two directions; use the third rarely and the fourth almost never.",
+            "Choose the swipe that leaves more empty squares.",
+            "Line up big tiles in falling order along one edge.",
+            "Keep an undo for emergencies late in the game."
+          ]
+        }
+      ]
     }
   ]
 }
