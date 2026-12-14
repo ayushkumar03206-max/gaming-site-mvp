@@ -149,26 +149,61 @@
     }
     if (g.food) {
       var fx = ox + (g.food.x + 0.5) * cell, fy = oy + (g.food.y + 0.5) * cell;
-      ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(fx + cell * 0.06, fy + cell * 0.3, cell * 0.3, cell * 0.1, 0, 0, 6.283); ctx.fill();
-      ctx.fillStyle = '#ff4d6d'; ctx.beginPath(); ctx.arc(fx, fy, cell * 0.36, 0, 6.283); ctx.fill();
-      ctx.fillStyle = 'rgba(255,255,255,.45)'; ctx.beginPath(); ctx.arc(fx - cell * 0.12, fy - cell * 0.12, cell * 0.1, 0, 6.283); ctx.fill();
-      ctx.fillStyle = '#3ddc84'; ctx.fillRect(fx - 1, oy + g.food.y * cell + cell * 0.08, 2, cell * 0.2);
+      drawApple(fx, fy);
     }
     if (g.bonus) { var pulse = 0.38 + 0.06 * Math.sin(performance.now() / 120); ctx.fillStyle = g.bonus.ttl < 12 && Math.floor(performance.now() / 150) % 2 ? 'rgba(255,210,63,.4)' : '#ffd23f'; ctx.beginPath(); ctx.arc(ox + (g.bonus.x + 0.5) * cell, oy + (g.bonus.y + 0.5) * cell, cell * pulse, 0, 6.283); ctx.fill(); }
-    var n = g.body.length;
-    for (var i = n - 1; i >= 0; i--) {
+    var n = g.body.length, pts = [];
+    for (var i = 0; i < n; i++) {
       var c = g.body[i], px = c.x, py = c.y;
       if (prevBody && prevBody[i] && mode === 'play' && !K.reduceMotion) { px = prevBody[i].x + (c.x - prevBody[i].x) * tFrac; py = prevBody[i].y + (c.y - prevBody[i].y) * tFrac; if (Math.abs(c.x - prevBody[i].x) > 1 || Math.abs(c.y - prevBody[i].y) > 1) { px = c.x; py = c.y; } }
-      var shade = 1 - i / Math.max(n, 1) * 0.45;
-      ctx.fillStyle = i === 0 ? '#b6ff3b' : 'rgba(61,220,132,' + shade + ')';
-      var pad = i === 0 ? 0.06 : 0.12;
-      ctx.beginPath(); roundRect(ox + (px + pad) * cell, oy + (py + pad) * cell, cell * (1 - pad * 2), cell * (1 - pad * 2), cell * 0.28); ctx.fill();
-      if (i === 0) {
-        var d = S.DIRS[g.dir], ex = ox + (px + 0.5 + d.x * 0.18) * cell, ey = oy + (py + 0.5 + d.y * 0.18) * cell;
-        ctx.fillStyle = '#081210';
-        ctx.beginPath(); ctx.arc(ex + d.y * cell * 0.18, ey + d.x * cell * 0.18, cell * 0.08, 0, 6.283); ctx.arc(ex - d.y * cell * 0.18, ey - d.x * cell * 0.18, cell * 0.08, 0, 6.283); ctx.fill();
+      pts.push({ gx: px, gy: py, x: ox + (px + 0.5) * cell, y: oy + (py + 0.5) * cell });
+    }
+    drawTube(pts);
+    if (n) {
+      // head (2026-12-14, #13): glossy head with white eyes that look the way the snake is going
+      var h = pts[0], d = S.DIRS[g.dir], hg = ctx.createRadialGradient(h.x - cell * 0.14, h.y - cell * 0.16, cell * 0.05, h.x, h.y, cell * 0.5);
+      hg.addColorStop(0, '#eaffb0'); hg.addColorStop(0.45, '#b6ff3b'); hg.addColorStop(1, '#5fae12');
+      ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(h.x, h.y, cell * 0.47, 0, 6.283); ctx.fill();
+      var ex = h.x + d.x * cell * 0.14, ey = h.y + d.y * cell * 0.14;
+      for (var s = -1; s <= 1; s += 2) {
+        var cx = ex + d.y * cell * 0.19 * s, cy = ey + d.x * cell * 0.19 * s;
+        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(cx, cy, cell * 0.13, 0, 6.283); ctx.fill();
+        ctx.fillStyle = '#081210'; ctx.beginPath(); ctx.arc(cx + d.x * cell * 0.05, cy + d.y * cell * 0.05, cell * 0.07, 0, 6.283); ctx.fill();
       }
     }
+  }
+  // Snake body as one rounded tube (2026-12-14, #13): shadow, dark rim, body colour fading to the tail, top sheen.
+  // A jump across a wrap-around edge breaks the tube instead of drawing a line across the board.
+  function drawTube(pts) {
+    var n = pts.length; if (n < 2) return;
+    ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    var passes = [
+      { w: 0.8, dx: 0.06, dy: 0.12, col: function () { return 'rgba(0,0,0,.28)'; } },
+      { w: 0.8, dx: 0, dy: 0, col: function () { return '#0d5a34'; } },
+      { w: 0.64, dx: 0, dy: 0, col: function (t) { return 'rgb(' + Math.round(150 - 120 * t) + ',' + Math.round(235 - 60 * t) + ',' + Math.round(70 + 40 * t) + ')'; } },
+      { w: 0.18, dx: -0.06, dy: -0.12, col: function () { return 'rgba(255,255,255,.28)'; } }
+    ];
+    passes.forEach(function (p) {
+      ctx.lineWidth = cell * p.w;
+      for (var i = n - 1; i > 0; i--) {
+        var a = pts[i], b = pts[i - 1];
+        if (Math.abs(a.gx - b.gx) > 1.01 || Math.abs(a.gy - b.gy) > 1.01) continue;
+        ctx.strokeStyle = p.col(i / (n - 1));
+        ctx.beginPath(); ctx.moveTo(a.x + p.dx * cell, a.y + p.dy * cell); ctx.lineTo(b.x + p.dx * cell, b.y + p.dy * cell); ctx.stroke();
+      }
+    });
+    ctx.restore();
+  }
+  // Apple (2026-12-14, #13): shaded fruit with a stem, a leaf, a highlight and a soft ground shadow.
+  function drawApple(fx, fy) {
+    ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(fx + cell * 0.06, fy + cell * 0.32, cell * 0.3, cell * 0.1, 0, 0, 6.283); ctx.fill();
+    var ag = ctx.createRadialGradient(fx - cell * 0.12, fy - cell * 0.1, cell * 0.04, fx, fy, cell * 0.42);
+    ag.addColorStop(0, '#ff9fb0'); ag.addColorStop(0.45, '#ff2d55'); ag.addColorStop(1, '#a3102f');
+    ctx.fillStyle = ag; ctx.beginPath(); ctx.arc(fx, fy + cell * 0.03, cell * 0.37, 0, 6.283); ctx.fill();
+    ctx.strokeStyle = '#6b3a1f'; ctx.lineWidth = Math.max(1.5, cell * 0.07); ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(fx, fy - cell * 0.28); ctx.lineTo(fx + cell * 0.04, fy - cell * 0.44); ctx.stroke();
+    ctx.fillStyle = '#3ddc84'; ctx.beginPath(); ctx.ellipse(fx + cell * 0.16, fy - cell * 0.38, cell * 0.14, cell * 0.07, -0.5, 0, 6.283); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.beginPath(); ctx.ellipse(fx - cell * 0.13, fy - cell * 0.1, cell * 0.07, cell * 0.11, -0.5, 0, 6.283); ctx.fill();
   }
   function drawVs(size) {
     var tFrac = mode === 'play' ? Math.max(0, Math.min(1, acc * S.tickRateMatch(g))) : 1;
@@ -176,7 +211,7 @@
       ctx.fillStyle = 'rgba(238,240,255,.85)'; ctx.font = '800 ' + Math.round(cell * 1.2) + 'px system-ui, sans-serif'; ctx.textAlign = 'center';
       ctx.fillText('Get ready…', ox + size / 2, oy + size * 0.5);
     }
-    if (g.food) { ctx.fillStyle = '#ff4d6d'; ctx.beginPath(); ctx.arc(ox + (g.food.x + 0.5) * cell, oy + (g.food.y + 0.5) * cell, cell * 0.36, 0, 6.283); ctx.fill(); }
+    if (g.food) drawApple(ox + (g.food.x + 0.5) * cell, oy + (g.food.y + 0.5) * cell);
     g.snakes.forEach(function (s, p) {
       var n = s.body.length, prev = prevBodies && prevBodies[p];
       for (var i = n - 1; i >= 0; i--) {
