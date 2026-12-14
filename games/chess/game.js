@@ -16,6 +16,16 @@
     k: '<path class="ln" d="M22.5 11.6V6M20 8h5"/><path d="M22.5 25s4.5-7.5 3-10.5c0 0-1-2.5-3-2.5s-3 2.5-3 2.5c-1.5 3 3 10.5 3 10.5"/><path d="M11.5 37c5.5 3.5 15.5 3.5 21 0v-7s9-4.5 6-10.5c-4-6.5-13.5-3.5-16 4V27v-3.5c-3.5-7.5-13-10.5-16-4-3 6 5 10 5 10z"/><path class="ln" d="M11.5 30c5.5-3 15.5-3 21 0M11.5 33.5c5.5-3 15.5-3 21 0M11.5 37c5.5-3 15.5-3 21 0"/>'
   };
   function pieceHtml(t) { return '<svg class="pc" viewBox="0 0 45 45" aria-hidden="true">' + PIECE_SVG[t] + '</svg>'; }
+  // 2026-12-14 (#13): shared gradients for the pieces (ivory and ebony with a soft top light), defined once and
+  // used by game.css as fill: url(#glPcW) / url(#glPcB). Vector, so pieces stay sharp on high-DPI screens.
+  (function pieceGradients() {
+    var d = document.createElement('div');
+    d.innerHTML = '<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>' +
+      '<linearGradient id="glPcW" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#f6efe2"/><stop offset="1" stop-color="#d9ccb6"/></linearGradient>' +
+      '<linearGradient id="glPcB" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#5a5048"/><stop offset=".45" stop-color="#2c2723"/><stop offset="1" stop-color="#141110"/></linearGradient>' +
+      '</defs></svg>';
+    document.body.appendChild(d.firstChild);
+  })();
   var NAMES = { k: 'king', q: 'queen', r: 'rook', b: 'bishop', n: 'knight', p: 'pawn' };
   var opp = K.load('gl_chess_opp', 'ai'), level = K.load('gl_chess_level', 2), human = K.load('gl_chess_color', 'w');
   var g = null, mode = 'title', sel = null, targets = [], lastMove = null, flipped = false, aiTimer = null, pendingPromo = null, focusSq = 'e2', resigned = null;

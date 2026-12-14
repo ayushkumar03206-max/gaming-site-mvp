@@ -5,26 +5,40 @@ body { overflow: auto; }
 .status { flex: 1; margin: 0; font-weight: 800; }
 .layout { display: flex; gap: 12px; align-items: flex-start; flex-wrap: wrap; justify-content: center; }
 /* board (2026-12-01): classic wood squares in a dark frame, coordinates on the edges, drawn pieces with soft shadows */
-.board { width: var(--size); height: var(--size); display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr);
-  border-radius: 6px; overflow: hidden; border: 0; outline: calc(var(--size) / 70) solid #2a1d14;
-  box-shadow: 0 0 0 calc(var(--size) / 70 + 2px) #6b4a2f, 0 18px 40px rgba(0, 0, 0, .55); margin: calc(var(--size) / 70 + 2px); }
+.board { position: relative; width: var(--size); height: var(--size); display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr);
+  border-radius: 6px; overflow: hidden; border: 0; outline: calc(var(--size) / 70) solid #3a271a;
+  /* 2026-12-14 (#13): layered walnut frame with a thin gold inlay and a soft warm glow */
+  box-shadow: 0 0 0 calc(var(--size) / 70 + 2px) #c9a46c, 0 0 0 calc(var(--size) / 70 + 5px) #4a3221, 0 20px 44px rgba(0, 0, 0, .6), 0 0 70px rgba(255, 210, 63, .07);
+  margin: calc(var(--size) / 70 + 6px); }
+.board::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; box-shadow: inset 0 0 calc(var(--size) / 22) rgba(40, 22, 8, .35); }
 .sq { position: relative; border: 0; padding: 0; font-size: calc(var(--size) / 10); line-height: 1; display: grid; place-items: center; font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", "DejaVu Sans", system-ui, sans-serif; }
-.sq.light { background: #ecd9b8; --co: #9b6d47; } .sq.dark { background: #a97a52; --co: #f3e3c6; }
-.sq.light, .sq.dark { background-image: linear-gradient(135deg, rgba(255, 255, 255, .07), rgba(0, 0, 0, .05)); }
+.sq.light { background-color: #eedcbb; --co: #8f623d; } .sq.dark { background-color: #a8774e; --co: #f6e7cb; }
+/* wood grain: static gradients only (no per-frame cost); three offsets so neighbouring squares don't look stamped */
+.sq.light { background-image: linear-gradient(135deg, rgba(255, 255, 255, .16), rgba(120, 80, 40, .06)),
+  repeating-linear-gradient(97deg, rgba(160, 110, 60, .07) 0 1px, transparent 1px 6px, rgba(255, 255, 255, .06) 6px 8px, transparent 8px 13px); }
+.sq.dark { background-image: linear-gradient(135deg, rgba(255, 230, 190, .10), rgba(40, 20, 5, .12)),
+  repeating-linear-gradient(97deg, rgba(70, 40, 15, .10) 0 1px, transparent 1px 5px, rgba(255, 220, 170, .06) 5px 7px, transparent 7px 12px); }
+.sq:nth-child(3n+1) { background-position: 0 0, 4px 0; } .sq:nth-child(3n+2) { background-position: 0 0, 9px 0; }
 .pc { width: 86%; height: 86%; overflow: visible; filter: drop-shadow(0 calc(var(--size) / 220) calc(var(--size) / 200) rgba(0, 0, 0, .45)); pointer-events: none; }
 .pc path, .pc circle { stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
 .pc .ln { fill: none !important; }
-.sq.w .pc { fill: #fbf8f2; stroke: #25201b; }
+.sq.w .pc { fill: #fbf8f2; fill: url(#glPcW) #fbf8f2; stroke: #25201b; }
 .sq.w .pc .ln { stroke: #25201b; }
-.sq.b .pc { fill: #2a2622; stroke: #0d0b09; }
+.sq.b .pc { fill: #2a2622; fill: url(#glPcB) #2a2622; stroke: #0d0b09; }
 .sq.b .pc .ln, .sq.b .pc .eye { stroke: #d8cfc2; }
 .sq.b .pc .eye { fill: #d8cfc2; }
 .sq.w .pc .eye { fill: #25201b; }
-.sq.last { box-shadow: inset 0 0 0 100px rgba(205, 210, 60, .45); }
-.sq.sel { box-shadow: inset 0 0 0 100px rgba(120, 170, 70, .55); }
+.sq.last { box-shadow: inset 0 0 0 100px rgba(255, 206, 70, .36); }
+.sq.sel { box-shadow: inset 0 0 0 calc(var(--size) / 160 + 1px) rgba(255, 246, 190, .95), inset 0 0 0 100px rgba(110, 170, 70, .5); }
 .sq.check { background-image: radial-gradient(circle, #ff3b3b 0, rgba(230, 20, 20, .75) 30%, rgba(169, 0, 0, 0) 75%); }
-.sq.tgt::after { content: ""; position: absolute; width: 30%; height: 30%; border-radius: 50%; background: rgba(30, 25, 15, .32); }
-.sq.tgt.cap::after { width: 92%; height: 92%; background: transparent; border: calc(var(--size) / 90) solid rgba(30, 25, 15, .32); box-sizing: border-box; }
+.sq.tgt::after { content: ""; position: absolute; width: 32%; height: 32%; border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, rgba(60, 80, 40, .55), rgba(25, 35, 15, .45) 70%); box-shadow: 0 0 0 2px rgba(255, 255, 255, .18); }
+.sq.tgt.cap::after { width: 90%; height: 90%; background: transparent; box-shadow: none; border: calc(var(--size) / 80) solid rgba(40, 60, 25, .5); box-sizing: border-box; }
+@media (hover: hover) { .sq.tgt:hover { box-shadow: inset 0 0 0 100px rgba(110, 170, 70, .32); } }
+/* a piece that has just landed settles into place (only the moved piece is re-created, so only it animates) */
+.sq.last .pc { animation: pcLand .2s ease-out; }
+@keyframes pcLand { from { transform: translateY(-6%) scale(1.08); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .sq.last .pc { animation: none; } }
 .sq[data-rank]::before, .sq[data-file]::after { position: absolute; font-size: max(9px, calc(var(--size) / 48)); font-weight: 800; color: var(--co); font-family: system-ui, sans-serif; line-height: 1; pointer-events: none; }
 .sq[data-rank]::before { content: attr(data-rank); left: 4%; top: 4%; }
 .sq[data-file]::after { content: attr(data-file); right: 5%; bottom: 4%; }
