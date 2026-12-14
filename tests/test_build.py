@@ -198,6 +198,16 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(sm.count("<url>"), sm.count(f"<lastmod>{newest}</lastmod>"))
         self.assertTrue(re.fullmatch(r"\d{4}-\d{2}-\d{2}", newest))
 
+    def test_game_pages_share_a_png_image(self):
+        import json, re
+        games = [g for g in json.loads((ROOT / "data" / "games.json").read_text(encoding="utf-8"))["games"] if g.get("status") == "published"]
+        for g in games:
+            if not (ROOT / g["source_dir"] / "og.png").exists():
+                continue
+            html = self.read(f"games/{g['slug']}/index.html")
+            m = re.search(r'<meta property="og:image" content="([^"]+)"', html)
+            self.assertTrue(m and m.group(1).endswith(f"/play/{g['slug']}/og.png"), g["slug"])
+
     def test_homepage_shows_each_game_card_once(self):
         import re
         home = self.read("index.html")

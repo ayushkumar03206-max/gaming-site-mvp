@@ -548,7 +548,9 @@ def build_game_pages(ctx: Ctx) -> None:
 {section("You might also like", grid(ctx, related, root, "More games are on the way."), "", root + "games/index.html")}"""
         page(ctx, f"games/{slug}/index.html", f"{g['title']}: play free online", g["short_description"], "games", body,
              extra_head=f'<script type="application/ld+json">{json.dumps(ld)}</script>',
-             extra_js=f'<script src="{root}assets/player.js"></script>', og_image=f"play/{slug}/{g['thumbnail']}")
+             extra_js=f'<script src="{root}assets/player.js"></script>',
+             # PNG share image made by tools/make-og.js (social sites don't preview SVG); thumbnail as fallback
+             og_image=f"play/{slug}/og.png" if (ROOT / g["source_dir"] / "og.png").exists() else f"play/{slug}/{g['thumbnail']}")
 
 
 def build_search(ctx: Ctx) -> None:
