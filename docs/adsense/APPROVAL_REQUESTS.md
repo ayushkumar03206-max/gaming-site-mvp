@@ -5,7 +5,7 @@ Changes: category guides, noindex for search + 3 single-game categories, new /up
 
 ## #6 Deploy mobile touch-target fixes (bugs #3–#6) — APPROVED & DEPLOYED 2026-12-12 (owner: "Haan, live karo"; commit e28272c; AdSense code and ads.txt verified unchanged on live site)
 
-## #7 Deploy Guides section + 2 articles (commits 1c8ef99, 2bda91d) — PENDING owner approval
+## #7 Deploy Guides section, 4 articles and the premium Chess board — APPROVED & DEPLOYED 2026-12-14 (owner: "Haan, live karo"; main fast-forwarded to 45e8540; live check: /guides/ and article pages 200, sitemap has 5 guide URLs, AdSense client and ads.txt unchanged on all checked pages)
 
 ## #2 Publish owner identity on About page — PENDING
 Proposal: one line, e.g. "Gridlight Arcade is made by Ayush Kumar (Brand Banao), India." Reason: AdSense/Google quality reviewers look for who is responsible for a site. Risk: personal name becomes public.
