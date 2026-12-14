@@ -38,3 +38,8 @@ Next: board upgrades for the remaining 13 games; PNG share images; Lighthouse ru
 Done: #13 boards 3–5, CSS only, no rule/control change. Tic Tac Toe: lit glass board, neon-tube X and O drawn in CSS (cell text kept for screen readers/tests), gold winning cells. Tile Fusion: glass tray, inset wells, glossy bevelled tiles (colour still from game.js). Chroma Shift: framed tray, glossy candy tiles (.cN now set background-color so the gloss layer survives). Screenshots (not committed): docs/adsense/reports/boards/before/, after/.
 Tests: 40 Python OK, 120/120 JS, build OK, check_site OK (45 pages), AdSense tag 42/42, ads.txt unchanged. e2e on local build: kit-games Tic Tac Toe + Tile Fusion 6/6 (desktop, mobile, narrow), Chroma Shift 2/2, all games load 3/3. A run over all e2e files at once hung with no output after 14 min and was stopped; per-file runs pass.
 Next: canvas-game boards (Bubble Shooter, Brick Breaker, Snake Arena, ...), PNG share images, Lighthouse.
+
+## 2026-12-14 (night)
+Done: #13 boards 6–7 (drawing code only, no rule/control change). Snake Arena (e6b2e22): one rounded tube body with shadow/rim/fade/sheen that breaks at wrap edges, glossy head with eyes facing the move, shaded apple with stem and leaf (also 2-player). Space Shooter (29e3204): nebula clouds, engine glow + shaded hull + glass cockpit, enemy aura/top light/glowing core, shots with halo and hot core.
+Tests: 120/120 JS; e2e on local build: snake kit-games 3/3, snake 2-player 2/2, snake replay 1/1, space-shooter kit-games 3/3. share.e2e.js hung again when run with others; stopped.
+Next: Highway Rush cars, then the other Dec-1 boards; PNG share images; Lighthouse.
