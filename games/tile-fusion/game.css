@@ -22,4 +22,12 @@ body { overflow: auto; }
 @keyframes pop { from { transform: scale(.4); opacity: .4; } }
 @keyframes merge { 50% { transform: scale(1.14); } }
 @media (prefers-reduced-motion: reduce) { .cell.pop, .cell.merge { animation: none; } }
+/* premium board (#13, 2026-12-14): lit glass tray, inset wells, glossy bevelled tiles (colour still comes from game.js) */
+.board { background: radial-gradient(120% 80% at 50% 0%, rgba(122, 162, 255, .18), transparent 60%), linear-gradient(160deg, #1b2152, #10132f 60%, #0c0f26); border: 1px solid #3d4699;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .55), 0 0 36px rgba(122, 162, 255, .16), inset 0 1px 0 rgba(255, 255, 255, .14), inset 0 -3px 0 rgba(0, 0, 0, .35); }
+.cell { position: relative; background: radial-gradient(90% 70% at 50% 30%, #1d2350, #141938 85%); box-shadow: inset 0 3px 8px rgba(0, 0, 0, .55), inset 0 -1px 0 rgba(255, 255, 255, .06); }
+.cell:not(:empty) { text-shadow: 0 2px 0 rgba(0, 0, 0, .28), 0 0 12px rgba(255, 255, 255, .25); }
+.cell:not(:empty)::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .24), rgba(255, 255, 255, 0) 46%, rgba(0, 0, 0, .14));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), inset 0 -4px 0 rgba(0, 0, 0, .22), 0 4px 8px rgba(0, 0, 0, .35); }
 .hint { width: var(--size); margin: 0; color: var(--muted); font-size: .85rem; text-align: center; }

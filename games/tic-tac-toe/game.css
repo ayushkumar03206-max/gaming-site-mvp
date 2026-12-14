@@ -21,4 +21,19 @@ body { overflow: auto; }
 .cell.win { background: linear-gradient(180deg, #1f4a32, #2a5c3e); animation: pulse .8s ease-in-out 2; }
 @keyframes pulse { 50% { transform: scale(1.06); } }
 @media (prefers-reduced-motion: reduce) { .cell.win { animation: none; } }
+/* premium board (#13, 2026-12-14): glass slab with a lit rim, and neon-tube marks drawn in CSS.
+   The cell keeps its X / O text for screen readers and tests; only its colour is hidden. */
+.board { position: relative; background: radial-gradient(120% 80% at 50% 0%, rgba(122, 125, 255, .22), transparent 60%), linear-gradient(160deg, #2a3170, #161a40 60%, #11143a); border: 1px solid #4a52a8;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .55), 0 0 40px rgba(122, 125, 255, .18), inset 0 1px 0 rgba(255, 255, 255, .18), inset 0 -3px 0 rgba(0, 0, 0, .35); }
+.cell { position: relative; overflow: hidden; background: radial-gradient(90% 70% at 50% 30%, #1a2050, #0e1230 80%); box-shadow: inset 0 4px 10px rgba(0, 0, 0, .6), inset 0 -1px 0 rgba(255, 255, 255, .08), inset 0 0 0 1px rgba(140, 150, 255, .08); }
+.cell.x, .cell.o { color: transparent; text-shadow: none; }
+.cell.x::before, .cell.x::after { content: ""; position: absolute; left: 50%; top: 50%; width: 62%; height: 13%; border-radius: 999px;
+  background: linear-gradient(180deg, #eaffff, var(--x) 45%, #0aa7b8); box-shadow: 0 0 10px var(--x), 0 0 24px rgba(41, 240, 255, .55); animation: ttt-in .22s cubic-bezier(.2, 1.5, .4, 1) both; }
+.cell.x::before { transform: translate(-50%, -50%) rotate(45deg); }
+.cell.x::after { transform: translate(-50%, -50%) rotate(-45deg); }
+.cell.o::before { content: ""; position: absolute; left: 50%; top: 50%; width: 52%; height: 52%; border-radius: 50%; transform: translate(-50%, -50%);
+  border: calc(var(--size) * .032) solid var(--o); box-shadow: 0 0 10px var(--o), 0 0 24px rgba(255, 63, 180, .5), inset 0 0 10px rgba(255, 63, 180, .6); animation: ttt-in .22s cubic-bezier(.2, 1.5, .4, 1) both; }
+@keyframes ttt-in { from { opacity: 0; scale: .4; } }
+.cell.win { background: radial-gradient(90% 70% at 50% 30%, #3b3410, #1d1a08 85%); box-shadow: inset 0 0 0 2px rgba(255, 210, 63, .85), 0 0 18px rgba(255, 210, 63, .45); }
+@media (prefers-reduced-motion: reduce) { .cell.x::before, .cell.x::after, .cell.o::before { animation: none; } }
 .opp-off { margin: 0; color: #ff8fa3; font-weight: 700; text-align: center; max-width: 420px; }
