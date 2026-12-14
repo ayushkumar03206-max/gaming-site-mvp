@@ -148,10 +148,20 @@
     var w = LW * 0.58, h = CL * 0.82, x = cx - w / 2, y = cy - h / 2;
     ctx.save();
     ctx.fillStyle = 'rgba(0,0,0,.35)'; rr(x + 3, y + 5, w, h, w * 0.25); ctx.fill();
+    // premium look (2026-12-14, #13): same size; dark tyres, side shading, roof highlight and tinted glass with a glint
+    ctx.fillStyle = '#111318';
+    [0.16, 0.74].forEach(function (f) { ctx.fillRect(x - 2, y + h * f, 3, h * 0.14); ctx.fillRect(x + w - 1, y + h * f, 3, h * 0.14); });
     ctx.fillStyle = color; rr(x, y, w, h, w * 0.25); ctx.fill();
-    ctx.fillStyle = 'rgba(20,28,45,.85)';
+    var sg = ctx.createLinearGradient(x, 0, x + w, 0);
+    sg.addColorStop(0, 'rgba(0,0,0,.28)'); sg.addColorStop(0.22, 'rgba(255,255,255,.12)'); sg.addColorStop(0.5, 'rgba(255,255,255,.2)'); sg.addColorStop(0.78, 'rgba(255,255,255,.06)'); sg.addColorStop(1, 'rgba(0,0,0,.32)');
+    ctx.fillStyle = sg; rr(x, y, w, h, w * 0.25); ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 1; rr(x + 0.5, y + 0.5, w - 1, h - 1, w * 0.25); ctx.stroke();
+    var gl = ctx.createLinearGradient(0, y, 0, y + h); gl.addColorStop(0, '#2c3a5e'); gl.addColorStop(1, '#10162a');
+    ctx.fillStyle = gl;
     rr(x + w * 0.14, y + h * (isPlayer ? 0.2 : 0.58), w * 0.72, h * 0.2, 4); ctx.fill();
     rr(x + w * 0.16, y + h * (isPlayer ? 0.62 : 0.2), w * 0.68, h * 0.14, 4); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.22)';
+    ctx.fillRect(x + w * 0.2, y + h * (isPlayer ? 0.22 : 0.6), w * 0.18, h * 0.04);
     ctx.fillStyle = isPlayer ? '#fff6c2' : '#ff4d4d';
     ctx.fillRect(x + w * 0.1, isPlayer ? y + 2 : y + h - 5, w * 0.18, 3); ctx.fillRect(x + w * 0.72, isPlayer ? y + 2 : y + h - 5, w * 0.18, 3);
     if (isPlayer) { ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillRect(cx - 2, y + h * 0.42, 4, h * 0.16); }
