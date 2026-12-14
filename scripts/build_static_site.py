@@ -368,9 +368,13 @@ def build_home(ctx: Ctx) -> None:
     root = ""
     feat = [g for g in ctx.games if g.get("featured")] or ctx.games[:1]
     hero_game = feat[0] if feat else None
-    trending = [g for g in ctx.games if g.get("curated_trending")]
-    new = [g for g in ctx.games if ctx.is_new(g)]
-    recent = sorted(ctx.games, key=lambda g: g.get("date_added", ""), reverse=True)[:8]
+    # Each game card appears once on the homepage: a later section skips games an earlier one already shows.
+    shown = {g["slug"] for g in feat}
+    trending = [g for g in ctx.games if g.get("curated_trending") and g["slug"] not in shown]
+    shown |= {g["slug"] for g in trending}
+    new = [g for g in ctx.games if ctx.is_new(g) and g["slug"] not in shown]
+    shown |= {g["slug"] for g in new}
+    recent = [g for g in sorted(ctx.games, key=lambda g: g.get("date_added", ""), reverse=True) if g["slug"] not in shown][:8]
 
     hero = ""
     if hero_game:
@@ -407,7 +411,7 @@ def build_home(ctx: Ctx) -> None:
     body += section("Popular with you",
                     '<div class="grid" data-popular data-empty="Play a few games and your most-played will show up here. This list lives only on your device."></div>',
                     "Based only on games you've played on this device.", "", "popular")
-    body += section("Recently added", grid(ctx, recent, root), "", "games/index.html", "recent")
+    body += section("Recently added", grid(ctx, recent, root, "Every game we have is already shown above."), "", "games/index.html", "recent")
     body += about
     ld = {"@context": "https://schema.org", "@type": "WebSite", "name": ctx.site["name"], "url": ctx.url("index.html"),
           "potentialAction": {"@type": "SearchAction", "target": ctx.url("search/index.html") + "?q={search_term_string}",
@@ -851,7 +855,12 @@ def build_redirects(ctx: Ctx) -> None:
 
 
 def build_meta(ctx: Ctx) -> None:
-    urls = "".join(f"<url><loc>{e(ctx.url(p))}</loc></url>" for p in sorted(ctx.pages))
+    # <lastmod> = date of the newest entry in the public update log (data/changelog.json). Every site
+    # update listed there regenerates all pages (shared nav/footer), so it is a real change date, not the build date.
+    entries = load("changelog.json").get("entries", [])
+    last = max((x[0] for x in entries), default="")
+    lm = f"<lastmod>{e(last)}</lastmod>" if re.fullmatch(r"\d{4}-\d{2}-\d{2}", last) else ""
+    urls = "".join(f"<url><loc>{e(ctx.url(p))}</loc>{lm}</url>" for p in sorted(ctx.pages))
     (ctx.out / "sitemap.xml").write_text(
         f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n',
         encoding="utf-8")

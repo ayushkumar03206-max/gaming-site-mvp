@@ -28,3 +28,8 @@ Done:
 Not done: Wayblocker board (#13 next); #11b homepage dedupe + sitemap `<lastmod>`; PNG share images; Lighthouse run; optional 5th article (Car Parking).
 Waiting on owner: #7 owner name on About, #10 EEA consent (CMP) in the AdSense account, domain email; approval to merge this branch to main.
 Next: #11b homepage + `<lastmod>`, and Wayblocker board upgrade.
+
+## 2026-12-14 (afternoon, owner asked to keep working)
+Done: #13 Wayblocker board (game 2 of 15) — CSS only in games/pathforge/game.css: lit glass board slab with bevelled rim, raised glass tiles with top sheen and drop shadow, striped finish rows, metal wall pegs, ringed pawns. No rule/control/AI change. Screenshots (not committed): docs/adsense/reports/boards/wb-before/, wb-after/. #11b: homepage shows each game card once below the hero; sitemap `<lastmod>` from the newest changelog date. Updates page entry. 2 new tests.
+Tests: 40 Python OK, 120/120 JS, build OK, `check_site: OK (45 pages)`, AdSense tag on 42/42 pages, ads.txt unchanged. Wayblocker e2e (local build): 12/14 in the full run; the 2 failures (local 2 players, tray drag-and-drop) both passed when re-run alone — load flake like bug #8.
+Next: board upgrades for the remaining 13 games; PNG share images; Lighthouse run.

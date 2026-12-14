@@ -190,6 +190,22 @@ class BuildTests(unittest.TestCase):
         self.assertIn("/games/wayblocker/", sm)
         self.assertNotIn("404", sm)
 
+    def test_sitemap_lastmod_is_newest_update_date(self):
+        import json, re
+        sm = self.read("sitemap.xml")
+        entries = json.loads((ROOT / "data" / "changelog.json").read_text(encoding="utf-8"))["entries"]
+        newest = max(x[0] for x in entries)
+        self.assertEqual(sm.count("<url>"), sm.count(f"<lastmod>{newest}</lastmod>"))
+        self.assertTrue(re.fullmatch(r"\d{4}-\d{2}-\d{2}", newest))
+
+    def test_homepage_shows_each_game_card_once(self):
+        import re
+        home = self.read("index.html")
+        main = home.split('<section class="section', 1)[1]  # skip the hero, which spotlights one game
+        links = re.findall(r'<h3><a href="games/([a-z0-9-]+)/index.html"', main)
+        self.assertTrue(links)
+        self.assertEqual(len(links), len(set(links)), f"repeated cards: {links}")
+
 
 if __name__ == "__main__":
     unittest.main()
