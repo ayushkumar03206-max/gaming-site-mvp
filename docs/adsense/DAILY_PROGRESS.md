@@ -43,3 +43,8 @@ Next: canvas-game boards (Bubble Shooter, Brick Breaker, Snake Arena, ...), PNG 
 Done: #13 boards 6–7 (drawing code only, no rule/control change). Snake Arena (e6b2e22): one rounded tube body with shadow/rim/fade/sheen that breaks at wrap edges, glossy head with eyes facing the move, shaded apple with stem and leaf (also 2-player). Space Shooter (29e3204): nebula clouds, engine glow + shaded hull + glass cockpit, enemy aura/top light/glowing core, shots with halo and hot core.
 Tests: 120/120 JS; e2e on local build: snake kit-games 3/3, snake 2-player 2/2, snake replay 1/1, space-shooter kit-games 3/3. share.e2e.js hung again when run with others; stopped.
 Next: Highway Rush cars, then the other Dec-1 boards; PNG share images; Lighthouse.
+
+## 2026-12-14 (late)
+Done: Highway Rush cars (63e5083, board 8 of 15). PNG share images for all 15 games (9010c05): tools/make-og.js -> <game>/og.png 1200x630, used as og:image on game pages; test added.
+Speed/a11y check (local build, phone 390x800, ad scripts blocked so only our own files are measured): home 82 KB / 7 requests / LCP 1.4 s; Chess page 75 KB / LCP 0.75 s; Chess guide 61 KB / LCP 0.47 s; Puzzle category 63 KB / LCP 0.35 s. All: lang=en, one h1, meta description, viewport, 0 images without alt. 'Links without a name' found were only the card thumbnail links, which are aria-hidden with tabindex -1 (the title link next to them is the real link) — not an issue. Real Lighthouse on the live site with ads still to do.
+Next: remaining Dec-1 boards (Brick Breaker, Bubble Shooter, Fruit Slice, Tower Builder, Car Parking, Rush Arena) if worth it; final audit #12.
