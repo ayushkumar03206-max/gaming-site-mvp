@@ -583,6 +583,9 @@ def build_info_pages(ctx: Ctx) -> None:
     text_page(ctx, "about", "About us", f"Who runs {s['name']} and how we build games.", f"""
 <p class="lead">{e(s['name'])} is an independent home for original browser games.</p>
 <p>We design and code every game ourselves using open web technology (HTML5, CSS and JavaScript), so games start instantly and work on phones, tablets and computers without installs or plug-ins.</p>
+<h2>Who runs this site</h2>
+<p>I'm Ayush Kumar, founder of Brand Banao, and I run {e(s['name'])}. Brand Banao is a coaching and consultancy business that also works as an agency. {e(s['name'])} is a separate project: a place for free, original browser games.</p>
+<p>To reach me, email {mail}.</p>
 <h2>What we believe</h2>
 <ul><li><strong>Honest presentation.</strong> No invented play counts, ratings or reviews.</li>
 <li><strong>Rights first.</strong> Every game passes a recorded rights review before it is published. See <a href="../licensing/index.html">Game licensing</a>.</li>

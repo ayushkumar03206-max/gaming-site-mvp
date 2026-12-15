@@ -208,6 +208,16 @@ class BuildTests(unittest.TestCase):
             m = re.search(r'<meta property="og:image" content="([^"]+)"', html)
             self.assertTrue(m and m.group(1).endswith(f"/play/{g['slug']}/og.png"), g["slug"])
 
+    def test_about_names_owner_without_phone_number(self):
+        import re
+        about = self.read("about/index.html")
+        self.assertIn("Ayush Kumar", about)
+        self.assertIn("Brand Banao", about)
+        for p in self.out.rglob("*.html"):
+            html = p.read_text(encoding="utf-8")
+            self.assertNotIn("tel:", html, str(p))
+            self.assertIsNone(re.search(r"\+91[\s-]?\d", html), str(p))
+
     def test_heading_levels_are_not_skipped(self):
         import re
         pages = [p for p in self.out.rglob("index.html") if "play" not in p.relative_to(self.out).parts]
