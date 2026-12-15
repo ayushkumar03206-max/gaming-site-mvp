@@ -18,7 +18,7 @@
 | AdSense code | Auto ads script on every site page and ads.txt `google.com, pub-8005198757488209, DIRECT, f08c47fec0942fa0` unchanged throughout. |
 
 ### Open risks (why B, not A)
-1. **Owner identity** (APPROVAL #2): About does not name the person or business behind the site. Reviewers look for this.
+1. **Owner identity** (APPROVAL #2): RESOLVED 2026-12-15. About names Ayush Kumar, founder of Brand Banao, with a contact email and links.
 2. **Contact email** (APPROVAL #4): a personal Gmail is shown; a domain address is a stronger trust signal.
 3. **EEA/UK consent** (APPROVAL #5): the Privacy page says Google's consent message is used; this is not confirmed in the AdSense account. If it is not published, that sentence is wrong and EEA/UK personalised ads need it.
 4. **Recrawl time**: most improvements went live on 2026-12-11 … 2026-12-14; Google must recrawl them before a review sees them.

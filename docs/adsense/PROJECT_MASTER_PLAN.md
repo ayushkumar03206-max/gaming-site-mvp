@@ -12,13 +12,13 @@ Rejection: Low value content (27 Nov 2026). Target: resubmit when FINAL_READINES
 | 4 | Public Updates page (real change history) — "ongoing curation" signal | DONE 2026-12-11 |
 | 5 | About: how games are built/tested | DONE 2026-12-11 |
 | 6 | Owner approval → merge branch to main (deploy) | DONE 2026-12-11 (deployed, merge 33b9a8b) |
-| 7 | About: name the real person/business behind the site | WAITING (APPROVAL_REQUESTS #2) |
+| 7 | About: name the real person/business behind the site | DONE 2026-12-15 (live, 40ef48e) |
 | 8 | Game-by-game content review + code-verified "How it works" section on all 15 games; drop "Online play not available yet" | DONE 2026-12-11 (GAME_AUDIT_REPORT) |
 | 9 | Original articles (4–6): e.g. "How the Chess AI picks a move", "Why every Highway Rush gap is reachable", "Wayblocker beginner strategy" — written from the actual code | DONE 2026-12-15: 6 articles; the first 4 are live, Car Parking driving guide and Bubble Shooter strategy guide are on the branch (Chess AI, Highway Rush — 1c8ef99; Wayblocker beginner strategy, Tile Fusion strategy guide — 62eddbb) |
 | 10 | Verify consent: EEA/UK ads need a Google-certified CMP (AdSense Privacy & messaging is one). Confirm site uses it, not only consent.js | TODO |
 | 11 | Live checks: console errors on all 15 games DONE (0 errors); page weight/LCP/a11y basics on local build DONE 2026-12-14 (61–82 KB, LCP 0.35–1.4 s); live speed with ad script measured 2026-12-15 (LCP 1.1–2.7 s, CLS 0); official PageSpeed score still TODO (tool unavailable) | PARTIAL |
 | 11b | Homepage: remove repeated cards (Wayblocker 3×), short original intro; sitemap `<lastmod>` | DONE 2026-12-14 (each game card once below the hero; lastmod = newest changelog date; tests added). Intro: existing hero + About band kept |
-| 12 | Final audit → FINAL_READINESS_REPORT.md (A/B/C) | DRAFT 2026-12-14: B (ready with identified risks), do not submit until owner items #2/#4/#5 are done and ~7+ days of recrawl. Re-check before submission |
+| 12 | Final audit → FINAL_READINESS_REPORT.md (A/B/C) | DRAFT 2026-12-14: B (ready with identified risks), do not submit until owner items #4/#5 are done (#2 done 2026-12-15) and ~7+ days of recrawl. Re-check before submission |
 | 13 | High-quality game boards (owner request 2026-12-13) | DONE 2026-12-14, extended 2026-12-15: upgraded 9 (Chess, Wayblocker, Tic Tac Toe, Tile Fusion, Chroma Shift, Snake Arena, Space Shooter, Highway Rush, Bubble Shooter). Reviewed from screenshots and kept as is (already got the 2026-12-01 board pass): Memory Match, Brick Breaker, Fruit Slice, Tower Builder, Car Parking, Rush Arena. PNG share images for all 15 DONE |
 
 ## Resume instructions
