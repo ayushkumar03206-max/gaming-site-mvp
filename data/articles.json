@@ -304,6 +304,164 @@
           ]
         }
       ]
+    },
+    {
+      "slug": "car-parking-driving-guide",
+      "title": "Car Parking driving guide: braking, turning and three stars",
+      "description": "How the car in Car Parking Challenge brakes, turns and scores, why all nine levels can be parked nose first, and how to turn a clean park into three stars.",
+      "game": "car-parking",
+      "published": "2026-12-15",
+      "blocks": [
+        {
+          "p": "Car Parking Challenge asks for one thing: put the car in the green bay and stop, without touching anything. That comes down to judging how far the car rolls and how wide it swings. Both follow fixed rules, so they can be learned. The figures below come from running the game's own driving code, with distances given in car lengths so you can judge them on any screen."
+        },
+        {
+          "h": "Stop with the brake, not by letting go"
+        },
+        {
+          "p": "The car is quick. From a standstill it reaches full speed in just under a second, in about one car length. Stopping is the harder part. If you release the pedal at full speed, the car coasts for about three and a half car lengths and takes more than three seconds to stop. If you brake instead, it stops in less than half a car length."
+        },
+        {
+          "p": "On a keyboard, Space is the brake. On a phone there is no separate brake button, and you do not need one: pressing the opposite pedal while the car is rolling brakes exactly as hard. Press R on the touch pad while moving forward and the car stops first, then starts to reverse if you keep holding."
+        },
+        {
+          "p": "Speed matters as well. From half speed the same coasting roll is under one car length, so lifting off early becomes a gentle and predictable way to finish the last part of a park."
+        },
+        {
+          "h": "How the car turns"
+        },
+        {
+          "p": "At full steering the middle of the car follows a circle less than two car lengths across. That is tight enough to turn round almost anywhere open. The size of the circle is the same at any speed, but the car must be rolling to turn at all."
+        },
+        {
+          "p": "Two details are easy to miss. First, the steering is not instant. It takes about a third of a second to swing over to nearly full lock and the same time to straighten. At full speed the car covers most of its own length in that time, so start turning, and start straightening, a little before it feels necessary. Second, this car pivots around its middle, so on a tight turn the outer back corner swings out as far as the outer front one. When you pull away beside a parked car or a barrier, roll forward a little before you add full steering."
+        },
+        {
+          "h": "What counts as parked"
+        },
+        {
+          "p": "The game checks all four corners of your car, not its centre. On the easy levels you have a gap of roughly a quarter of the car's width on each side when you are centred. On the hard levels that shrinks to about a fifth. You also have to be almost completely still. A green ring then fills around the car, and if you roll or a corner leaves the bay before it closes, the ring starts again from zero."
+        },
+        {
+          "p": "So the last move should be a firm stop, not a slow drift. If the bay glows green, every corner is inside and the angle is good: brake and keep your hands off the steering."
+        },
+        {
+          "h": "You never have to reverse"
+        },
+        {
+          "p": "Two levels are called Back it in and Reverse parallel, which sounds as if you must reverse into the bay. You do not. A car may face either way along the bay, and the game never checks which gear you used. To test this, we wrote a small search program that drives the real game code and may only go forward, steer, coast and brake. It parked cleanly on all nine levels, and inside the three-star time on every one."
+        },
+        {
+          "p": "The parallel levels show why. The marked bay is short, but the space between the two parked cars is more than two and a half car lengths, so there is room to slide in at a shallow angle and straighten up. On Back it in you start facing away from the bay, with enough open tarmac to make a half circle and drive in nose first."
+        },
+        {
+          "p": "This is worth knowing because reverse is slow: its top speed is less than half of the forward one. Use it to fix a crooked approach, or because you enjoy doing it properly. If you are chasing stars, look for a forward line first."
+        },
+        {
+          "h": "Where three stars come from"
+        },
+        {
+          "p": "The clock starts as soon as the level does and includes the short hold at the end. Our search program needed between 4.9 and 8.7 seconds per level, while the par times run from 12 to 30. It steers with perfect timing and passes closer to walls than a person would, so do not treat those times as a goal. They do show that par leaves plenty of slack, even on the hard levels."
+        },
+        {
+          "p": "Beating par by more does not earn more. Every three-star park is worth 1,500 points, whether you were one second or ten seconds under. One second over par is worth 975, and each further second costs 25 points, down to a minimum of 100. Once you can beat par on a level, any extra speed is only for pride, or for winning a round with friends."
+        },
+        {
+          "h": "A practice plan"
+        },
+        {
+          "ul": [
+            "On First bay, drive at full speed and practise one thing: braking so the car stops inside the bay without a correction.",
+            "On Turn in, start the turn early and straighten before the nose enters the bay.",
+            "On Back it in, try both ways: the half circle going forward, then the long reverse. Compare your times.",
+            "On Tight garage, be lined up with the opening before you reach it. There is no room to correct between the walls.",
+            "On any level, finish once without caring about the clock, then repeat the same route a little faster."
+          ]
+        },
+        {
+          "p": "Your best star result for each level is saved on your device, so a worse run never takes stars away. In a round for two to four players everyone gets a single attempt at the level and any crash ranks below every clean park. There, a slow clean park beats a fast crash."
+        }
+      ]
+    },
+    {
+      "slug": "bubble-shooter-strategy-guide",
+      "title": "Bubble Shooter strategy: bank shots, swaps and big drops",
+      "description": "What separates a 350-point Bubble Shooter game from a 3,400-point one: we tested simple strategies over 60 games each and explain the rules behind the results.",
+      "game": "bubble-shooter",
+      "published": "2026-12-15",
+      "blocks": [
+        {
+          "p": "Bubble Shooter looks like a game of aim, but aim is the easy part because the dotted guide draws the path for you. The harder question is which shot to take. To find out what helps, we wrote simple computer players and let each one play the same 60 starting boards through the game's own rules, for up to 100 shots per game."
+        },
+        {
+          "h": "What the test players scored"
+        },
+        {
+          "ul": [
+            "Random aim: 350 points on average. In 59 of 60 games the bubbles reached the red line before 100 shots.",
+            "Always pop the biggest group, straight shots only: 2,442 points. It cleared the first level in 39 of 60 games.",
+            "The same, with wall bounces allowed: 2,908 points and 44 first levels cleared.",
+            "Best-scoring shot with either the current or the next bubble: 3,458 points and 48 first levels cleared."
+          ]
+        },
+        {
+          "p": "None of these players plans ahead. They look at one shot, take it and forget about it. Even so, not one of the three thoughtful players lost within 100 shots. Surviving is mostly a matter of popping something regularly, and the score on top of that comes from having more shots to choose from."
+        },
+        {
+          "h": "Look at both bubbles before you aim"
+        },
+        {
+          "p": "The swap is easy to forget. Tap the small bubble beside the shooter, or press X or Shift, and the current and next bubbles change places. It costs nothing, does not count as a shot and can be done as often as you like, as long as no bubble is in the air."
+        },
+        {
+          "p": "In our test, adding the swap was worth more than adding wall bounces. Make it a habit: find the best target for the current colour, then for the next one, and only then decide which to fire. If neither has a target, put the bubble next to one of its own colour, so that it starts a pair instead of blocking one."
+        },
+        {
+          "h": "Use the walls"
+        },
+        {
+          "p": "A bubble leaves the side wall at the same angle it arrived, and the guide keeps drawing after the bounce. Steep bank shots reach pockets behind a hanging cluster that a straight shot cannot touch. The flying bubble also counts as slightly slimmer than it looks: it only sticks when its centre comes within about four fifths of a bubble's width of another one. It can therefore slip through a gap that seems a touch too narrow. Trust the guide, which uses the same measurement."
+        },
+        {
+          "h": "Why drops matter"
+        },
+        {
+          "p": "A popped bubble is worth 10 points and a dropped one 20. Bubbles only stay up while a chain of neighbours connects them to the top row, so look for the narrow neck that holds a large cluster and pop that. Three popped bubbles that release eight others score 190 points, while a plain group of three scores 30."
+        },
+        {
+          "p": "One result surprised us. A player told to count drops at double value did no better than one that simply popped the largest group, at 2,895 points against 2,908. Looking only one shot ahead, big drops are rarely on offer. They have to be prepared over two or three shots by thinning out the neck first, and that is where a person can beat our simple players."
+        },
+        {
+          "h": "Manage the ceiling"
+        },
+        {
+          "p": "The small counter at the top of the screen shows how many shots without a pop you have left before everything moves down a row. Any pop, even a plain three, sets it back to five. When it shows one or two, take the safe group rather than the clever set-up."
+        },
+        {
+          "p": "The first level starts with five rows, and the board has room for fourteen before the line is reached. Every ceiling drop takes one of those rows away for the rest of the level. A new level starts with the ceiling back at the top, so finishing a level that is going badly is also the best way to repair it. By level five you begin with nine rows and six colours, which leaves far less room for wasted shots."
+        },
+        {
+          "h": "Getting the most from special bubbles"
+        },
+        {
+          "p": "A bomb removes the bubbles directly around the spot where it lands, six at most, and anything left hanging falls too. Fire it into a neck or deep into a packed area, not at a loose edge. It also counts as a pop, so it resets the ceiling counter."
+        },
+        {
+          "p": "A rainbow bubble copies one neighbour. The game looks at the bubble on its left first, then the one on its right, then those above. If it lands between two colours, the left one wins. Aim it so that the pair you want to finish is on that side, or is the only thing it touches."
+        },
+        {
+          "p": "You can also save a special bubble. Swap it into the next slot and fire the ordinary one. The special then moves up to the shooter, and you can swap it back again. Repeat this until the right target opens up."
+        },
+        {
+          "h": "Finishing a level"
+        },
+        {
+          "p": "New bubbles are only ever drawn from colours still on the board. Removing the last bubble of a colour therefore makes every later shot more useful, because there are fewer colours left to wait for. Towards the end, clear out the rarest colour first when you can. The first level pays a bonus of 600 points for an empty board, as much as popping sixty bubbles, and the bonus grows by 100 with each level."
+        },
+        {
+          "p": "If you change only one thing in your next game, check the second bubble before every shot. Once our players were popping groups at all, nothing else we tried raised the score as much, and it needs no better aim."
+        }
+      ]
     }
   ]
 }

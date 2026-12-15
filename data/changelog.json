@@ -2,6 +2,16 @@
   "_comment": "Public update log shown on /updates/. Add a dated entry whenever a game or the site changes in a way players notice. Newest first.",
   "entries": [
     [
+      "2026-12-15",
+      "Guides",
+      "Two new guides: a Car Parking driving guide (braking, turning and why you never have to reverse) and a Bubble Shooter strategy guide tested on 60 simulated games per method."
+    ],
+    [
+      "2026-12-15",
+      "Bubble Shooter",
+      "New look: shaded glass bubbles, a framed starry board, a launcher ring and an aim guide in the colour of the bubble you are about to fire. The rules are unchanged."
+    ],
+    [
       "2026-12-14",
       "Game boards",
       "Sharper boards: Chess gets richer wood and clearer move highlights; Wayblocker gets raised glass tiles, striped finish rows and metal wall pegs; Tic Tac Toe gets neon X and O marks; Tile Fusion and Chroma Shift get glossy 3D tiles; Snake Arena gets a smooth snake with eyes and a shaded apple; Space Shooter gets a nebula sky, shaded ships and glowing shots; Highway Rush cars get tyres, shading and tinted glass. Game links shared in chats and social apps now show a picture preview. The homepage now shows each game only once."
