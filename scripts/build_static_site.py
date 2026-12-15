@@ -430,7 +430,7 @@ def build_all_games(ctx: Ctx) -> None:
     body = f"""<div class="wrap page-head">{breadcrumb(root, [("All games", None)])}
 <h1>All games</h1><p class="lead">{len(ctx.games)} original game{'s' if len(ctx.games) != 1 else ''}, all playable right now.</p>
 <div class="chips" role="toolbar" aria-label="Filter by category">{chips}</div></div>
-<section class="section tight"><div class="wrap"><div class="grid" data-filter-grid>{cards}</div>
+<section class="section tight"><div class="wrap"><h2 class="sr">Game list</h2><div class="grid" data-filter-grid>{cards}</div>
 <p class="muted" data-filter-empty hidden>No games in this category yet.</p></div></section>"""
     page(ctx, "games/index.html", "All games", f"Browse all {len(ctx.games)} original browser games on {ctx.site['name']}.", "games", body)
 
@@ -449,7 +449,7 @@ def build_categories(ctx: Ctx) -> None:
         r2 = "../../"
         body = f"""<div class="wrap page-head">{breadcrumb(r2, [("Categories", r2 + "categories/index.html"), (c["name"], None)])}
 <h1><span aria-hidden="true">{e(c['icon'])}</span> {e(c['name'])} games</h1><p class="lead">{e(c['description'])}</p></div>
-<section class="section tight"><div class="wrap">{grid(ctx, games, r2)}</div></section>"""
+<section class="section tight"><div class="wrap"><h2 class="sr">{e(c['name'])} game list</h2>{grid(ctx, games, r2)}</div></section>"""
         guide = c.get("guide") or []
         if guide:
             body += ('<section class="section tight"><div class="wrap prose"><h2>About these games</h2>'

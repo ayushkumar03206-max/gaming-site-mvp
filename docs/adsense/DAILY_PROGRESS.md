@@ -48,3 +48,10 @@ Next: Highway Rush cars, then the other Dec-1 boards; PNG share images; Lighthou
 Done: Highway Rush cars (63e5083, board 8 of 15). PNG share images for all 15 games (9010c05): tools/make-og.js -> <game>/og.png 1200x630, used as og:image on game pages; test added.
 Speed/a11y check (local build, phone 390x800, ad scripts blocked so only our own files are measured): home 82 KB / 7 requests / LCP 1.4 s; Chess page 75 KB / LCP 0.75 s; Chess guide 61 KB / LCP 0.47 s; Puzzle category 63 KB / LCP 0.35 s. All: lang=en, one h1, meta description, viewport, 0 images without alt. 'Links without a name' found were only the card thumbnail links, which are aria-hidden with tabindex -1 (the title link next to them is the real link) — not an issue. Real Lighthouse on the live site with ads still to do.
 Next: remaining Dec-1 boards (Brick Breaker, Bubble Shooter, Fruit Slice, Tower Builder, Car Parking, Rush Arena) if worth it; final audit #12.
+
+## 2026-12-15 (morning, manual session)
+Done: heading order fixed on All games and category pages (hidden h2, h1 no longer jumps to h3), 'Rights record' link on game pages now >= 24 px tall, test added (42 Python tests).
+Checked 12 page types at 375 px on the local build: no JS errors, no horizontal overflow, no heading jumps, no low contrast where the background is a plain colour. Text over gradients was NOT measured. Remaining links under 24 px are inside sentences (WCAG exempts those).
+Live speed with the ad script loading (own Playwright script, 1.6 Mbps / 150 ms / 4x slower CPU, 390 px): home LCP 2.68 s on a cold first load, then 2.0 / 1.3 / 1.1 s; Chess 1.5 s; Chess guide 1.7 s; About 1.4 s. CLS 0 everywhere. Our files 51-78 KB; the Google ad script adds about 872 KB.
+NOT done: an official Lighthouse/PageSpeed score. The PageSpeed API returned 429 and pagespeed.web.dev stayed on 'Running analysis' for over 5 minutes.
+Next: Firefox and real-phone check; owner items #2, #4, #5; final re-check before submission.

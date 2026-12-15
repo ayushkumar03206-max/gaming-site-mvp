@@ -216,6 +216,7 @@ html.no-scroll, html.no-scroll body { overflow: hidden; }
 .controls dt, .facts-list dt { font-weight: 700; color: var(--muted); }
 .controls dd, .facts-list dd { margin: 0; }
 .facts-list dd.chips { margin: 0; }
+.facts-list dd:not(.chips) > a { display: inline-block; min-height: 24px; padding: 2px 0; }
 @media (max-width: 520px) { .controls { grid-template-columns: 1fr; } .controls dd { margin-bottom: 8px; } }
 
 /* Prose pages */

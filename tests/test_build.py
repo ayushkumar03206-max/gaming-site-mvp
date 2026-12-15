@@ -208,6 +208,15 @@ class BuildTests(unittest.TestCase):
             m = re.search(r'<meta property="og:image" content="([^"]+)"', html)
             self.assertTrue(m and m.group(1).endswith(f"/play/{g['slug']}/og.png"), g["slug"])
 
+    def test_heading_levels_are_not_skipped(self):
+        import re
+        pages = [p for p in self.out.rglob("index.html") if "play" not in p.relative_to(self.out).parts]
+        self.assertTrue(pages)
+        for p in pages:
+            levels = [int(n) for n in re.findall(r"<h([1-6])[\s>]", p.read_text(encoding="utf-8"))]
+            for prev, cur in zip(levels, levels[1:]):
+                self.assertLessEqual(cur - prev, 1, f"{p}: h{prev} then h{cur}")
+
     def test_homepage_shows_each_game_card_once(self):
         import re
         home = self.read("index.html")
