@@ -9,6 +9,9 @@ Changes: category guides, noindex for search + 3 single-game categories, new /up
 
 ## #8 Deploy boards 2–8, PNG share images, homepage dedupe, sitemap lastmod, audit draft — APPROVED & DEPLOYED 2026-12-14 (owner: "live karte hai"; main fast-forwarded to ca7adec; live check: 7 pages 200 with AdSense tag, ads.txt unchanged, og.png served, 38 sitemap URLs with lastmod)
 
+## #9 Deploy two new guides, Bubble Shooter look, heading-order fix — PENDING
+Changes since the last deploy (43c62eb): heading order and larger rights link (3882f30), Car Parking and Bubble Shooter guides, new Bubble Shooter drawing code. AdSense code and ads.txt unchanged. Risk: low; can be reverted.
+
 ## #2 Publish owner identity on About page — PENDING
 Proposal: one line, e.g. "Gridlight Arcade is made by Ayush Kumar (Brand Banao), India." Reason: AdSense/Google quality reviewers look for who is responsible for a site. Risk: personal name becomes public.
 

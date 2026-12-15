@@ -55,3 +55,13 @@ Checked 12 page types at 375 px on the local build: no JS errors, no horizontal 
 Live speed with the ad script loading (own Playwright script, 1.6 Mbps / 150 ms / 4x slower CPU, 390 px): home LCP 2.68 s on a cold first load, then 2.0 / 1.3 / 1.1 s; Chess 1.5 s; Chess guide 1.7 s; About 1.4 s. CLS 0 everywhere. Our files 51-78 KB; the Google ad script adds about 872 KB.
 NOT done: an official Lighthouse/PageSpeed score. The PageSpeed API returned 429 and pagespeed.web.dev stayed on 'Running analysis' for over 5 minutes.
 Next: Firefox and real-phone check; owner items #2, #4, #5; final re-check before submission.
+
+## 2026-12-15 (scheduled run)
+Done:
+- Roadmap #9 finished (6 articles). "Car Parking driving guide" (1000 words): figures measured by running parking-logic.js. A forward-only search driving the real step() parked on all 9 levels in 4.9–8.7 s, inside par on each. "Bubble Shooter strategy" (about 935 words): 60 seeded games per strategy, up to 100 shots: random 350 points, biggest group without wall bounces 2,442, with bounces 2,908, best shot of current/next bubble 3,458. Article test now expects at least 6. Checked at 360 px: no overflow, 0 JS errors.
+- #13 Bubble Shooter (board 9 of 15): drawing code only, no rule/control change. Shaded glass bubbles and the framed starry field are cached offscreen and redrawn on resize; launcher rings, aim guide in the current bubble's colour, pop ring, lit ceiling. New tools/bubble-shots.js. Frame callback with CPU 4x slower: median 0.8 -> 0.6 ms phone, 0.8 -> 1.0 ms desktop (JavaScript time only, single runs; not measured on a real phone). Bomb, rainbow, six colours, lowered ceiling and resize checked.
+  Screenshots (not committed), docs/adsense/reports/boards/bub/: before `bubble-before-phone.png`, `bubble-before-desk.png`; after `bubble-after-phone.png`, `bubble-after-desk.png`, `bubble-after-specials.png`.
+Tests: 42 Python OK, 120/120 JS, build OK, `check_site: OK (47 pages)`, Bubble Shooter e2e 3/3 (desktop, mobile, narrow) on the local build; ads.txt and ca-pub ID unchanged. The other e2e files were not run (no other game changed).
+Not done: official PageSpeed score, Firefox/Safari, real phone.
+Waiting on owner: approval #9 (deploy), #2 owner name, #4 domain email, #5 EEA/UK consent message.
+Next: Fruit Slice or Brick Breaker board if wanted; final re-check (#12) after the owner items.
