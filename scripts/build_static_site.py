@@ -584,7 +584,11 @@ def build_info_pages(ctx: Ctx) -> None:
 <p class="lead">{e(s['name'])} is an independent home for original browser games.</p>
 <p>We design and code every game ourselves using open web technology (HTML5, CSS and JavaScript), so games start instantly and work on phones, tablets and computers without installs or plug-ins.</p>
 <h2>Who runs this site</h2>
-<p>I'm Ayush Kumar, founder of Brand Banao, and I run {e(s['name'])}. Brand Banao is a coaching and consultancy business that also works as an agency. {e(s['name'])} is a separate project: a place for free, original browser games.</p>
+<p>I'm Ayush Kumar, founder of Brand Banao, and I run {e(s['name'])}. {e(s['name'])} is a separate project from Brand Banao: a place for free, original browser games.</p>
+<p><strong>About Brand Banao.</strong> Brand Banao is a coaching and consultancy business that also works as an agency.</p>
+<ul><li><strong>Agency services:</strong> setting up Google Business Profiles, growing a business's online presence, and building websites, CMS websites and online dashboards.</li>
+<li><strong>Coaching:</strong> advanced Excel, AI automations, workflows and dashboard making, Google page development, Google optimization and SEO.</li></ul>
+<p>Find Brand Banao at <a href="https://brandbanao.online/" rel="noopener">brandbanao.online</a> and on <a href="https://www.youtube.com/@Brandbanao.online" rel="noopener">YouTube</a>.</p>
 <p>To reach me, email {mail}.</p>
 <h2>What we believe</h2>
 <ul><li><strong>Honest presentation.</strong> No invented play counts, ratings or reviews.</li>
