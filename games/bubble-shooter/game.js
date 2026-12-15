@@ -13,6 +13,7 @@
     view = K.fitCanvas(canvas, ctx);
     var top = 52; S = Math.min(view.W / B.W, (view.H - top) / B.H);
     OX = (view.W - B.W * S) / 2; OY = top + (view.H - top - B.H * S) / 2;
+    sprites = {}; field = null; // redraw the cached art at the new size
   }
   var mode = 'title', g = null, angle = 0, aiming = false, keys = {}, fx = [], best = K.best('gl_bubble_best');
   var screens = K.screens(['title', 'paused', 'clear', 'over']);
@@ -78,40 +79,99 @@
     if (pops) K.sound.play('pop');
     hud();
   }
-  function burst(x, y, c) { for (var i = 0; i < (K.reduceMotion ? 3 : 8); i++) { var a = Math.random() * 6.28, sp = K.rand(10, 40); fx.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, age: 0, life: 0.45, c: c }); } }
+  function burst(x, y, c) { fx.push({ x: x, y: y, vx: 0, vy: 0, age: 0, life: 0.3, c: c, ring: true }); for (var i = 0; i < (K.reduceMotion ? 3 : 8); i++) { var a = Math.random() * 6.28, sp = K.rand(10, 40); fx.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, age: 0, life: 0.45, c: c }); } }
 
-  function bubble(x, y, v, r) {
-    r = r || B.R * 0.94;
-    if (v === 'bomb') { ctx.fillStyle = '#1b1d2a'; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.fill(); ctx.strokeStyle = '#ff4d6d'; ctx.lineWidth = 0.8; ctx.stroke(); txt(x, y, '✹', '#ff4d6d', r); return; }
-    if (v === 'rainbow') { var gr = ctx.createLinearGradient(x - r, y - r, x + r, y + r); COLORS.forEach(function (c, i) { gr.addColorStop(i / 5, c[0]); }); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.fill(); txt(x, y, '?', '#05060e', r); return; }
-    var col = COLORS[v] || ['#888', '?'];
-    ctx.fillStyle = col[0]; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.arc(x - r * 0.3, y - r * 0.35, r * 0.3, 0, 6.283); ctx.fill();
-    txt(x, y, col[1], 'rgba(5,6,14,.55)', r);
+  // ---- look (2026-12-15): glass bubbles and the field are drawn once to offscreen canvases, then only blitted each frame ----
+  var sprites = {}, field = null, PAD = 1.32; // PAD leaves room round a sprite for its soft shadow
+  function px() { return S * (view.DPR || 1); }
+  function mix(hex, to, k) { // blend a #rrggbb colour towards 0 (black) or 255 (white)
+    var n = parseInt(hex.slice(1), 16);
+    return 'rgb(' + [n >> 16, (n >> 8) & 255, n & 255].map(function (c) { return Math.round(c + (to - c) * k); }).join(',') + ')';
   }
-  function txt(x, y, t, c, r) { ctx.fillStyle = c; ctx.font = '900 ' + (r * 1.05).toFixed(2) + 'px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(t, x, y + r * 0.08); }
+  function sprite(v) {
+    if (sprites[v]) return sprites[v];
+    var r = B.R * 0.96, half = r * PAD, k = px(), cv = document.createElement('canvas');
+    cv.width = cv.height = Math.max(2, Math.ceil(half * 2 * k));
+    var x = cv.getContext('2d'), q = cv.width / (half * 2);
+    x.scale(q, q); x.translate(half, half);
+    function disc(rad, fill, cx, cy) { x.fillStyle = fill; x.beginPath(); x.arc(cx || 0, cy || 0, rad, 0, 6.2832); x.fill(); }
+    var sh = x.createRadialGradient(0, r * 0.16, r * 0.7, 0, r * 0.16, r * 1.14); // soft drop shadow
+    sh.addColorStop(0, 'rgba(0,0,0,.5)'); sh.addColorStop(1, 'rgba(0,0,0,0)'); disc(r * 1.14, sh, 0, r * 0.16);
+    var col = COLORS[v] ? COLORS[v][0] : '#3a3f5c', body;
+    if (v === 'rainbow') { body = x.createLinearGradient(-r, -r, r, r); COLORS.forEach(function (c, n) { body.addColorStop(n / 5, c[0]); }); }
+    else {
+      body = x.createRadialGradient(-r * 0.3, -r * 0.4, r * 0.1, 0, 0, r);
+      body.addColorStop(0, mix(col, 255, v === 'bomb' ? 0.25 : 0.42)); body.addColorStop(0.45, col); body.addColorStop(1, mix(col, 0, v === 'bomb' ? 0.75 : 0.38));
+    }
+    disc(r, body);
+    var low = x.createRadialGradient(0, r * 0.95, 0, 0, r * 0.95, r * 0.9); // light caught in the bottom of the glass
+    low.addColorStop(0, 'rgba(255,255,255,.34)'); low.addColorStop(1, 'rgba(255,255,255,0)');
+    x.save(); x.beginPath(); x.arc(0, 0, r, 0, 6.2832); x.clip(); disc(r * 0.9, low, 0, r * 0.95); x.restore();
+    x.strokeStyle = v === 'bomb' ? '#ff4d6d' : 'rgba(255,255,255,.22)'; x.lineWidth = r * 0.07; x.beginPath(); x.arc(0, 0, r * 0.955, 0, 6.2832); x.stroke();
+    // the symbol, so colour is never the only cue
+    x.font = '900 ' + (r * 1.05).toFixed(2) + 'px system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillStyle = v === 'bomb' ? '#ff6f88' : 'rgba(5,6,14,.68)';
+    x.fillText(v === 'bomb' ? '✹' : v === 'rainbow' ? '?' : (COLORS[v] || ['', '?'])[1], 0, r * 0.1);
+    x.save(); x.translate(-r * 0.36, -r * 0.56); x.rotate(-0.55); x.scale(1, 0.52); // window highlight
+    var hi = x.createLinearGradient(0, -r * 0.36, 0, r * 0.36); hi.addColorStop(0, 'rgba(255,255,255,.95)'); hi.addColorStop(1, 'rgba(255,255,255,.15)');
+    disc(r * 0.36, hi); x.restore();
+    return (sprites[v] = cv);
+  }
+  function bubble(x, y, v, r) { var h = (r || B.R * 0.96) * PAD; ctx.drawImage(sprite(v), x - h, y - h, h * 2, h * 2); }
 
-  var fieldBg = null;
+  /** Everything that never moves: page glow, bevelled frame, starry field and the launcher base. */
+  function fieldLayer() {
+    if (field) return field;
+    var d = view.DPR || 1, cv = document.createElement('canvas'); cv.width = canvas.width; cv.height = canvas.height;
+    var x = cv.getContext('2d'); x.scale(d, d);
+    x.fillStyle = '#0b0a1f'; x.fillRect(0, 0, view.W, view.H);
+    var glow = x.createRadialGradient(view.W / 2, view.H * 0.4, 0, view.W / 2, view.H * 0.4, Math.max(view.W, view.H) * 0.7);
+    glow.addColorStop(0, 'rgba(74,66,190,.38)'); glow.addColorStop(1, 'rgba(74,66,190,0)'); x.fillStyle = glow; x.fillRect(0, 0, view.W, view.H);
+    x.translate(OX, OY); x.scale(S, S);
+    function box(a, b, w, h, rad) { x.beginPath(); if (x.roundRect) x.roundRect(a, b, w, h, rad); else x.rect(a, b, w, h); x.fill(); }
+    var fr = x.createLinearGradient(0, 0, 0, B.H); fr.addColorStop(0, '#7b83e6'); fr.addColorStop(0.12, '#3a3f8f'); fr.addColorStop(1, '#1e2152');
+    x.fillStyle = fr; box(-1.6, -1.6, B.W + 3.2, B.H + 3.2, 2.6);
+    x.save(); x.beginPath(); x.rect(0, 0, B.W, B.H); x.clip();
+    var bg = x.createLinearGradient(0, 0, 0, B.H); bg.addColorStop(0, '#231f5c'); bg.addColorStop(0.6, '#151238'); bg.addColorStop(1, '#0d0b24'); x.fillStyle = bg; x.fillRect(0, 0, B.W, B.H);
+    var rnd = B.mulberry(11);
+    for (var i = 0; i < 70; i++) { // fixed star pattern, so it does not jump when the window is resized
+      x.fillStyle = 'rgba(200,210,255,' + (0.08 + (i * 37 % 10) / 45) + ')'; x.beginPath(); x.arc(rnd() * B.W, rnd() * B.H, 0.16 + (i % 4) * 0.09, 0, 6.2832); x.fill();
+    }
+    [[0, 5], [B.W, -5]].forEach(function (e) { var sd = x.createLinearGradient(e[0], 0, e[0] + e[1], 0); sd.addColorStop(0, 'rgba(0,0,0,.38)'); sd.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = sd; x.fillRect(Math.min(e[0], e[0] + e[1]), 0, 5, B.H); });
+    var base = x.createLinearGradient(0, B.LINE_Y, 0, B.H); base.addColorStop(0, 'rgba(255,77,109,.10)'); base.addColorStop(0.3, 'rgba(255,77,109,0)'); x.fillStyle = base; x.fillRect(0, B.LINE_Y, B.W, B.H - B.LINE_Y);
+    // launcher: a metal ring for the current bubble and a smaller one for the next
+    [[B.SHOOTER.x, B.R * 1.32], [B.SHOOTER.x + 14, B.R * 0.95]].forEach(function (c) {
+      var m = x.createLinearGradient(0, B.SHOOTER.y - c[1], 0, B.SHOOTER.y + c[1]); m.addColorStop(0, '#8f97e8'); m.addColorStop(1, '#2b2f66');
+      x.fillStyle = m; x.beginPath(); x.arc(c[0], B.SHOOTER.y, c[1], 0, 6.2832); x.fill();
+      x.fillStyle = '#100e2b'; x.beginPath(); x.arc(c[0], B.SHOOTER.y, c[1] - 0.7, 0, 6.2832); x.fill();
+    });
+    x.restore();
+    return (field = cv);
+  }
+  function ceiling() {
+    var h = g.ceil * B.ROW_H; if (!h) return;
+    var m = ctx.createLinearGradient(0, 0, 0, h); m.addColorStop(0, '#2c2f6b'); m.addColorStop(1, '#4b52a8');
+    ctx.fillStyle = m; ctx.fillRect(0, 0, B.W, h); ctx.fillStyle = '#9aa2f2'; ctx.fillRect(0, h - 0.5, B.W, 0.5);
+  }
   function draw() {
-    ctx.fillStyle = '#0b0a1f'; ctx.fillRect(0, 0, view.W, view.H);
+    ctx.drawImage(fieldLayer(), 0, 0, view.W, view.H);
     ctx.save(); ctx.translate(OX, OY); ctx.scale(S, S);
-    // framed playfield (2026-12-01)
-    ctx.fillStyle = '#2b2f66'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(-1.6, -1.6, B.W + 3.2, B.H + 3.2, 2.4) : ctx.rect(-1.6, -1.6, B.W + 3.2, B.H + 3.2); ctx.fill();
-    if (!fieldBg) { fieldBg = ctx.createLinearGradient(0, 0, 0, B.H); fieldBg.addColorStop(0, '#1b1846'); fieldBg.addColorStop(1, '#0f0d29'); }
-    ctx.fillStyle = fieldBg; ctx.fillRect(0, 0, B.W, B.H);
     if (g) {
-      ctx.fillStyle = '#211d4d'; ctx.fillRect(0, 0, B.W, g.ceil * B.ROW_H); // lowered ceiling
-      ctx.strokeStyle = 'rgba(255,77,109,.5)'; ctx.setLineDash([2, 2]); ctx.lineWidth = 0.5; ctx.beginPath(); ctx.moveTo(0, B.LINE_Y); ctx.lineTo(B.W, B.LINE_Y); ctx.stroke(); ctx.setLineDash([]);
+      ceiling();
+      ctx.strokeStyle = 'rgba(255,77,109,.2)'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(0, B.LINE_Y); ctx.lineTo(B.W, B.LINE_Y); ctx.stroke(); // danger line: glow, then dashes
+      ctx.strokeStyle = 'rgba(255,110,136,.9)'; ctx.setLineDash([2, 2]); ctx.lineWidth = 0.5; ctx.beginPath(); ctx.moveTo(0, B.LINE_Y); ctx.lineTo(B.W, B.LINE_Y); ctx.stroke(); ctx.setLineDash([]);
       for (var r = 0; r < B.MAX_ROWS; r++) for (var c = 0; c < B.COLS; c++) { var v = g.grid[r][c]; if (v !== null) { var p = B.pos(g, r, c); bubble(p.x, p.y, v); } }
       if (mode === 'play' && !g.shot) aimGuide();
       if (g.shot) bubble(g.shot.x, g.shot.y, g.shot.v);
       bubble(B.SHOOTER.x, B.SHOOTER.y, g.current);
       bubble(B.SHOOTER.x + 14, B.SHOOTER.y, g.next, B.R * 0.7);
-      ctx.fillStyle = '#a3a9d6'; ctx.font = '700 2.6px system-ui'; ctx.textAlign = 'center'; ctx.fillText('NEXT · tap to swap', B.SHOOTER.x + 14, B.SHOOTER.y + 7);
+      ctx.fillStyle = '#b9bff0'; ctx.font = '700 2.6px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('NEXT · tap to swap', B.SHOOTER.x + 14, B.SHOOTER.y + 7);
     }
     fx.forEach(function (q) {
-      if (q.drop) { ctx.globalAlpha = Math.max(0, 1 - q.age); bubble(q.x, q.y, q.v); }
-      else { ctx.globalAlpha = Math.max(0, 1 - q.age / q.life); ctx.fillStyle = q.c; ctx.fillRect(q.x - 0.6, q.y - 0.6, 1.2, 1.2); }
+      if (q.drop) { ctx.globalAlpha = Math.max(0, 1 - q.age); bubble(q.x, q.y, q.v); return; }
+      var t = Math.min(1, q.age / q.life); ctx.globalAlpha = 1 - t;
+      if (q.ring) { ctx.strokeStyle = q.c; ctx.lineWidth = 0.9 * (1 - t) + 0.1; ctx.beginPath(); ctx.arc(q.x, q.y, B.R * (0.8 + t * 0.9), 0, 6.283); ctx.stroke(); }
+      else { ctx.fillStyle = q.c; ctx.beginPath(); ctx.arc(q.x, q.y, 0.75 * (1 - t * 0.6), 0, 6.283); ctx.fill(); }
     });
     ctx.globalAlpha = 1; ctx.restore();
   }
@@ -125,12 +185,12 @@
   }
   function aimGuide() {
     var x = B.SHOOTER.x, y = B.SHOOTER.y, vx = Math.sin(angle), vy = -Math.cos(angle), len = 0;
-    ctx.fillStyle = 'rgba(255,255,255,.55)';
+    ctx.fillStyle = COLORS[g.current] ? COLORS[g.current][0] : '#fff'; // the guide takes the colour you are about to fire
     for (var i = 0; i < 70 && len < 150; i++) {
       x += vx * 2; y += vy * 2; len += 2;
       if (x < B.R || x > B.W - B.R) vx = -vx;
       if (y < (g.ceil * B.ROW_H) + B.R || touchesBubble(x, y)) break;
-      if (i % 2) { ctx.beginPath(); ctx.arc(x, y, 0.5, 0, 6.283); ctx.fill(); }
+      if (i % 2) { ctx.beginPath(); ctx.arc(x, y, 0.7, 0, 6.283); ctx.fill(); }
     }
   }
 
