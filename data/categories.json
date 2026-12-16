@@ -41,7 +41,9 @@
       "guide": [
         "Action games ask for quick, accurate movement under pressure. The four games here each test a different skill: dodging in RUSH ARENA, aiming and upgrading weapons in Space Shooter, angle control in Brick Breaker and fast swiping in Fruit Slice.",
         "RUSH ARENA is the purest reflex test: lasers are shown before they fire, so the challenge is reading them in time as the pace rises. Fruit Slice rewards chaining combos up to ×5 while avoiding bombs.",
-        "On phones, Fruit Slice and RUSH ARENA are the most natural with touch; Space Shooter and Brick Breaker also work well with a keyboard."
+        "On phones, Fruit Slice and RUSH ARENA are the most natural with touch; Space Shooter and Brick Breaker also work well with a keyboard.",
+        "It helps to know how each game ends and what costs you most. In RUSH ARENA you score 10 points for every second you survive and 50 for each energy core, and a new level starts every 15 seconds. In Fruit Slice a round lasts 60 seconds, and a bomb takes five seconds off the clock as well as resetting your combo.",
+        "In Space Shooter, picking up the weapon you already have upgrades it, up to level 3, while heavy hits can knock a level off. In Brick Breaker, hitting the ball with the edge of the paddle sends it sideways, which is how you reach bricks hidden behind steel ones."
       ]
     },
     {
@@ -51,7 +53,9 @@
       "description": "Short challenges that train focus, memory and reasoning.",
       "guide": [
         "Brain games are short challenges for focus, memory and planning. Memory Match trains recall with three board sizes and a two-player mode, Chroma Shift is about colour logic, and Tile Fusion is about planning merges several moves ahead.",
-        "None of them use a timer that punishes slow thinking, so they suit a calm break as much as a challenge. Chroma Shift adds symbols to every colour, so it can be played without relying on colour vision."
+        "None of them has a countdown, so they suit a calm break as much as a challenge. Memory Match does give a higher score for a faster finish. Chroma Shift adds symbols to every colour, so it can be played without relying on colour vision.",
+        "Each game has its own way to get better. In Memory Match, flip cards in a fixed order and name what you see, for example \"star, top left\". In Tile Fusion, keep your highest tile in one corner and avoid the direction that pulls it out. In Chroma Shift, every tap changes the tile you touch and its neighbours, so corner taps are useful for small repairs.",
+        "Memory Match is the shortest, from 6 pairs on Easy to 15 pairs on Hard. Tile Fusion can last much longer, and an unfinished game is saved on your device so you can come back to it."
       ]
     },
     {
@@ -73,7 +77,10 @@
       "description": "Classic board games against the computer or a friend.",
       "guide": [
         "Board games here are digital versions of games you may already know, played against the computer or with a friend on one device. Both also support online rooms.",
-        "Chess uses our own rules engine, verified with standard perft move-count tests, with three AI levels and a move list. Tic Tac Toe has three AI levels; the hardest one never loses, which makes it a good way to learn why a perfect game ends in a draw."
+        "Chess uses our own rules engine, verified with standard perft move-count tests, with three AI levels and a move list. Tic Tac Toe has three AI levels; the hardest one never loses, which makes it a good way to learn why a perfect game ends in a draw.",
+        "New to chess? Start against the casual computer and tap a piece to see where it can legally go. Undo takes back your last move and the computer's reply together, so you can try a different idea from the same position. The rules engine also handles castling, en passant, promotion to any piece, and draws by stalemate, threefold repetition, the 50-move rule and insufficient material.",
+        "Tic Tac Toe is the quicker of the two, and the first move alternates every round so neither side keeps the advantage. The idea worth learning is the fork: one move that creates two possible winning lines, when your opponent can only block one.",
+        "Choose Tic Tac Toe for a game that fits in a minute, and Chess when you want to sit with a position. Our guide to the Chess computer explains how it picks its moves."
       ]
     },
     {
@@ -83,7 +90,10 @@
       "description": "Timing and precision games that are easy to learn and hard to master.",
       "guide": [
         "Skill games are easy to learn and hard to master: the controls are simple, but precise timing or steering separates a good run from a great one.",
-        "Tower Builder is one tap per block, and any overhang is sliced off, so each mistake makes the next drop harder. Car Parking Challenge uses real steering on 9 levels, each one checked by a solver to be possible, with star times to aim for. Both support several players taking turns on one device."
+        "Tower Builder is one tap per block, and any overhang is sliced off, so each mistake makes the next drop harder. Car Parking Challenge uses real steering on 9 levels, each one checked by a solver to be possible, with star times to aim for. Both support several players taking turns on one device.",
+        "In Tower Builder, a block that lands almost exactly on top of the one below keeps its full width and adds a streak bonus of up to +5. Three perfect drops in a row make your block wider again, so a run that looks lost can recover. Blocks speed up as the tower grows, which is why a steady rhythm beats quick reactions.",
+        "Car Parking Challenge rewards patience instead. You finish a level by stopping lined up inside the green bay marked P, and touching a wall, a barrier or another car means starting again. The car turns with its front wheels, so swing wide before a corner and use reverse to straighten up.",
+        "Try Tower Builder first if you have one free hand and a minute to spare. Pick Car Parking if you enjoy repeating a level until it is clean, then beating its par time."
       ]
     },
     {

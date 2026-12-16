@@ -70,3 +70,6 @@ Next: Fruit Slice or Brick Breaker board if wanted; final re-check (#12) after t
 Done: full live audit (40 URLs, 15 games in Edge), 0 site problems; see FINAL_READINESS_REPORT.md.
 Not done: Firefox (not installed; download needs owner's OK), official PageSpeed score (429).
 Waiting on owner: #5 EEA consent, #4 domain email, real-phone check.
+
+Also done 2026-12-16 (~09:45): short pages expanded with facts from the code-checked game guides: Board 161->304 words, Skill 169->316, Brain 190->301, Action 225->336, Contact 80->203, Terms 128->212 (new sections: playing with other people, advertising and other websites). Corrected a wrong claim on Brain (Memory Match does score faster finishes higher). Text contrast over gradients calculated from the CSS colours: 5.7:1 or better. Not live yet; needs owner OK.
+Owner decided 2026-12-16: no Firefox download; owner will run PageSpeed themself.

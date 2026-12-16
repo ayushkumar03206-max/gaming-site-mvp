@@ -610,7 +610,16 @@ def build_info_pages(ctx: Ctx) -> None:
 <li><strong>Privacy requests:</strong> see the <a href="../privacy/index.html">Privacy policy</a>.</li>
 <li><strong>Partnerships:</strong> game licensing and distribution.</li></ul>
 <p class="callout">Email: {mail}</p>
-<p class="muted small">We don't run a contact form, so we don't store your message on this website.</p>""")
+<p class="muted small">We don't run a contact form, so we don't store your message on this website.</p>
+<h2>What helps us fix a bug</h2>
+<ul><li>The name of the game, and the level or score you had reached.</li>
+<li>Your device and browser, for example "Android phone, Chrome".</li>
+<li>What you did just before it went wrong, and whether it happens every time.</li>
+<li>A screenshot, if you can take one.</li></ul>
+<h2>Before you write</h2>
+<ul><li><strong>Lost progress or best scores:</strong> these are stored only in your own browser. If the browser data was cleared, we have no copy to restore.</li>
+<li><strong>An online room that is slow to open:</strong> the multiplayer server may need a short moment to wake up. Wait a little and try again.</li>
+<li><strong>How a game works:</strong> every game page has instructions, tips and a short FAQ, and the <a href="../faq/index.html">site FAQ</a> covers general questions.</li></ul>""")
 
     online_section = ""
     if (ctx.site.get("multiplayer") or {}).get("server_url"):
@@ -648,9 +657,11 @@ def build_info_pages(ctx: Ctx) -> None:
 <h2>Contact</h2><p>Questions: {mail}.</p>""")
 
     text_page(ctx, "terms", "Terms & conditions", "Rules for using this website.", f"""
-<p class="muted">Last updated {updated}.</p>
+<p class="muted">Last updated 2026-12-16.</p>
 <h2>Use of the site</h2><p>You may play the games for personal, non-commercial entertainment. Please don't copy, rehost, scrape or modify the games or website without written permission.</p>
 <h2>Ownership</h2><p>All games, code, artwork and text on this site are owned by {e(s['operator'])} unless stated otherwise on the <a href="../licensing/index.html">licensing page</a>.</p>
+<h2>Playing with other people</h2><p>Online rooms are private and opened with a code or invite link. Please choose a display name that doesn't insult or impersonate anyone, and don't try to cheat, overload or break into the multiplayer server.</p>
+<h2>Advertising and other websites</h2><p>This site is free to use and may show ads from Google AdSense. Ads and links can lead to websites we don't control, and those sites have their own terms. How ads use cookies is explained in our <a href="../privacy/index.html">Privacy policy</a>.</p>
 <h2>No warranty</h2><p>Games are provided “as is”. We work hard to keep them bug-free but can't guarantee uninterrupted availability. Locally saved progress can be lost if you clear your browser data.</p>
 <h2>Limitation of liability</h2><p>To the extent permitted by law, we are not liable for indirect losses arising from use of the site.</p>
 <h2>Changes</h2><p>We may update these terms. The date above shows the latest version.</p>
