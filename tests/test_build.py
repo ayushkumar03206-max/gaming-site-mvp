@@ -218,6 +218,10 @@ class BuildTests(unittest.TestCase):
             self.assertNotIn("tel:", html, str(p))
             self.assertIsNone(re.search(r"\+91[\s-]?\d", html), str(p))
 
+    def test_hidden_attribute_beats_component_display(self):
+        # the All games filter sets card.hidden; .card is display:flex, so without this rule nothing was filtered
+        self.assertIn("[hidden] { display: none !important; }", self.read("assets/site.css"))
+
     def test_heading_levels_are_not_skipped(self):
         import re
         pages = [p for p in self.out.rglob("index.html") if "play" not in p.relative_to(self.out).parts]
