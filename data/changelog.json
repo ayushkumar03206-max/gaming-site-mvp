@@ -2,6 +2,11 @@
   "_comment": "Public update log shown on /updates/. Add a dated entry whenever a game or the site changes in a way players notice. Newest first.",
   "entries": [
     [
+      "2026-12-16",
+      "Fruit Slice and Brick Breaker",
+      "New look for both games. Fruit Slice: shaded fruit with peel, stripes and leaves, cut faces with segments, seeds or a stone, juice splashes, and halves that now split along your swipe. Brick Breaker: a framed arena, bevelled bricks, riveted steel, a star on bricks that always drop a power-up, and a light trail behind the ball. The rules are unchanged."
+    ],
+    [
       "2026-12-15",
       "Guides",
       "Two new guides: a Car Parking driving guide (braking, turning and why you never have to reverse) and a Bubble Shooter strategy guide tested on 60 simulated games per method."

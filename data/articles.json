@@ -236,7 +236,7 @@
     {
       "slug": "tile-fusion-strategy-guide",
       "title": "Tile Fusion strategy guide: corners, space and smart undos",
-      "description": "How Tile Fusion's merge rules work and a strategy that doubled a test player's average score: keep your big tile in a corner, protect empty squares, and use undos well.",
+      "description": "How Tile Fusion merges work, plus a strategy that doubled a test player's average score: keep your big tile in a corner, protect empty squares, and use undos well.",
       "game": "tile-fusion",
       "published": "2026-12-14",
       "blocks": [
