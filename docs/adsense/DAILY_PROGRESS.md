@@ -73,3 +73,15 @@ Waiting on owner: #5 EEA consent, #4 domain email, real-phone check.
 
 Also done 2026-12-16 (~09:45): short pages expanded with facts from the code-checked game guides: Board 161->304 words, Skill 169->316, Brain 190->301, Action 225->336, Contact 80->203, Terms 128->212 (new sections: playing with other people, advertising and other websites). Corrected a wrong claim on Brain (Memory Match does score faster finishes higher). Text contrast over gradients calculated from the CSS colours: 5.7:1 or better. Not live yet; needs owner OK.
 Owner decided 2026-12-16: no Firefox download; owner will run PageSpeed themself.
+
+## 2026-12-16 (scheduled run)
+Done:
+- #13 Fruit Slice (board 10 of 15), drawing code only: shaded fruit with peel, stripes, stems and leaves; cut halves with segments, seeds or a stone; juice stains and drops (no flying drops with reduced motion); glossy bomb with an upright cross; blade glow; wood wall now sharp on high-DPI screens. Halves now split along the swipe (bug #10).
+- #13 Brick Breaker (board 11 of 15), drawing code only: framed arena with hexagon floor, bevelled bricks, riveted steel, star on the bricks that always drop a power-up, clearer cracks, steel-capped paddle, ball glow and trail (no trail with reduced motion). The whole frame now fits on phones (bug #11), so the board is about 3% smaller there.
+- Both games paint their art once per size into offscreen canvases. JavaScript per frame, CPU 4x slower, median: Fruit Slice 0.4 -> 0.4 ms; Brick Breaker 0.7 -> 0.5 ms phone, 0.8 -> 0.6 ms desktop. Whole-page frame rate in headless Chrome was too noisy to compare (old code 15-56 fps, new 32-53 fps at 2560x1600 pixels, CPU not slowed); 60 fps on a real phone is NOT confirmed.
+- Screenshots (not committed), docs/adsense/reports/boards/fruit-brick/: `fruit-slice-before-phone.png`, `fruit-slice-before-desk.png`, `brick-breaker-before-phone.png`, `brick-breaker-before-desk.png`, the same four with `after`, and close-ups `fruit-sheet.png`, `brick-sheet.png`. New tools/canvas-shots.js.
+- All 40 sitemap pages checked in the local build at 360 px: status, one h1, heading order, alt, labels, duplicate ids/titles/descriptions, JSON-LD, overflow, JS errors. No faults. Tile Fusion guide description shortened (was 168 characters). Four guide titles are 75-78 characters with the site name, so Google may cut them; left as they are.
+Tests: 44 Python OK, 120/120 JS, build OK, `check_site: OK (47 pages)`, e2e Fruit Slice + Brick Breaker 6/6 (desktop, mobile, narrow), Brick Breaker replay pause test 1/1; ads.txt and ca-pub ID unchanged. Other e2e files not run (no other game changed).
+Not done: real phone, Firefox/Safari, official PageSpeed score (owner will run it).
+Waiting on owner: approval #10 (deploy), #4 domain email, #5 EEA/UK consent message.
+Next: Tower Builder or Memory Match board if wanted; final re-check (#12) after the owner items and the recrawl. Each new deploy restarts the ~7 day recrawl wait, so one combined deploy is best.

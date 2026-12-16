@@ -12,6 +12,9 @@ Changes: category guides, noindex for search + 3 single-game categories, new /up
 ## #9 Deploy two new guides, Bubble Shooter look, heading-order fix — APPROVED & DEPLOYED 2026-12-15 (owner: "Haan, live karo", twice: 3882f30, then c35323e; live check: 11 pages 200 with AdSense tag, ads.txt unchanged)
 Changes since the last deploy (43c62eb): heading order and larger rights link (3882f30), Car Parking and Bubble Shooter guides, new Bubble Shooter drawing code. AdSense code and ads.txt unchanged. Risk: low; can be reverted.
 
+## #10 Deploy longer short pages, All games filter fix, Fruit Slice and Brick Breaker look — PENDING (requested 2026-12-16)
+Changes since the last deploy: longer category, Contact and Terms pages and a corrected Memory Match claim (441965a), All games filter fix (9921995), new Fruit Slice and Brick Breaker drawing code. AdSense code and ads.txt unchanged. Risk: low; can be reverted. Best as one deploy, because the recrawl wait before submitting starts again.
+
 ## #2 Publish owner identity on About page — APPROVED & DEPLOYED 2026-12-15 (owner gave the text and said "Haan, live karo"; 40ef48e; name, email, Brand Banao services and 2 links live; never publish the phone number)
 Proposal: one line, e.g. "Gridlight Arcade is made by Ayush Kumar (Brand Banao), India." Reason: AdSense/Google quality reviewers look for who is responsible for a site. Risk: personal name becomes public.
 
