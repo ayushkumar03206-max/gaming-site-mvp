@@ -65,3 +65,8 @@ Tests: 42 Python OK, 120/120 JS, build OK, `check_site: OK (47 pages)`, Bubble S
 Not done: official PageSpeed score, Firefox/Safari, real phone.
 Waiting on owner: approval #9 (deploy), #2 owner name, #4 domain email, #5 EEA/UK consent message.
 Next: Fruit Slice or Brick Breaker board if wanted; final re-check (#12) after the owner items.
+
+## 2026-12-16 (morning, manual session)
+Done: full live audit (40 URLs, 15 games in Edge), 0 site problems; see FINAL_READINESS_REPORT.md.
+Not done: Firefox (not installed; download needs owner's OK), official PageSpeed score (429).
+Waiting on owner: #5 EEA consent, #4 domain email, real-phone check.

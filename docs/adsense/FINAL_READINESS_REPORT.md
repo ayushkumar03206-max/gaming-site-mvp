@@ -1,5 +1,24 @@
 # Final readiness report
 
+## Full live audit — 2026-12-16
+
+**Verdict: B. READY WITH IDENTIFIED RISKS. Do not submit before 2026-12-22, and not before the EEA/UK consent message is confirmed.** Approval is never guaranteed.
+
+Checked on https://gridlightarcade.games (main 40ef48e):
+- All 40 sitemap URLs: status 200, AdSense script present, title, meta description, correct canonical, exactly one h1, no noindex, no duplicate titles or descriptions. 0 problems.
+- ads.txt and robots.txt correct; unknown URL returns 404 with noindex; http and www redirect (301) to https apex.
+- All 15 games opened and started in Microsoft Edge 159 (desktop 1280 px and phone size 375 px; Tile Fusion and Tower Builder played on desktop only): 0 JS errors, 0 failed requests, no horizontal overflow. Edge uses the same engine as Chrome, so this is NOT a Firefox/Safari check.
+- Guides: 6 original articles live. Owner named on About.
+
+Still open:
+1. EEA/UK consent message not confirmed (APPROVAL #5). Required.
+2. Domain email (APPROVAL #4). Recommended, not required.
+3. Google recrawl of pages deployed up to 2026-12-15.
+4. Not tested: Firefox, Safari, a real phone, a screen reader. No official PageSpeed score (API returned 429 again on 2026-12-16); our own live measurement on 2026-12-15 gave LCP 1.1–2.7 s and CLS 0.
+5. Shortest indexed pages: Contact (80 words), Categories (86), Terms (128). Normal for their purpose; watch if Google rejects again.
+
+The section below is the earlier draft, kept for history.
+
 ## Audit draft — 2026-12-14
 
 **Verdict: B. READY WITH IDENTIFIED RISKS — but do not submit yet.** Submit only after the three owner items below are done and Google has had 1–2 weeks to recrawl the pages deployed in December. Approval is never guaranteed; this verdict says the known "low value content" causes have been addressed, not that Google will accept the site.
