@@ -49,8 +49,11 @@ class BuildTests(unittest.TestCase):
 
     def test_home_has_all_sections(self):
         home = self.read("index.html")
-        for sid in ("featured", "trending", "new", "categories", "popular", "recent"):
+        for sid in ("featured", "trending", "new", "categories", "popular"):
             self.assertIn(f'id="{sid}"', home)
+        # "Recently added" only appears when it has a game that no earlier section shows
+        if 'id="recent"' in home:
+            self.assertIn("<h3>", home.split('id="recent"', 1)[1].split("</section>", 1)[0])
         self.assertIn("About the platform", home)
 
     def test_no_fabricated_stats(self):
@@ -198,15 +201,15 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(sm.count("<url>"), sm.count(f"<lastmod>{newest}</lastmod>"))
         self.assertTrue(re.fullmatch(r"\d{4}-\d{2}-\d{2}", newest))
 
-    def test_game_pages_share_a_png_image(self):
+    def test_game_pages_share_a_jpeg_image(self):
         import json, re
         games = [g for g in json.loads((ROOT / "data" / "games.json").read_text(encoding="utf-8"))["games"] if g.get("status") == "published"]
         for g in games:
-            if not (ROOT / g["source_dir"] / "og.png").exists():
+            if not (ROOT / g["source_dir"] / "og.jpg").exists():
                 continue
             html = self.read(f"games/{g['slug']}/index.html")
             m = re.search(r'<meta property="og:image" content="([^"]+)"', html)
-            self.assertTrue(m and m.group(1).endswith(f"/play/{g['slug']}/og.png"), g["slug"])
+            self.assertTrue(m and m.group(1).endswith(f"/play/{g['slug']}/og.jpg"), g["slug"])
 
     def test_about_names_owner_without_phone_number(self):
         import re

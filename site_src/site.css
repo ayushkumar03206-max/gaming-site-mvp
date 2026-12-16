@@ -106,8 +106,8 @@ code { background: var(--surface-2); padding: .1em .35em; border-radius: 6px; }
 .hero-points li::before { content: "✓"; color: var(--lime); margin-right: 6px; font-weight: 800; }
 .hero-card { position: relative; display: block; border-radius: 24px; overflow: hidden; border: 1px solid var(--line); box-shadow: var(--shadow); text-decoration: none; transform: rotate(-1.2deg); transition: transform .2s; }
 .hero-card:hover { transform: rotate(0) scale(1.01); }
-.hero-card img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
-.hero-card-label { position: absolute; inset: auto 0 0 0; padding: 18px; background: linear-gradient(transparent, rgba(5, 6, 14, .92)); color: var(--text); display: grid; gap: 2px; }
+.hero-card img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; }
+.hero-card-label { position: absolute; inset: auto 0 0 0; padding: 64px 18px 18px; background: linear-gradient(transparent, rgba(5, 6, 14, .88) 45%, rgba(5, 6, 14, .96)); color: var(--text); display: grid; gap: 2px; }
 .hero-card-label span { color: var(--muted); font-size: .9rem; }
 
 /* Sections */
@@ -123,7 +123,7 @@ code { background: var(--surface-2); padding: .1em .35em; border-radius: 6px; }
 .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); }
 .card { background: linear-gradient(180deg, var(--surface), var(--bg-2)); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; transition: transform .15s, border-color .15s, box-shadow .15s; }
 .card:hover { transform: translateY(-3px); border-color: rgba(41, 240, 255, .6); box-shadow: var(--glow); }
-.card-thumb img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; background: var(--surface-2); }
+.card-thumb img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; background: var(--surface-2); }
 .card-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
 .card-body h3 { margin: 0; }
 .card-body h3 a { color: var(--text); text-decoration: none; display: inline-block; min-height: 24px; padding: 2px 0; }

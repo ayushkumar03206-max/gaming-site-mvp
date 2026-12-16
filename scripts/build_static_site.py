@@ -367,7 +367,7 @@ def breadcrumb(root, items) -> str:
 def build_home(ctx: Ctx) -> None:
     root = ""
     feat = [g for g in ctx.games if g.get("featured")] or ctx.games[:1]
-    hero_game = feat[0] if feat else None
+    hero_game = next((g for g in feat if g["slug"] == "wayblocker"), feat[0] if feat else None)  # our own original leads the page
     # Each game card appears once on the homepage: a later section skips games an earlier one already shows.
     shown = {g["slug"] for g in feat}
     trending = [g for g in ctx.games if g.get("curated_trending") and g["slug"] not in shown]
@@ -411,7 +411,8 @@ def build_home(ctx: Ctx) -> None:
     body += section("Popular with you",
                     '<div class="grid" data-popular data-empty="Play a few games and your most-played will show up here. This list lives only on your device."></div>',
                     "Based only on games you've played on this device.", "", "popular")
-    body += section("Recently added", grid(ctx, recent, root, "Every game we have is already shown above."), "", "games/index.html", "recent")
+    if recent:
+        body += section("Recently added", grid(ctx, recent, root), "", "games/index.html", "recent")
     body += about
     ld = {"@context": "https://schema.org", "@type": "WebSite", "name": ctx.site["name"], "url": ctx.url("index.html"),
           "potentialAction": {"@type": "SearchAction", "target": ctx.url("search/index.html") + "?q={search_term_string}",
@@ -549,8 +550,8 @@ def build_game_pages(ctx: Ctx) -> None:
         page(ctx, f"games/{slug}/index.html", f"{g['title']}: play free online", g["short_description"], "games", body,
              extra_head=f'<script type="application/ld+json">{json.dumps(ld)}</script>',
              extra_js=f'<script src="{root}assets/player.js"></script>',
-             # PNG share image made by tools/make-og.js (social sites don't preview SVG); thumbnail as fallback
-             og_image=f"play/{slug}/og.png" if (ROOT / g["source_dir"] / "og.png").exists() else f"play/{slug}/{g['thumbnail']}")
+             # JPEG share image made by tools/make-og.js (social sites don't preview SVG); thumbnail as fallback
+             og_image=f"play/{slug}/og.jpg" if (ROOT / g["source_dir"] / "og.jpg").exists() else f"play/{slug}/{g['thumbnail']}")
 
 
 def build_search(ctx: Ctx) -> None:

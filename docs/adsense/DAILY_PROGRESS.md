@@ -85,3 +85,7 @@ Tests: 44 Python OK, 120/120 JS, build OK, `check_site: OK (47 pages)`, e2e Frui
 Not done: real phone, Firefox/Safari, official PageSpeed score (owner will run it).
 Waiting on owner: approval #10 (deploy), #4 domain email, #5 EEA/UK consent message.
 Next: Tower Builder or Memory Match board if wanted; final re-check (#12) after the owner items and the recrawl. Each new deploy restarts the ~7 day recrawl wait, so one combined deploy is best.
+
+## 2026-12-16 (afternoon, manual session)
+Done (owner request): new covers for all 15 games. tools/make-covers.js runs each game's own code, arranges a lively position, freezes it and saves <game>/cover.webp (960x600, 11-39 KB). data/games.json thumbnail = cover.webp; share images regenerated from the covers as og.jpg (50-92 KB; the PNG versions reached 570 KB). Homepage: Featured and Trending now fill a row of 4 (picks set in games.json), empty "Recently added" is hidden, Wayblocker stays the hero, darker label under the hero text.
+To refresh a cover after a board change: build locally, serve with scripts/serve.py, run make-covers.js then make-og.js.

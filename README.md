@@ -70,7 +70,7 @@ data/
   assets.json            rights records (schema v2), one per game and site asset
   tracking.json          optional trackers (all disabled; consent-gated)
   rights_audit_log.jsonl append-only rights decisions
-games/<slug>/            each game is a self-contained module (index.html, game.js, game.css, thumb.svg)
+games/<slug>/            each game is a self-contained module (index.html, game.js, game.css, cover.webp made by tools/make-covers.js)
 site_src/                site CSS/JS: app.js, player.js, consent.js, site.css
 scripts/
   build_static_site.py   generator → dist/
