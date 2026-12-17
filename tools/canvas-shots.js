@@ -1,4 +1,4 @@
-// Fruit Slice + Brick Breaker screenshots during play (roadmap #13): node tools/canvas-shots.js <base url> <out dir> <tag>
+// Game screenshots during play (roadmap #13): node tools/canvas-shots.js <base url> <out dir> <tag> [slug,slug]
 // Seeded Math.random, so before/after show similar scenes. Also measures JavaScript time per frame with the CPU slowed 4x.
 // Phone 360x640 and desktop 1280x800 at DPR 2.
 const { chromium } = require('playwright-core');
@@ -13,14 +13,29 @@ const PLAY = {
     }
     await swipe(vp.height * 0.45);
   },
-  'brick-breaker': async p => { await p.keyboard.press('Space'); await p.waitForTimeout(2600); }
+  'brick-breaker': async p => { await p.keyboard.press('Space'); await p.waitForTimeout(2600); },
+  // 9 drops: mostly perfect, a few off-centre, so the tower shows full floors, cuts and a falling piece
+  'tower-builder': async p => {
+    for (let i = 0; i < 9; i++) {
+      const want = i % 4 === 2 ? 4 : i % 4 === 3 ? -3 : 0;
+      await p.evaluate(w => new Promise(done => { (function wait() { const o = GLDebug.offset(); if (o !== null && Math.abs(o - w) < 1.2) { document.getElementById('c').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true })); done(); } else setTimeout(wait, 2); })(); }), want);
+      await p.waitForTimeout(i === 8 ? 120 : 250);
+    }
+  },
+  // one matched pair and one open card, the rest face down
+  'memory-match': async p => {
+    const pairs = await p.evaluate(() => GLDebug.pairsOf()), a = 1, b = pairs.indexOf(pairs[a], a + 1) < 0 ? pairs.indexOf(pairs[a]) : pairs.indexOf(pairs[a], a + 1);
+    await p.click(`.card[data-i="${a}"]`); await p.click(`.card[data-i="${b}"]`);
+    const c = pairs.findIndex((x, i) => i !== a && i !== b && i > 4);
+    await p.waitForTimeout(500); await p.click(`.card[data-i="${c}"]`); await p.waitForTimeout(700);
+  }
 };
 (async () => {
-  const [base, out, tag] = process.argv.slice(2);
+  const [base, out, tag, only] = process.argv.slice(2);
   fs.mkdirSync(out, { recursive: true });
   const b = await chromium.launch({ channel: 'chrome' });
   const errors = [];
-  for (const slug of Object.keys(PLAY)) {
+  for (const slug of only ? only.split(',') : Object.keys(PLAY)) {
     for (const [name, vp] of [['phone', { width: 360, height: 640 }], ['desk', { width: 1280, height: 800 }]]) {
       const ctx = await b.newContext({ viewport: vp, deviceScaleFactor: 2 });
       const p = await ctx.newPage();
@@ -37,7 +52,8 @@ const PLAY = {
       const cdp = await ctx.newCDPSession(p); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
       await p.evaluate(() => { window.__ms = []; }); await p.waitForTimeout(3000);
       const ms = (await p.evaluate(() => window.__ms)).sort((x, y) => x - y);
-      console.log(slug, name, 'frames', ms.length, 'median', ms[ms.length >> 1].toFixed(2), 'ms, p95', ms[Math.floor(ms.length * 0.95)].toFixed(2), 'ms (CPU 4x slower)');
+      if (!ms.length) console.log(slug, name, 'no frame loop (DOM game)');
+      else console.log(slug, name, 'frames', ms.length, 'median', ms[ms.length >> 1].toFixed(2), 'ms, p95', ms[Math.floor(ms.length * 0.95)].toFixed(2), 'ms (CPU 4x slower)');
       await ctx.close();
     }
   }

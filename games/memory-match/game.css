@@ -16,21 +16,35 @@ body { overflow: auto; }
 .card .in { position: absolute; inset: 0; transition: transform .35s; transform-style: preserve-3d; }
 .card.up .in, .card.matched .in { transform: rotateY(180deg); }
 .card .face { position: absolute; inset: 0; border-radius: 12px; backface-visibility: hidden; -webkit-backface-visibility: hidden; display: grid; place-items: center; }
-/* card backs (2026-12-01): a printed playing-card look: diagonal lattice, inset border, a centre emblem, shadow */
-.card .face { box-shadow: 0 6px 14px rgba(0, 0, 0, .35); }
-.card .back { border: 2px solid #5a48a8; overflow: hidden;
+/* premium table and cards (2026-12-17): lit table, lacquered backs with a gold inlay, paper fronts, clear matched state */
+.app { background:
+    radial-gradient(ellipse 75% 60% at 50% 46%, rgba(132, 92, 255, .34), transparent 70%),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, .012) 0 2px, transparent 2px 5px),
+    radial-gradient(ellipse at 50% 45%, #2a1c5c, #150f35 62%, #0b0820); }
+.card { animation: deal .26s ease-out var(--d, 0ms) backwards; }
+@keyframes deal { from { opacity: 0; transform: translateY(14px) scale(.94); } }
+.card .face { border-radius: clamp(6px, 9%, 12px); box-shadow: 0 1px 0 rgba(255, 255, 255, .25) inset, 0 2px 3px rgba(0, 0, 0, .4), 0 10px 18px rgba(0, 0, 0, .38); }
+.card .back { border: 2px solid #7a62d8; overflow: hidden;
   background:
-    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, .10), transparent 60%),
-    repeating-linear-gradient(45deg, rgba(255, 255, 255, .06) 0 2px, transparent 2px 12px),
-    repeating-linear-gradient(-45deg, rgba(255, 255, 255, .06) 0 2px, transparent 2px 12px),
-    linear-gradient(160deg, #3a2a8a, #24185c 60%, #1b1246); }
-.card .back::before { content: ""; position: absolute; inset: 7%; border-radius: 8px; border: 1.5px solid rgba(214, 196, 255, .45); }
+    linear-gradient(125deg, rgba(255, 255, 255, .26), rgba(255, 255, 255, .05) 34%, transparent 35%),
+    radial-gradient(circle at 50% 50%, rgba(190, 150, 255, .38), transparent 58%),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, .07) 0 1px, transparent 1px 9px),
+    repeating-linear-gradient(-45deg, rgba(255, 255, 255, .07) 0 1px, transparent 1px 9px),
+    linear-gradient(160deg, #5a3cc4, #35208a 52%, #21135e); }
+.card .back::before { content: ""; position: absolute; inset: 6%; border-radius: 7px; border: 1.5px solid #e9bd62; box-shadow: 0 0 0 1px rgba(20, 10, 60, .55), 0 0 0 1px rgba(20, 10, 60, .55) inset; opacity: .85; }
 .card .back::after { content: ""; width: 34%; aspect-ratio: 1; transform: rotate(45deg); border-radius: 18%;
-  background: linear-gradient(135deg, #ffd86b, #ff9d3a); box-shadow: 0 0 0 3px rgba(36, 24, 92, .9), 0 0 0 5px rgba(255, 216, 107, .6), 0 0 16px rgba(255, 190, 80, .45); }
-.card:hover:not(.up):not(.matched) .back { border-color: #8f7bff; }
-.card .front { background: linear-gradient(180deg, #ffffff, #f0edff); transform: rotateY(180deg); border: 2px solid #d7d0ff; }
-.card .front svg { width: 72%; height: 72%; }
-.card.matched .front { background: #e6fff1; border-color: #3ddc84; opacity: .75; }
+  background: linear-gradient(90deg, rgba(255, 255, 255, .42) 50%, transparent 50%), linear-gradient(180deg, transparent 50%, rgba(130, 50, 0, .3) 50%), linear-gradient(135deg, #ffe08a, #ff9d3a);
+  box-shadow: 0 0 0 3px #24145f, 0 0 0 5px #e9bd62, 0 3px 14px 4px rgba(255, 180, 80, .35); }
+.card .front { background: radial-gradient(circle at 50% 45%, #ffffff 35%, #ece6fb); transform: rotateY(180deg); border: 2px solid #cfc4f2; }
+.card .front::before { content: ""; position: absolute; inset: 6%; border-radius: 7px; border: 1px solid #d9d0f3; }
+.card .front svg { width: 70%; height: 70%; position: relative; filter: drop-shadow(0 2px 2px rgba(40, 20, 90, .32)); }
+.card.matched .front { background: radial-gradient(circle at 50% 45%, #f4fff8 35%, #c4f2d6); border-color: #2fc977; box-shadow: 0 0 0 2px rgba(61, 220, 132, .35), 0 0 18px rgba(61, 220, 132, .4); }
+.card.matched .front::before { border-color: #93dfb3; }
+.card.matched .front::after { content: ""; position: absolute; right: 5%; top: 4%; width: 22%; aspect-ratio: 1; border-radius: 50%;
+  background: #14804a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3.5 3.5L15 7' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% no-repeat; }
+.card.matched svg { animation: pop .42s ease-out .2s; }
+@keyframes pop { 40% { transform: scale(1.2); } }
+@media (hover: hover) { .card:hover:not(.up):not(.matched) .in { transform: translateY(-3px); } .card:hover:not(.up):not(.matched) .back { border-color: #b7a4ff; } }
 .card:focus-visible { outline: 3px solid #ffe066; outline-offset: 3px; border-radius: 12px; }
 .stars { font-size: 2rem; color: var(--gold) !important; letter-spacing: .2em; margin: 0; }
-@media (prefers-reduced-motion: reduce) { .card .in { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .card .in { transition: none; } .card, .card.matched svg { animation: none; } }

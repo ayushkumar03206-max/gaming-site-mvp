@@ -7,9 +7,9 @@
   if (!ctx || !T) { K.fail('Your browser could not start the game canvas.'); return; }
 
   var view = { W: 1, H: 1 }, S = 1, OX = 0, FH = 1; // FH = floor height in px
-  function resize() { view = K.fitCanvas(canvas, ctx); S = Math.min(view.W / T.W, 6); OX = (view.W - T.W * S) / 2; FH = Math.max(14, Math.min(34, view.H / 16)); }
+  function resize() { view = K.fitCanvas(canvas, ctx); S = Math.min(view.W / T.W, 6); OX = (view.W - T.W * S) / 2; FH = Math.max(14, Math.min(34, view.H / 16)); art = null; blocks = {}; }
 
-  var mode = 'title', g = null, cam = 0, falling = [], flashes = [], best = K.best('gl_tower_best');
+  var mode = 'title', g = null, cam = 0, falling = [], flashes = [], bits = [], art = null, blocks = {}, best = K.best('gl_tower_best');
   var screens = K.screens(['title', 'over']);
   var pick = K.party.picker($('partyPick'), 'gl_tower_players', 4, syncParty), players = 1, turn = 0, pts = [0, 0, 0, 0];
   function syncParty() { $('partyHint').hidden = pick.get() === 1; $('playBtn').textContent = pick.get() === 1 ? 'Build' : 'Build together'; }
@@ -17,7 +17,7 @@
   function hue(i) { return (200 + i * 9) % 360; }
   function syncBest() { $('bestTitle').textContent = best.get() ? 'Your best: ' + best.get() + ' points' : ''; }
   function start() {
-    g = T.createGame(); cam = 0; falling = []; flashes = [];
+    g = T.createGame(); cam = 0; falling = []; flashes = []; bits = []; blocks = {};
     players = pick.get(); turn = 0; pts = [0, 0, 0, 0]; K.party.hide();
     mode = 'play'; screens.show(null); $('hud').hidden = false; hud();
     last = performance.now(); try { canvas.focus(); } catch (e) { /* ignore */ }
@@ -55,8 +55,8 @@
     if (mode !== 'play') return;
     var before = g.score, r = T.drop(g), top = T.height(g);
     if (players > 1) pts[turn] += g.score - before;
-    if (r.result === 'perfect') { K.sound.play('coin'); flashes.push({ floor: top, age: 0 }); K.announce('Perfect! Streak ' + r.streak); }
-    else if (r.result === 'cut') { K.sound.play('place'); falling.push({ x: r.cut.x, w: r.cut.w, floor: top, y: 0, vy: 0, vr: (r.cut.x > r.kept.x ? 1 : -1) * 1.5, rot: 0, h: hue(top) }); }
+    if (r.result === 'perfect') { K.sound.play('coin'); flashes.push({ floor: top, age: 0 }); puff(r.kept, top, true); K.announce('Perfect! Streak ' + r.streak); }
+    else if (r.result === 'cut') { K.sound.play('place'); puff(r.kept, top, false); falling.push({ x: r.cut.x, w: r.cut.w, floor: top, y: 0, vy: 0, vr: (r.cut.x > r.kept.x ? 1 : -1) * 1.5, rot: 0, h: hue(top) }); }
     else if (r.result === 'miss') { falling.push({ x: r.cut.x, w: r.cut.w, floor: top + 1, y: 0, vy: 0, vr: 0.8, rot: 0, h: hue(top + 1) }); finish(); }
     if (players > 1 && r.result !== 'miss' && r.result !== 'none') { turn = (turn + 1) % players; K.announce('Player ' + (turn + 1) + ' next.'); }
     hud();
@@ -69,25 +69,74 @@
   });
 
   function blockY(floor) { return view.H * 0.72 - (floor - cam) * FH; }
-  function drawBlock(x, w, floor, h, alpha) {
-    var px = OX + x * S, pw = w * S, py = blockY(floor);
-    ctx.globalAlpha = alpha == null ? 1 : alpha;
-    // a building floor (2026-12-01): facade with side shading, a ledge on top, a row of lit windows
-    ctx.fillStyle = 'hsl(' + h + ' 55% 48%)'; ctx.fillRect(px, py - FH, pw, FH);
-    ctx.fillStyle = 'hsl(' + h + ' 60% 58%)'; ctx.fillRect(px, py - FH, pw * 0.5, FH);
-    ctx.fillStyle = 'hsl(' + h + ' 70% 74%)'; ctx.fillRect(px - 1, py - FH, pw + 2, Math.max(2, FH * 0.16));
-    ctx.fillStyle = 'hsl(' + h + ' 55% 30%)'; ctx.fillRect(px, py - Math.max(2, FH * 0.1), pw, Math.max(2, FH * 0.1));
-    var ww = Math.max(4, FH * 0.32), gap = ww * 0.9, n = Math.floor((pw - gap) / (ww + gap));
-    if (n > 0) {
-      var x0 = px + (pw - (n * ww + (n - 1) * gap)) / 2, wy = py - FH * 0.68, wh = FH * 0.38;
+  // ---- art (2026-12-17). Everything static is painted once per size into offscreen canvases; a frame only copies them.
+  function layer(w, h, paint, dpr) {
+    var c = document.createElement('canvas'), d = dpr || view.DPR;
+    c.width = Math.max(1, Math.ceil(w * d)); c.height = Math.max(1, Math.ceil(h * d));
+    var x = c.getContext('2d'); x.scale(d, d); paint(x);
+    return { c: c, w: c.width / d, h: c.height / d };
+  }
+  function snap(v) { return Math.round(v * view.DPR) / view.DPR; }
+  function hsl(h, s, l) { return 'hsl(' + h + ' ' + s + '% ' + l + '%)'; }
+  function grad(c, x0, y0, x1, y1, stops) { var g2 = c.createLinearGradient(x0, y0, x1, y1); stops.forEach(function (s) { g2.addColorStop(s[0], s[1]); }); return g2; }
+  var PAD = 3; // room for the ledge, which sticks out on both sides
+  /** One storey as a picture: rounded-looking facade, stone ledge, framed windows. Floor 0 is the lobby. */
+  function paintBlock(pw, floor, h) {
+    return layer(pw + PAD * 2, FH + 1, function (c) {
+      var ledge = Math.max(3, FH * 0.17), foot = Math.max(2, FH * 0.09);
+      c.translate(PAD, 0);
+      c.fillStyle = grad(c, 0, 0, 0, FH, [[0, hsl(h, 58, 60)], [1, hsl(h, 58, 43)]]); c.fillRect(0, 0, pw, FH + 1);
+      // light from the left, shade to the right
+      c.fillStyle = grad(c, 0, 0, pw, 0, [[0, 'rgba(255,255,255,.26)'], [0.12, 'rgba(255,255,255,.10)'], [0.55, 'rgba(8,6,40,0)'], [1, 'rgba(8,6,40,.42)']]); c.fillRect(0, 0, pw, FH + 1);
+      var ww = Math.max(4, FH * 0.34), gap = ww * 0.85, n = Math.floor((pw - gap) / (ww + gap));
+      var wy = FH * 0.31, wh = FH * 0.46, x0 = (pw - (n * ww + (n - 1) * gap)) / 2, door = floor === 0 ? n >> 1 : -1;
       for (var i = 0; i < n; i++) {
-        var lit = ((floor * 7 + i * 3) % 5) !== 0;
-        ctx.fillStyle = lit ? 'rgba(255,236,170,.92)' : 'rgba(20,24,48,.75)';
-        ctx.fillRect(x0 + i * (ww + gap), wy, ww, wh);
-        if (lit) { ctx.fillStyle = 'rgba(255,255,255,.45)'; ctx.fillRect(x0 + i * (ww + gap), wy, ww, wh * 0.25); }
+        var x = x0 + i * (ww + gap), lit = ((floor * 7 + i * 3) % 5) !== 0;
+        if (i > 0) { c.fillStyle = 'rgba(8,6,40,.13)'; c.fillRect(x - gap / 2 - 0.5, ledge, 1, FH - ledge); } // panel joint
+        if (i === door) { // lobby entrance: awning, glass door, warm light
+          c.fillStyle = 'rgba(8,6,40,.6)'; c.fillRect(x - 2, wy - 1, ww + 4, FH - wy);
+          c.fillStyle = grad(c, 0, wy, 0, FH, [[0, '#fff3c4'], [1, '#ffb95e']]); c.fillRect(x, wy + 1, ww, FH - wy);
+          c.fillStyle = 'rgba(60,30,10,.75)'; c.fillRect(x + ww / 2 - 0.5, wy + 1, 1, FH - wy);
+          c.fillStyle = '#e8465f'; c.fillRect(x - 4, wy - 3, ww + 8, 4); c.fillStyle = 'rgba(255,255,255,.75)'; for (var a = x - 4; a < x + ww + 2; a += 6) c.fillRect(a, wy - 3, 3, 4);
+          continue;
+        }
+        c.fillStyle = 'rgba(8,6,40,.45)'; c.fillRect(x - 1, wy - 1, ww + 2, wh + 2); // recess
+        c.fillStyle = lit ? grad(c, 0, wy, 0, wy + wh, [[0, '#fff6d2'], [1, '#ffc76a']]) : grad(c, 0, wy, 0, wy + wh, [[0, '#33406f'], [1, '#141a38']]);
+        c.fillRect(x, wy, ww, wh);
+        if (lit && (floor + i * 5) % 4 === 0) { c.fillStyle = 'rgba(190,90,60,.45)'; c.fillRect(x, wy, ww, wh * 0.42); } // blind
+        if (!lit) { c.fillStyle = 'rgba(170,200,255,.28)'; c.beginPath(); c.moveTo(x + ww * 0.15, wy + wh); c.lineTo(x + ww * 0.65, wy); c.lineTo(x + ww * 0.95, wy); c.lineTo(x + ww * 0.45, wy + wh); c.fill(); }
+        c.fillStyle = 'rgba(30,20,50,.55)'; c.fillRect(x + ww / 2 - 0.5, wy, 1, wh); // glazing bar
+        c.fillStyle = hsl(h, 60, 80); c.fillRect(x - 2, wy + wh + 1, ww + 4, Math.max(1, FH * 0.05)); // sill
       }
+      c.fillStyle = grad(c, 0, ledge, 0, ledge + FH * 0.16, [[0, 'rgba(8,6,40,.45)'], [1, 'rgba(8,6,40,0)']]); c.fillRect(0, ledge, pw, FH * 0.16); // shadow under the ledge
+      c.fillStyle = hsl(h, 50, 28); c.fillRect(0, FH - foot, pw, foot + 1);
+      c.fillStyle = grad(c, 0, 0, 0, ledge, [[0, hsl(h, 80, 88)], [0.35, hsl(h, 65, 76)], [1, hsl(h, 50, 56)]]); c.fillRect(-PAD, 0, pw + PAD * 2, ledge);
+      c.fillStyle = grad(c, pw * 0.4, 0, pw, 0, [[0, 'rgba(8,6,40,0)'], [1, 'rgba(8,6,40,.34)']]); c.fillRect(pw * 0.4, 0, pw * 0.6 + PAD, ledge);
+    });
+  }
+  function blockArt(w, floor, h) { // the picture is kept until the floor's width changes (a cut)
+    var b = blocks[floor];
+    if (!b || b.width !== w) { b = blocks[floor] = paintBlock(w * S, floor, h); b.width = w; }
+    return b;
+  }
+  function drawBlock(x, w, floor, h) {
+    var b = blockArt(w, floor, h);
+    ctx.drawImage(b.c, snap(OX + x * S - PAD), snap(blockY(floor) - FH), b.w, b.h);
+  }
+  /** The sliding floor hangs from a crane cable (decoration only). */
+  function drawCable(x, w, floor) {
+    var l = OX + x * S, r = l + w * S, mid = (l + r) / 2, y = blockY(floor) - FH, hy = y - FH * 1.1, inset = Math.min(10, (r - l) * 0.12);
+    ctx.strokeStyle = 'rgba(190,200,230,.75)'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(mid, 0); ctx.lineTo(mid, hy); ctx.moveTo(l + inset, y); ctx.lineTo(mid, hy); ctx.lineTo(r - inset, y); ctx.stroke();
+    ctx.fillStyle = '#ffc23d'; ctx.fillRect(mid - 6, hy - 9, 12, 9); ctx.fillStyle = '#7a4d00'; ctx.fillRect(mid - 6, hy - 3, 12, 3);
+  }
+  /** Dust on a normal landing, gold sparks on a perfect one. */
+  function puff(kept, floor, gold) {
+    if (K.reduceMotion) return;
+    for (var i = 0; i < 14; i++) {
+      var side = i % 2 ? 1 : -1;
+      bits.push({ x: OX + (side > 0 ? kept.x + kept.w : kept.x) * S, floor: floor, y: 0, vx: side * (20 + Math.random() * 90), vy: -(10 + Math.random() * (gold ? 130 : 45)), age: 0, r: gold ? 1.5 + Math.random() * 1.5 : 2 + Math.random() * 3, gold: gold });
     }
-    ctx.globalAlpha = 1;
   }
 
   function update(dt) {
@@ -95,43 +144,73 @@
     var target = Math.max(0, T.height(g) - 6);
     cam += (target - cam) * Math.min(1, dt * 4);
   }
-  // night skyline behind the tower: stars and two layers of distant buildings that sink slowly as the tower grows
-  var city = null;
-  function makeCity() {
-    var r = 7, rnd = function () { r = (r * 16807) % 2147483647; return (r - 1) / 2147483646; }, far = [], near = [], stars = [];
-    for (var x = 0; x < 1; ) { var w = 0.04 + rnd() * 0.07; far.push([x, w, 0.18 + rnd() * 0.3]); x += w + 0.004; }
-    for (var x2 = 0; x2 < 1; ) { var w2 = 0.05 + rnd() * 0.09; near.push([x2, w2, 0.1 + rnd() * 0.22, rnd()]); x2 += w2 + 0.01; }
-    for (var i = 0; i < 70; i++) stars.push([rnd(), rnd() * 0.7, rnd()]);
-    return { far: far, near: near, stars: stars };
+  // night city: sky art, two skyline layers that sink slowly as the tower grows, and the street
+  function makeArt() {
+    var W = view.W, H = view.H, r = 7, rnd = function () { r = (r * 16807) % 2147483647; return (r - 1) / 2147483646; };
+    var soft = W * H * view.DPR * view.DPR > 5e6 ? 1 : view.DPR, U = Math.min(W, H), base = H * 0.5; // big screens: distant layers at 1x to save memory
+    var sky = layer(W, H, function (c) {
+      var mx = W * 0.8, my = H * 0.24, mr = U * 0.055, halo = c.createRadialGradient(mx, my, mr * 0.8, mx, my, mr * 5);
+      for (var i = 0; i < 110; i++) { var big = rnd() > 0.86; c.fillStyle = 'rgba(225,232,255,' + (0.25 + rnd() * 0.6).toFixed(2) + ')'; c.beginPath(); c.arc(rnd() * W, rnd() * H * 0.66, big ? 1.3 : 0.7, 0, 7); c.fill(); }
+      halo.addColorStop(0, 'rgba(255,226,190,.26)'); halo.addColorStop(0.45, 'rgba(225,190,235,.09)'); halo.addColorStop(1, 'rgba(210,180,255,0)'); c.fillStyle = halo; c.fillRect(0, 0, W, H);
+      var face = c.createRadialGradient(mx - mr * 0.4, my - mr * 0.4, mr * 0.1, mx, my, mr); face.addColorStop(0, '#fffdf2'); face.addColorStop(1, '#e9d9ae');
+      c.fillStyle = face; c.beginPath(); c.arc(mx, my, mr, 0, 7); c.fill();
+      c.fillStyle = 'rgba(160,135,90,.22)'; [[-0.3, 0.1, 0.22], [0.3, -0.25, 0.15], [0.2, 0.4, 0.18]].forEach(function (k) { c.beginPath(); c.arc(mx + k[0] * mr, my + k[1] * mr, k[2] * mr, 0, 7); c.fill(); });
+      for (var j = 0; j < 5; j++) { // thin clouds
+        var cx = rnd() * W, cy = H * (0.2 + rnd() * 0.35), cw = U * (0.25 + rnd() * 0.3);
+        c.save(); c.translate(cx, cy); c.scale(1, 0.11); var cl = c.createRadialGradient(0, 0, 0, 0, 0, cw); cl.addColorStop(0, 'rgba(170,160,225,.20)'); cl.addColorStop(1, 'rgba(170,160,225,0)'); c.fillStyle = cl; c.fillRect(-cw, -cw, cw * 2, cw * 2); c.restore();
+      }
+    }, soft);
+    function skyline(minW, maxW, minH, maxH, top, bottom, winA, step) {
+      return layer(W, H * 0.8, function (c) {
+        for (var x = -0.01; x < 1; ) {
+          var w = minW + rnd() * (maxW - minW), h = (minH + rnd() * (maxH - minH)) * H, bx = x * W, bw = Math.max(22, w * W), y = base - h, roof = rnd();
+          c.fillStyle = grad(c, 0, y, 0, base, [[0, top], [1, bottom]]); c.fillRect(bx, y, bw, H);
+          if (roof > 0.7) { c.fillRect(bx + bw * 0.25, y - 8, bw * 0.5, 9); c.fillRect(bx + bw / 2 - 1, y - 26, 2, 20); c.fillStyle = 'rgba(255,90,90,.8)'; c.fillRect(bx + bw / 2 - 1.5, y - 28, 3, 3); }
+          else if (roof > 0.4) c.fillRect(bx + bw * 0.15, y - 5, bw * 0.3, 6);
+          c.fillStyle = 'rgba(255,255,255,.07)'; c.fillRect(bx, y, 2, H); c.fillRect(bx, y, bw, 1.5);
+          for (var wy = y + 8; wy < base + H * 0.25; wy += step * 1.3) for (var wx = bx + 6; wx < bx + bw - 6; wx += step) if (rnd() > 0.62) { c.fillStyle = rnd() > 0.25 ? 'rgba(255,214,130,' + winA + ')' : 'rgba(150,200,255,' + winA + ')'; c.fillRect(wx, wy, step * 0.36, step * 0.5); }
+          x += bw / W + 0.004;
+        }
+      }, soft);
+    }
+    var post = FH * 2.1, lampH = FH * 3.8, depth = H * 0.28 + 2;
+    var street = layer(W, lampH + depth, function (c) {
+      var walk = FH * 0.75, i;
+      c.translate(0, lampH);
+      function tree(x, s) { c.fillStyle = '#3b2a3a'; c.fillRect(x - 1.5, -s * 0.5, 3, s * 0.5 + 2); [['#173f3a', 0, 0.85, 0.42], ['#1f5a4a', -0.14, 0.95, 0.3], ['#2f7a5c', -0.18, 1.06, 0.17]].forEach(function (k) { c.fillStyle = k[0]; c.beginPath(); c.arc(x + k[1] * s, -s * k[2], s * k[3], 0, 7); c.fill(); }); }
+      function lamp(x) {
+        var gl = c.createRadialGradient(x, -post, 1, x, -post, FH * 1.5); gl.addColorStop(0, 'rgba(255,222,150,.55)'); gl.addColorStop(1, 'rgba(255,222,150,0)'); c.fillStyle = gl; c.fillRect(x - FH * 1.5, -post - FH * 1.5, FH * 3, FH * 3);
+        c.fillStyle = '#5b6484'; c.fillRect(x - 1.5, -post, 3, post + 2); c.fillStyle = '#fff0c0'; c.beginPath(); c.arc(x, -post, 3.5, 0, 7); c.fill();
+      }
+      for (i = 0; i * 92 < W / 2 + 92; i++) { tree(i * 92 + 14, FH * (1 + (i % 3) * 0.12)); tree(W - i * 92 - 14, FH * (1.1 - (i % 2) * 0.14)); }
+      for (i = 0; i * 184 < W / 2; i++) { lamp(i * 184 + 46); lamp(W - i * 184 - 46); }
+      c.fillStyle = grad(c, 0, 0, 0, walk, [[0, '#a9afc6'], [0.12, '#7d849f'], [1, '#5c627c']]); c.fillRect(0, 0, W, walk);
+      c.fillStyle = 'rgba(20,20,45,.28)'; for (i = 0; i < W; i += 26) c.fillRect(i, 2, 1, walk - 2); // paving
+      c.fillStyle = '#c3c8da'; c.fillRect(0, walk, W, 2.5); c.fillStyle = '#23263a'; c.fillRect(0, walk + 2.5, W, 3); // kerb
+      c.fillStyle = grad(c, 0, walk, 0, depth, [[0, '#33374a'], [1, '#1b1e2d']]); c.fillRect(0, walk + 5.5, W, depth);
+      c.fillStyle = 'rgba(255,214,90,.75)'; for (i = (W % 60) / 2; i < W; i += 60) c.fillRect(i, walk + FH * 1.35, 30, 3);
+      for (i = 0; i * 184 < W / 2; i++) [i * 184 + 46, W - i * 184 - 46].forEach(function (x) { c.save(); c.translate(x, walk + FH * 0.9); c.scale(1, 0.28); var p = c.createRadialGradient(0, 0, 0, 0, 0, FH * 2.2); p.addColorStop(0, 'rgba(255,214,140,.22)'); p.addColorStop(1, 'rgba(255,214,140,0)'); c.fillStyle = p; c.fillRect(-FH * 2.2, -FH * 2.2, FH * 4.4, FH * 4.4); c.restore(); });
+    });
+    return { sky: sky, far: skyline(0.05, 0.11, 0.2, 0.47, '#3a3a78', '#4a3a76', 0.2, 9), near: skyline(0.07, 0.14, 0.1, 0.3, '#1d1f48', '#15163a', 0.5, 10), street: street, lampH: lampH, base: base };
   }
   function drawCity(gy, H) {
-    if (!city) city = makeCity();
-    var W = view.W, base = H * 0.72 + Math.min(H * 0.25, (gy - H * 0.72) * 0.25);
-    ctx.fillStyle = 'rgba(220,230,255,.7)';
-    city.stars.forEach(function (st) { ctx.fillRect(st[0] * W, st[1] * base, st[2] > 0.8 ? 2 : 1, st[2] > 0.8 ? 2 : 1); });
-    ctx.fillStyle = 'rgba(40,46,90,.55)';
-    city.far.forEach(function (b) { var h = b[2] * H; ctx.fillRect(b[0] * W, base - h, b[1] * W, h + H); });
-    city.near.forEach(function (b) {
-      var h = b[2] * H, x = b[0] * W, w = b[1] * W;
-      ctx.fillStyle = 'rgba(22,26,56,.9)'; ctx.fillRect(x, base - h, w, h + H);
-      ctx.fillStyle = 'rgba(255,220,140,.22)';
-      for (var wy = base - h + 6; wy < base - 4; wy += 9) for (var wx = x + 4; wx < x + w - 4; wx += 7) if (((wx * 13 + wy * 7) | 0) % 3 === 0) ctx.fillRect(wx, wy, 2.5, 3);
-    });
+    if (!art) art = makeArt();
+    var sink = Math.min(H * 0.25, (gy - H * 0.72) * 0.25), y = H * 0.72 - art.base;
+    ctx.drawImage(art.sky.c, 0, 0, art.sky.w, art.sky.h);
+    ctx.drawImage(art.far.c, 0, y + sink * 0.6, art.far.w, art.far.h);
+    ctx.drawImage(art.near.c, 0, y + sink, art.near.w, art.near.h);
+    if (gy - art.lampH < H) ctx.drawImage(art.street.c, 0, snap(gy - art.lampH), art.street.w, art.street.h);
   }
   function draw() {
-    var H = view.H, sky = ctx.createLinearGradient(0, 0, 0, H), lvl = g ? Math.min(1, T.height(g) / 40) : 0;
-    sky.addColorStop(0, 'hsl(' + (230 - lvl * 40) + ' 50% ' + (14 + lvl * 6) + '%)'); sky.addColorStop(1, '#0b0d1a');
+    var H = view.H, sky = ctx.createLinearGradient(0, 0, 0, H * 0.8), lvl = g ? Math.min(1, T.height(g) / 40) : 0;
+    sky.addColorStop(0, hsl(236 - lvl * 30, 55, 11 + lvl * 5)); sky.addColorStop(0.6, hsl(254 - lvl * 30, 46, 22 + lvl * 4)); sky.addColorStop(1, hsl(300 - lvl * 40, 38, 34));
     ctx.fillStyle = sky; ctx.fillRect(0, 0, view.W, H);
     var gy = blockY(0);
     drawCity(gy, H);
-    // street: sidewalk kerb + road
-    ctx.fillStyle = '#3a3f4f'; ctx.fillRect(0, gy, view.W, Math.max(0, H - gy));
-    ctx.fillStyle = '#8a90a2'; ctx.fillRect(0, gy, view.W, Math.max(3, FH * 0.18));
-    ctx.fillStyle = 'rgba(255,214,90,.55)';
-    for (var dx = (view.W % 60) / 2; dx < view.W; dx += 60) ctx.fillRect(dx, gy + FH * 0.9, 30, 3);
     if (!g) { drawBlock((T.W - T.START_W) / 2, T.START_W, 0, hue(0)); return; }
-    g.floors.forEach(function (f, i) { var y = blockY(i); if (y > -FH && y < H + FH) drawBlock(f.x, f.w, i, hue(i)); });
+    g.floors.forEach(function (f, i) { var y = blockY(i); if (y > -FH && y < H + FH) drawBlock(f.x, f.w, i, hue(i)); else delete blocks[i]; });
     if (g.moving && mode === 'play') {
+      drawCable(g.moving.x, g.moving.w, g.floors.length);
       drawBlock(g.moving.x, g.moving.w, g.floors.length, hue(g.floors.length));
       if (players > 1) { // outline the sliding block in the colour of the player whose turn it is
         ctx.strokeStyle = K.party.COLORS[turn]; ctx.lineWidth = 3;
@@ -140,14 +219,19 @@
     }
     falling.forEach(function (p) {
       var px = OX + p.x * S, pw = p.w * S, py = blockY(p.floor) + p.y;
-      ctx.save(); ctx.translate(px + pw / 2, py - FH / 2); ctx.rotate(p.rot);
-      ctx.fillStyle = 'hsl(' + p.h + ' 55% 48%)'; ctx.fillRect(-pw / 2, -FH / 2, pw, FH);
-      ctx.fillStyle = 'hsl(' + p.h + ' 70% 74%)'; ctx.fillRect(-pw / 2, -FH / 2, pw, Math.max(2, FH * 0.16)); ctx.restore();
+      if (!p.art) p.art = paintBlock(pw, p.floor, p.h);
+      ctx.save(); ctx.translate(px + pw / 2, py - FH / 2); ctx.rotate(p.rot); ctx.drawImage(p.art.c, -pw / 2 - PAD, -FH / 2, p.art.w, p.art.h); ctx.restore();
     });
     flashes.forEach(function (f) {
       var fl = g.floors[f.floor]; if (!fl) return;
-      ctx.strokeStyle = 'rgba(255,255,255,' + (1 - f.age / 0.5) + ')'; ctx.lineWidth = 3;
-      var grow = f.age * 30; ctx.strokeRect(OX + fl.x * S - grow, blockY(f.floor) - FH - grow / 3, fl.w * S + grow * 2, FH + grow * 2 / 3);
+      var t = 1 - f.age / 0.5, grow = f.age * 30, x = OX + fl.x * S, y = blockY(f.floor) - FH, w = fl.w * S;
+      ctx.fillStyle = 'rgba(255,236,160,' + t * 0.45 + ')'; ctx.fillRect(x, y, w, FH);
+      ctx.strokeStyle = 'rgba(255,205,80,' + t * 0.35 + ')'; ctx.lineWidth = 8; ctx.strokeRect(x - grow, y - grow / 3, w + grow * 2, FH + grow * 2 / 3);
+      ctx.strokeStyle = 'rgba(255,244,205,' + t + ')'; ctx.lineWidth = 2.5; ctx.strokeRect(x - grow, y - grow / 3, w + grow * 2, FH + grow * 2 / 3);
+    });
+    bits.forEach(function (b) {
+      ctx.fillStyle = (b.gold ? 'rgba(255,214,90,' : 'rgba(214,208,232,') + (1 - b.age / 0.6) * (b.gold ? 1 : 0.5) + ')';
+      ctx.beginPath(); ctx.arc(b.x, blockY(b.floor) + b.y, b.gold ? b.r : b.r * (1 + b.age * 2), 0, 7); ctx.fill();
     });
   }
 
@@ -157,6 +241,7 @@
     if (mode === 'play') update(dt);
     for (var i = falling.length - 1; i >= 0; i--) { var p = falling[i]; p.vy += 1600 * dt; p.y += p.vy * dt; p.rot += p.vr * dt; if (p.y > view.H * 1.5) falling.splice(i, 1); }
     for (var j = flashes.length - 1; j >= 0; j--) { flashes[j].age += dt; if (flashes[j].age > 0.5) flashes.splice(j, 1); }
+    for (var k = bits.length - 1; k >= 0; k--) { var d = bits[k]; d.age += dt; d.x += d.vx * dt; d.y += d.vy * dt; if (d.gold) d.vy += 320 * dt; if (d.age > 0.6) bits.splice(k, 1); }
     draw();
     requestAnimationFrame(frame);
   }

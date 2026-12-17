@@ -2,6 +2,11 @@
   "_comment": "Public update log shown on /updates/. Add a dated entry whenever a game or the site changes in a way players notice. Newest first.",
   "entries": [
     [
+      "2026-12-17",
+      "Tower Builder and Memory Match",
+      "New look for both games. Tower Builder: shaded floors with framed windows and a lobby door, a crane cable, a moonlit city with street lamps, dust when a floor lands and gold sparks on a perfect drop. Memory Match: lacquered card backs with a gold inlay, shaded symbols, a lit table and a tick on every matched pair. The rules are unchanged."
+    ],
+    [
       "2026-12-16",
       "Game covers",
       "Every game has a new cover picture, taken from the game itself, so you can see what you will play before you open it. The category filter on the All games page now works."

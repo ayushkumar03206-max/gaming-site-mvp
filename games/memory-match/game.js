@@ -23,15 +23,23 @@
     ['#be123c', 'plus', '<path d="M40 12h20v28h28v20H60v28H40V60H12V40h28z"/>'],
     ['#7c3aed', 'wave', '<path d="M8 60c14-24 28-24 42 0s28 24 42 0v26H8z"/>']
   ];
+  // each symbol is shaded from a lighter top-left to a darker bottom-right (2026-12-17)
+  function mix(hex, to, k) { return '#' + [1, 3, 5].map(function (i) { var v = parseInt(hex.substr(i, 2), 16); return ('0' + Math.round(v + (to - v) * k).toString(16)).slice(-2); }).join(''); }
+  function shade(i) { var c = SHAPES[i][0]; return '<linearGradient id="mm' + i + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + mix(c, 255, 0.16) + '"/><stop offset="1" stop-color="' + mix(c, 0, 0.32) + '"/></linearGradient>'; }
+  function paint(i) { return 'fill="url(#mm' + i + ')" stroke="url(#mm' + i + ')"'; }
+  var defs = document.createElement('div'); // one shared set of gradients for every card
+  defs.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden'; defs.setAttribute('aria-hidden', 'true');
+  defs.innerHTML = '<svg width="0" height="0"><defs>' + SHAPES.map(function (s, i) { return shade(i); }).join('') + '</defs></svg>';
+  document.body.appendChild(defs);
   function symbol(pair) {
-    var s = SHAPES[pair % SHAPES.length];
-    return '<svg viewBox="0 0 100 100" aria-hidden="true" fill="' + s[0] + '" stroke="' + s[0] + '">' + s[2] + '</svg>';
+    var i = pair % SHAPES.length;
+    return '<svg viewBox="0 0 100 100" aria-hidden="true" ' + paint(i) + '>' + SHAPES[i][2] + '</svg>';
   }
 
   // video of the game for "Post on social media" / download (GLKit.clip), 2026-12-01
-  var SYM_IMG = SHAPES.map(function (sh) {
+  var SYM_IMG = SHAPES.map(function (sh, i) {
     var im = new Image();
-    im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="' + sh[0] + '" stroke="' + sh[0] + '">' + sh[2] + '</svg>');
+    im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" ' + paint(i) + '><defs>' + shade(i) + '</defs>' + sh[2] + '</svg>');
     return im;
   });
   function rrect(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
@@ -90,7 +98,7 @@
     var board = $('board'); board.innerHTML = '';
     g.cards.forEach(function (c, i) {
       var b = document.createElement('button');
-      b.type = 'button'; b.className = 'card'; b.setAttribute('data-i', i); b.tabIndex = i === 0 ? 0 : -1;
+      b.type = 'button'; b.className = 'card'; b.setAttribute('data-i', i); b.tabIndex = i === 0 ? 0 : -1; b.style.setProperty('--d', (i % g.cols + Math.floor(i / g.cols)) * 22 + 'ms');
       b.innerHTML = '<span class="in"><span class="face back"></span><span class="face front">' + symbol(c.pair) + '</span></span>';
       b.addEventListener('click', function () { focusIdx = i; tap(i); });
       board.appendChild(b);
