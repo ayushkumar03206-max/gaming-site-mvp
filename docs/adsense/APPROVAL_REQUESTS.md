@@ -12,8 +12,11 @@ Changes: category guides, noindex for search + 3 single-game categories, new /up
 ## #9 Deploy two new guides, Bubble Shooter look, heading-order fix — APPROVED & DEPLOYED 2026-12-15 (owner: "Haan, live karo", twice: 3882f30, then c35323e; live check: 11 pages 200 with AdSense tag, ads.txt unchanged)
 Changes since the last deploy (43c62eb): heading order and larger rights link (3882f30), Car Parking and Bubble Shooter guides, new Bubble Shooter drawing code. AdSense code and ads.txt unchanged. Risk: low; can be reverted.
 
-## #10 Deploy longer short pages, All games filter fix, Fruit Slice and Brick Breaker look — PENDING (requested 2026-12-16)
+## #10 Deploy longer short pages, All games filter fix, Fruit Slice and Brick Breaker look — DEPLOYED 2026-12-16, together with the new covers (cb6e00d) (recorded 2026-12-17 from git: main was pushed at 09:50, 10:09 and 15:44 IST; the 2026-12-17 daily report says the owner approved with "Haan, live karo"; live check 2026-12-17: 40 sitemap pages 200 with AdSense tag and one h1, ads.txt unchanged)
 Changes since the last deploy: longer category, Contact and Terms pages and a corrected Memory Match claim (441965a), All games filter fix (9921995), new Fruit Slice and Brick Breaker drawing code. AdSense code and ads.txt unchanged. Risk: low; can be reverted. Best as one deploy, because the recrawl wait before submitting starts again.
+
+## #11 Deploy Tower Builder and Memory Match look — PENDING (requested 2026-12-17)
+Changes since the last deploy (cb6e00d): drawing code/CSS of the two games, their covers and share images, one Updates entry. AdSense code and ads.txt unchanged. Risk: low; can be reverted. Timing is the owner's choice: the last content deploy was 2026-12-16, so ~7 days of recrawl end on 2026-12-23. Recommendation: hold this until after the AdSense submission, because it only changes how two games look.
 
 ## #2 Publish owner identity on About page — APPROVED & DEPLOYED 2026-12-15 (owner gave the text and said "Haan, live karo"; 40ef48e; name, email, Brand Banao services and 2 links live; never publish the phone number)
 Proposal: one line, e.g. "Gridlight Arcade is made by Ayush Kumar (Brand Banao), India." Reason: AdSense/Google quality reviewers look for who is responsible for a site. Risk: personal name becomes public.

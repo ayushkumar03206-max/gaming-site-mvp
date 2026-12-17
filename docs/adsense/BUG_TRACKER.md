@@ -10,9 +10,11 @@
 | 6 | A11y (minor) | Rush Arena | Music volume slider 16 px tall | Fixed on branch 2026-12-12 (height 32 px) |
 | 7 | Test infra | tests/e2e/wayblocker.e2e.js | Run with `--test-name-pattern=pathforge` hung after all 5 matched tests passed; stopped by hand. Not a site bug | Open (low) |
 | 8 | Test infra | tests/e2e/kit-games.e2e.js, share.e2e.js (chess) | Desktop chess launch sometimes times out waiting 30 s for the game iframe to be visible. Same on the code before 2026-12-14; 0 failures in 12 separate launches; passes on rerun. Also: e2e against a production build fails on CORS from the multiplayer health check, so build with `--mp-server ""` for local e2e | Open (low) |
-| 9 | Function (medium) | All games page | Category filter chips changed state but all 15 cards stayed visible (.card display:flex overrode the hidden attribute) | Fixed on branch 2026-12-16 (9921995, global [hidden] rule + test) |
-| 10 | Visual (minor) | Fruit Slice | Cut halves were drawn at the fruit's old spin angle, so the cut did not follow the swipe, and after a horizontal swipe the halves overlapped | Fixed on branch 2026-12-16 (drawing only) |
-| 11 | Visual (minor) | Brick Breaker, phones | The side rims of the arena frame were off screen | Fixed on branch 2026-12-16 (board about 3% smaller, full frame visible) |
+| 9 | Function (medium) | All games page | Category filter chips changed state but all 15 cards stayed visible (.card display:flex overrode the hidden attribute) | Fixed 2026-12-16 (9921995, global [hidden] rule + test), live |
+| 10 | Visual (minor) | Fruit Slice | Cut halves were drawn at the fruit's old spin angle, so the cut did not follow the swipe, and after a horizontal swipe the halves overlapped | Fixed 2026-12-16 (drawing only), live |
+| 11 | Visual (minor) | Brick Breaker, phones | The side rims of the arena frame were off screen | Fixed 2026-12-16 (board about 3% smaller, full frame visible), live |
+| 12 | Visual (minor) | Memory Match | Matched cards looked grey and washed out (75% opacity over the dark table) | Fixed on branch 2026-12-17 (opaque, green edge and tick) |
+| 13 | Console (low) | Tower Builder | Rotating or resizing the window during a run logs a Chrome "avc1" video-encoder message (from the shared clip recorder, seen in one resize test). The game keeps running; the effect on the saved clip was not checked | Open (low) |
 
 Phone check 2026-12-12 (live, 360x640 and 640x360, all 15 games): no page-level overflow, no unlabelled buttons, 0 JS errors. Menus taller than a landscape phone (Wayblocker, Chroma Shift, Car Parking) scroll inside their panel and every button can be reached, so that is not a bug. A one-off 404 on the first Brick Breaker load did not repeat.
 

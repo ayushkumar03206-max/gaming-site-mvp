@@ -89,3 +89,17 @@ Next: Tower Builder or Memory Match board if wanted; final re-check (#12) after 
 ## 2026-12-16 (afternoon, manual session)
 Done (owner request): new covers for all 15 games. tools/make-covers.js runs each game's own code, arranges a lively position, freezes it and saves <game>/cover.webp (960x600, 11-39 KB). data/games.json thumbnail = cover.webp; share images regenerated from the covers as og.jpg (50-92 KB; the PNG versions reached 570 KB). Homepage: Featured and Trending now fill a row of 4 (picks set in games.json), empty "Recently added" is hidden, Wayblocker stays the hero, darker label under the hero text.
 To refresh a cover after a board change: build locally, serve with scripts/serve.py, run make-covers.js then make-og.js.
+
+## 2026-12-17 (scheduled run, started 17:04 IST)
+Done:
+- Live check after the 2026-12-16 deploy (main = cb6e00d): all 40 sitemap pages 200, AdSense tag and exactly one h1 on each, ads.txt correct. Approval #10 record corrected.
+- #13 Tower Builder (board 12 of 15), drawing code only: shaded floors with a ledge, framed windows, blinds and a lobby door; crane cable on the sliding floor; moonlit two-layer skyline; street with lamps and trees; dust on a landing, gold sparks on a perfect drop (none with reduced motion). Static art is painted once per size into offscreen canvases.
+- #13 Memory Match (board 13 of 15), CSS and symbol colours only: lit table, lacquered backs with a gold inlay, shaded symbols, opaque matched cards with a tick (bug #12), short deal and match animations (off with reduced motion).
+- No rule, control, difficulty or saved-data change. Covers and share images of both games regenerated. Updates page entry.
+- JavaScript per frame, Tower Builder, CPU 4x slower, median, single runs: phone 0.5 -> 0.3 ms, desktop 1.0 -> 0.8 ms. Desktop p95 in the last run was 10.8 ms (2.7 ms in the run before it), still under one 60 fps frame. 60 fps on a real phone is NOT confirmed.
+- Also looked at: 22-floor tower, landscape, 3 players, a miss, Memory Match Hard with 4 players at 360x640 (cards 51x68 px) and 640x360 (40x53 px), no overflow.
+- Screenshots (not committed), docs/adsense/reports/boards/tower-memory/: `tower-builder-before-phone.png`, `tower-builder-before-desk.png`, `memory-match-before-phone.png`, `memory-match-before-desk.png`, and the same four with `after`. tools/canvas-shots.js now covers both games.
+Tests: 44 Python OK, 120/120 JS, build OK, `check_site: OK (47 pages)`; e2e on the local build: kit-games 6/6 (both games, 3 viewports), party 2/2 (both games), Memory Match share video 1/1; ads.txt and ca-pub ID unchanged. Other e2e files not run (no other game changed).
+Not done: real phone, Firefox/Safari, official PageSpeed score, final audit #12 (waits for the owner items and the recrawl).
+Waiting on owner: approval #11 (deploy now or after submission), #5 EEA/UK consent message (required), #4 domain email.
+Next: hold further content deploys; final re-check on or after 2026-12-23. Car Parking and Rush Arena boards only if wanted.
