@@ -22,6 +22,12 @@ const PLAY = {
       await p.waitForTimeout(i === 8 ? 120 : 250);
     }
   },
+  // level 9 (Around the block): drive up a little while steering right, so the wheels turn and the headlights show
+  'car-parking': async p => {
+    await p.click('.lv >> nth=8'); await p.waitForTimeout(200);
+    await p.keyboard.down('ArrowUp'); await p.keyboard.down('ArrowRight'); await p.waitForTimeout(450);
+    await p.keyboard.up('ArrowUp'); await p.keyboard.down('Space'); await p.waitForTimeout(600); await p.keyboard.up('Space');
+  },
   // one matched pair and one open card, the rest face down
   'memory-match': async p => {
     const pairs = await p.evaluate(() => GLDebug.pairsOf()), a = 1, b = pairs.indexOf(pairs[a], a + 1) < 0 ? pairs.indexOf(pairs[a]) : pairs.indexOf(pairs[a], a + 1);
@@ -46,7 +52,7 @@ const PLAY = {
         window.requestAnimationFrame = cb => raf(t => { const s = performance.now(); cb(t); window.__ms.push(performance.now() - s); });
       });
       await p.goto(`${base}play/${slug}/index.html`);
-      await p.click('#playBtn');
+      if (await p.$('#playBtn')) await p.click('#playBtn');
       await PLAY[slug](p, vp);
       await p.screenshot({ path: `${out}/${slug}-${tag}-${name}.png` });
       const cdp = await ctx.newCDPSession(p); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
