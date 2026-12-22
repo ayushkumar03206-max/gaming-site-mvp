@@ -133,3 +133,5 @@ Done (drawing code, CSS and markup styles only; no *-logic/core/rules file touch
 Tests: 44 Python OK, 120/120 JS, build and check_site OK; 15 games start on phone and desktop size with 0 page errors. e2e: kit-games 36/36, party 6/6, replay 4/4, browser 20/22 (404 test needs a server that serves 404.html; one blocked Google ad request on 127.0.0.1). Wayblocker 7/8, Rush Arena 14/15 and two share tests failed while the computer was at 100% CPU; each passed when rerun, and the Rush Arena keyboard test also fails now and then on the previous version.
 Not done: real phone, Firefox/Safari, speed measured for Tower Builder only.
 Waiting on owner: approval #11 (now covers this too), #5 consent message (required), #4 domain email, PageSpeed, real phone.
+
+Deployed 2026-12-22 (evening): main = 0bfb84e, approval #11 (owner: "Abhi live karo"). Live check: 40/40 sitemap pages 200 with the AdSense tag, ads.txt unchanged, 15/15 games start at phone size with 0 errors, 15/15 new covers. The ~7 day recrawl wait starts again: suggested AdSense submission on or after 2026-12-29, once consent (#5) is confirmed. No further visual deploys before that.
