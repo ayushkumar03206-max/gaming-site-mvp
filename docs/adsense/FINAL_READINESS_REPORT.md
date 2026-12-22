@@ -1,5 +1,17 @@
 # Final readiness report
 
+## Final live check - 2026-12-22
+
+**Verdict: B. READY WITH IDENTIFIED RISKS.** No site fault found. The one required open item is the owner's: confirm the EEA/UK consent message in AdSense (APPROVAL #5). Earliest suggested submission: 2026-12-23. Approval is never guaranteed.
+
+Checked on https://gridlightarcade.games (main cb6e00d, unchanged since 2026-12-16):
+- 40 sitemap URLs: status 200, AdSense script, title, description, canonical, one h1, no noindex, no duplicate titles or descriptions. 0 problems.
+- 127 links and files used on those pages: all answer, except that aboutads.info answered our script with 429 (too many requests); not confirmed in a browser.
+- ads.txt, robots.txt, 404 page, http and www redirects correct; multiplayer server health 200.
+- All 15 games start in Chrome 159 at desktop and phone size: 0 JS errors, 0 failed requests, no horizontal overflow. Microsoft Edge would not launch for automation today (it passed on 2026-12-16).
+- Not tested: Firefox, Safari, a real phone, a screen reader. No official PageSpeed score (owner will run it). Search Console indexing not visible to us.
+- Shortest indexed pages: Categories 86 words, Contact 203, Terms 212.
+
 ## Full live audit — 2026-12-16
 
 **Verdict: B. READY WITH IDENTIFIED RISKS. Do not submit before 2026-12-22, and not before the EEA/UK consent message is confirmed.** Approval is never guaranteed.

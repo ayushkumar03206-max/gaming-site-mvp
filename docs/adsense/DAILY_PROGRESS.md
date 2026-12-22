@@ -115,3 +115,11 @@ Tests: 44 Python OK, 120/120 JS, build OK, `check_site: OK (47 pages)`; e2e on t
 Not done: real phone, Firefox/Safari, official PageSpeed score; Rush Arena board (kept as is); final audit #12 (on or after 2026-12-23).
 Waiting on owner: approval #11 (now also covers Car Parking), #5 EEA/UK consent message (required), #4 domain email.
 Next: final re-check (#12) on or after 2026-12-23; Rush Arena board only if wanted.
+
+## 2026-12-22 (afternoon, manual session; owner: "aap apne baki kaam complete karo")
+Done:
+- #13 Rush Arena (board 15 of 15), drawing code only: tiled floor, violet sky, neon tubes, cut crystals with a tail, gold gems, glass orb, clearer laser with emitters. Glow is painted once per size into sprites. neon-logic.js untouched. Cover, share image and Updates entry.
+- JavaScript per frame, CPU 4x slower, single runs: phone median 0.7 -> 0.7 ms (p95 2.7 -> 2.7), desktop median 1.0 -> 1.2 ms (p95 4.3 -> 8.3). 60 fps on a real phone is NOT confirmed.
+- #12 final live check: verdict B, see FINAL_READINESS_REPORT.md.
+Tests: 44 Python OK, 120/120 JS, build and check_site OK. e2e rush-arena 19/20 while other suites ran at the same time; the failed one (keyboard speed) then passed 2/2 alone on both the old and the new version. One JS unit run under that same load also reported a failure; not identified, clean on two later runs.
+Waiting on owner: approval #11, #5 consent message (required), #4 domain email, PageSpeed, real phone.

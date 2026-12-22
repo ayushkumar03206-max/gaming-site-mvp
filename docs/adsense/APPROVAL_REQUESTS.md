@@ -18,6 +18,7 @@ Changes since the last deploy: longer category, Contact and Terms pages and a co
 ## #11 Deploy Tower Builder and Memory Match look — PENDING (requested 2026-12-17)
 Changes since the last deploy (cb6e00d): drawing code/CSS of the two games, their covers and share images, one Updates entry. AdSense code and ads.txt unchanged. Risk: low; can be reverted. Timing is the owner's choice: the last content deploy was 2026-12-16, so ~7 days of recrawl end on 2026-12-23. Recommendation: hold this until after the AdSense submission, because it only changes how two games look.
 Added 2026-12-22: Car Parking look (drawing code only, cover, share image, one Updates entry) is now part of the same deploy. Same advice: hold until after the AdSense submission.
+Also added 2026-12-22 (afternoon): Rush Arena look (drawing code only, cover, share image, one Updates entry).
 
 ## #2 Publish owner identity on About page — APPROVED & DEPLOYED 2026-12-15 (owner gave the text and said "Haan, live karo"; 40ef48e; name, email, Brand Banao services and 2 links live; never publish the phone number)
 Proposal: one line, e.g. "Gridlight Arcade is made by Ayush Kumar (Brand Banao), India." Reason: AdSense/Google quality reviewers look for who is responsible for a site. Risk: personal name becomes public.
