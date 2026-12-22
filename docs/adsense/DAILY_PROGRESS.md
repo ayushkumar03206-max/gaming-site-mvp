@@ -103,3 +103,15 @@ Tests: 44 Python OK, 120/120 JS, build OK, `check_site: OK (47 pages)`; e2e on t
 Not done: real phone, Firefox/Safari, official PageSpeed score, final audit #12 (waits for the owner items and the recrawl).
 Waiting on owner: approval #11 (deploy now or after submission), #5 EEA/UK consent message (required), #4 domain email.
 Next: hold further content deploys; final re-check on or after 2026-12-23. Car Parking and Rush Arena boards only if wanted.
+
+## 2026-12-22 (scheduled run)
+Done:
+- Checked state: main = cb6e00d (unchanged since 2026-12-16); branch has the 2026-12-17 work (approval #11) waiting.
+- #13 Car Parking (board 14 of 15), drawing code only: night car park with grainy asphalt (fixed per level, no flicker), soft oil stains, warm lamp pools and a vignette; bevelled kerb with joints; rounded concrete barriers with a soft shadow, hazard stripes, a lit ridge and reflectors; cars with shaded bodies, glass with a reflection, roof gloss, bumpers, mirrors (inside the hit box) and lamps; brake lights when braking, white reversing lights when backing up; target bay with a soft pulsing glow and a P tile (still with reduced motion); green glow on the hold ring; red ring on a crash.
+- Everything static (lot, markings, barriers, parked cars) is painted once per level and size into one offscreen canvas at device pixels; the player's car body is a cached sprite per colour. JavaScript per frame, CPU 4x slower, median, single runs: phone 0.8 -> 0.5 ms, desktop 1.2 -> 0.6 ms (p95 desktop 5.3 -> 3.3 ms). 60 fps on a real phone is NOT confirmed.
+- No rule, level, control or saved-data change (parking-logic.js untouched). Cover and share image regenerated. Updates entry added.
+- Screenshots (not committed), docs/adsense/reports/boards/car-parking/: `car-parking-before-phone.png`, `car-parking-before-desk.png`, `car-parking-after-phone.png`, `car-parking-after-desk.png`, close-up `car-parking-after-desk-crop.png`, states `car-parking-after-inbay-phone.png`, `car-parking-after-crash-phone.png`, `car-parking-states.png`. tools/canvas-shots.js now covers Car Parking (and skips #playBtn when a game has none).
+Tests: 44 Python OK, 120/120 JS, build OK, `check_site: OK (47 pages)`; e2e on the local build: kit-games car-parking 3/3 (desktop, mobile, narrow), party car parking 1/1, share car-parking 1/1; ads.txt and ca-pub ID unchanged. Other e2e files not run (no other game changed).
+Not done: real phone, Firefox/Safari, official PageSpeed score; Rush Arena board (kept as is); final audit #12 (on or after 2026-12-23).
+Waiting on owner: approval #11 (now also covers Car Parking), #5 EEA/UK consent message (required), #4 domain email.
+Next: final re-check (#12) on or after 2026-12-23; Rush Arena board only if wanted.
