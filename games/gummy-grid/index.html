@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Gummy Grid</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="../_kit/gl-kit.css">
+<style>
+:root { --accent: #ff6fb1; --accent2: #ffd93b; --bg: #2a1458; }
+#levels { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.lv { border: 3px solid #1b1030; border-radius: 12px; background: #5b3fd1; color: #fff; font-weight: 900; min-height: 44px; padding: 2px 0; display: grid; align-content: center; line-height: 1.1; cursor: pointer; }
+.lv small { font-size: .6rem; color: #ffd93b; min-height: .8em; }
+.lv:disabled { opacity: .4; cursor: default; }
+.lv.cur { background: #ff8fc4; color: #1b1030; } .lv.cur small { color: #1b1030; }
+.stars { font-size: 2.4rem; margin: 0; letter-spacing: 6px; }
+.panel .stars { color: #ffd93b; } .stars span { color: #6a55b8; }
+#c { touch-action: none; }
+</style>
+</head>
+<body>
+<div class="stage"><canvas id="c" tabindex="-1" role="img" aria-label="Gummy Grid board"></canvas></div>
+<p class="sr" id="live" role="status" aria-live="polite"></p>
+<div class="hud" id="hud" hidden>
+  <span class="pill"><small>LV</small><span id="hLevel">1</span></span>
+  <span class="pill"><small>MOVES</small><span id="hMoves">0</span></span>
+  <span class="pill"><small>SCORE</small><span id="hScore">0</span></span>
+  <span class="grow"></span>
+  <button type="button" class="icon-btn" data-mute></button>
+  <button type="button" class="icon-btn" id="pauseBtn" aria-label="Pause">❚❚</button>
+</div>
+<div class="overlay" id="title">
+  <div class="panel">
+    <h1 class="logo">Gummy<span> Grid</span></h1>
+    <p>Swap two neighbours to line up three or more matching gummies. Reach the goal before your moves run out.</p>
+    <p class="best" id="bestTitle"></p>
+    <button type="button" class="big" id="playBtn" data-start>Play</button>
+    <div id="levels" aria-label="Levels"></div>
+    <p class="hint"><span class="kbd-only">Mouse: drag a gummy · Keys: arrows move, <span class="kb">Space</span> picks, arrow swaps, <span class="kb">H</span> hint</span><span class="touch">Swipe a gummy towards its neighbour</span></p>
+  </div>
+</div>
+<div class="overlay" id="paused" hidden>
+  <div class="panel"><h2>Paused</h2>
+    <button type="button" class="big" id="resumeBtn">Resume</button>
+    <button type="button" class="ghost" id="hintBtn">Show a hint</button>
+    <button type="button" class="ghost" id="restartBtn">Restart level</button>
+    <button type="button" class="ghost" id="menuBtn">All levels</button></div>
+</div>
+<div class="overlay" id="over" hidden role="dialog" aria-labelledby="overTitle">
+  <div class="panel">
+    <h2 id="overTitle">Level cleared!</h2>
+    <p class="stars" id="overStars" role="img"></p>
+    <p class="final"><span id="finalScore">0</span><small>points</small></p>
+    <p id="overMsg"></p>
+    <button type="button" class="big" id="againBtn">Next level</button>
+    <button type="button" class="ghost" id="retryBtn">Play this level again</button>
+    <button type="button" class="ghost" id="menuBtn2">All levels</button>
+  </div>
+</div>
+<noscript><p>Gummy Grid needs JavaScript enabled.</p></noscript>
+<script src="../_kit/gl-kit.js"></script>
+<script src="gummy-logic.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

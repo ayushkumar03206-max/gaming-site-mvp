@@ -139,7 +139,7 @@ class BuildTests(unittest.TestCase):
             ids.add(g["id"]); slugs.add(g["slug"])
             self.assertIn("modes", g, g["slug"])
             self.assertTrue((ROOT / g["source_dir"] / g["thumbnail"]).exists(), g["slug"])
-        self.assertEqual(len(self.registry), 15)
+        self.assertEqual(len(self.registry), 16)
 
     def test_no_online_badge_without_a_server(self):
         # online play must never be advertised until a multiplayer server is configured

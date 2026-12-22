@@ -1,4 +1,4 @@
-/* Chroma Shift UI. Rules + levels live in chroma-core.js. */
+/* Mood Tiles UI. Rules + levels live in chroma-core.js. */
 (function () {
   'use strict';
   var C = window.ChromaCore;
@@ -7,7 +7,7 @@
   var NAMES = ['cyan', 'pink', 'yellow', 'lime', 'violet'];
   var $ = function (id) { return document.getElementById(id); };
   function post(m) { try { if (window.parent !== window) window.parent.postMessage(m, '*'); } catch (e) { /* ignore */ } }
-  window.addEventListener('error', function (ev) { post({ type: 'gl:error', message: 'Chroma Shift error: ' + ev.message }); });
+  window.addEventListener('error', function (ev) { post({ type: 'gl:error', message: 'Mood Tiles error: ' + ev.message }); });
   if (!C) { post({ type: 'gl:error', message: 'Game files are missing.' }); return; }
 
   // ---------------- progress ----------------
@@ -38,11 +38,11 @@
   $('levels').addEventListener('click', function (e) { var b = e.target.closest('.lv'); if (b && !b.disabled) startLevel(+b.dataset.level); });
   $('continueBtn').addEventListener('click', function () { startLevel(Math.min(prog.unlocked, C.MAX_LEVEL)); });
   $('resetProgress').addEventListener('click', function () {
-    if (window.confirm('Reset all Chroma Shift progress on this device? This cannot be undone.')) { prog = { unlocked: 1, levels: {} }; save(); home(); }
+    if (window.confirm('Reset all Mood Tiles progress on this device? This cannot be undone.')) { prog = { unlocked: 1, levels: {} }; save(); home(); }
   });
 
   // video of the level for "Post on social media" / download (GLKit.clip), 2026-12-01
-  var K = window.GLKit; if (K) K.init('Chroma Shift'); // kit error reporting (it also posts gl:error)
+  var K = window.GLKit; if (K) K.init('Mood Tiles'); // kit error reporting (it also posts gl:error)
   var HEX = ['#29f0ff', '#ff3fb4', '#ffd23f', '#b6ff3b', '#9b7bff'];
   function rrect(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
   function drawChroma(c, st, x, y, size) {
@@ -70,7 +70,7 @@
     var loop = document.createElement('span'); loop.textContent = '↺'; loop.title = 'then back to the first color'; w.appendChild(loop);
     w.setAttribute('aria-label', 'Color order: ' + NAMES.slice(0, lv.params.colors).join(', then ') + ', then back to ' + NAMES[0]);
     buildBoard(); resize(); render();
-    if (K) { K.name = 'Chroma Shift · level ' + n; K.clip.start(drawChroma, { stepMs: 800, endText: function () { return $('resTitle').textContent || ''; } }); K.clip.snap({ n: lv.params.size, grid: grid.slice(), tap: -1 }); }
+    if (K) { K.name = 'Mood Tiles · level ' + n; K.clip.start(drawChroma, { stepMs: 800, endText: function () { return $('resTitle').textContent || ''; } }); K.clip.snap({ n: lv.params.size, grid: grid.slice(), tap: -1 }); }
     msg(n === 1 ? 'Tap a tile. It and its neighbors shift to the next color.' : '');
   }
 

@@ -464,7 +464,7 @@
     state: function () { return { source: !!SH.source, video: SH.video ? { type: SH.video.blob.type, bytes: SH.video.blob.size } : null, shown: !!(SH.ui && !SH.ui.hidden && SH.ui.parentNode) }; }
   };
 
-  /* ---- Move-by-move video for games without a canvas (Chess, Tic Tac Toe, Memory, Tile Fusion, Chroma Shift).
+  /* ---- Move-by-move video for games without a canvas (Chess, Tic Tac Glow, Memory, Number Melt, Mood Tiles).
    * The game calls K.clip.start(draw) when a game starts and K.clip.snap(state) after every move; `draw(ctx, state, x, y, size)`
    * paints one position into a square. At the end the kit plays the positions into a video (about 0.7 s per move). */
   var CL = { draw: null, frames: [], opts: {} };

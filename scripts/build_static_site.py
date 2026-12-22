@@ -597,7 +597,7 @@ def build_info_pages(ctx: Ctx) -> None:
 <li><strong>Light and fast.</strong> No heavy frameworks and no analytics trackers. Ads are served by Google AdSense, as explained in our <a href="../privacy/index.html">Privacy policy</a>.</li>
 <li><strong>Playable by more people.</strong> Keyboard and touch controls, readable contrast, and color-independent cues where color matters.</li></ul>
 <h2>How we build and test games</h2>
-<ul><li><strong>Rules are checked, not guessed.</strong> The Chess engine is verified with standard perft move counts, every Car Parking level is checked by a solver to be possible, Chroma Shift levels are generated so they can always be solved, and the hardest Tic Tac Toe opponent is proven unbeatable.</li>
+<ul><li><strong>Rules are checked, not guessed.</strong> The Checkmate Club chess engine is verified with standard perft move counts, every Bay Boss level is checked by a solver to be possible, Mood Tiles levels are generated so they can always be solved, and the hardest Tic Tac Glow opponent is proven unbeatable.</li>
 <li><strong>Automated tests on every change.</strong> Game logic has unit tests, and browser tests play each game on desktop, tablet and phone screen sizes before an update goes live.</li>
 <li><strong>Games keep improving after launch.</strong> We fix bugs players hit, retune difficulty and add features. Every change players would notice is listed on our <a href="../updates/index.html">Updates</a> page.</li></ul>
 <h2>The games</h2><p>We currently have {len(ctx.games)} games, and we add new ones as they are finished and reviewed. Each game page has instructions, controls, strategy tips and a short FAQ written for that game.</p>

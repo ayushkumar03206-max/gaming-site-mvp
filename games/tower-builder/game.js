@@ -1,8 +1,8 @@
-/* Tower Builder: tap to drop sliding blocks and stack the tallest tower. Solo, or 2-4 players taking turns on one tower. Canvas 2D. */
+/* Vibe Tower: tap to drop sliding blocks and stack the tallest tower. Solo, or 2-4 players taking turns on one tower. Canvas 2D. */
 (function () {
   'use strict';
   var K = window.GLKit, T = window.TowerLogic, $ = K.$;
-  K.init('Tower Builder');
+  K.init('Vibe Tower');
   var canvas = $('c'), ctx = canvas.getContext('2d');
   if (!ctx || !T) { K.fail('Your browser could not start the game canvas.'); return; }
 

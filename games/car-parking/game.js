@@ -1,9 +1,9 @@
-/* Car Parking Challenge: top-down parking with steering physics, 9 levels in 3 difficulties. Solo, or 2-4 players
+/* Bay Boss: top-down parking with steering physics, 9 levels in 3 difficulties. Solo, or 2-4 players
  * taking turns on the same level (fastest clean park wins). Canvas 2D. */
 (function () {
   'use strict';
   var K = window.GLKit, P = window.ParkingLogic, $ = K.$;
-  K.init('Car Parking Challenge');
+  K.init('Bay Boss');
   var canvas = $('c'), ctx = canvas.getContext('2d');
   if (!ctx || !P) { K.fail('Your browser could not start the game canvas.'); return; }
 

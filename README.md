@@ -4,27 +4,28 @@ A static, mobile-first website for **original HTML5 browser games**. A small Pyt
 generator turns JSON data into a fast static site. Before anything is published, it
 runs a **rights gate**, and it ships with a **consent manager**.
 
-Fifteen original games are included. Pathforge, Neon Dodge and Chroma Shift are live; games 04–15
+Sixteen original games are included. Pathforge, Neon Dodge and Mood Tiles are live; games 04–15
 are built and tested but their rights records are **pending** the owner's approval, so the deploy
 refuses to publish them until then. See `docs/GAME_CATALOG.md` and `docs/GAME_DEVELOPMENT_STATUS.md`.
 
 | Game | Genre | Highlights |
 |---|---|---|
 | **Pathforge** | Strategy / board | Cell-blocking race, BFS pathfinding with path-sealing prevention, AI (Easy/Normal/Hard), local 2-player |
-| **RUSH ARENA** (was Neon Dodge) | Arcade / action | Telegraphed lasers, difficulty ramp, saved high score, relative-drag touch, sound + music |
-| **Chroma Shift** | Puzzle / brain | 30 generated levels that are always solvable, stars, hints, colour-blind symbols |
-| Highway Rush | Racing | 4-lane traffic that always leaves a reachable gap, coins, near misses, 3 difficulties |
-| Brick Breaker | Arcade | 8 levels, multi-hit and steel bricks, 4 power-ups, lives |
-| Fruit Slice | Action | 60-second swipe rounds, combos up to ×5, bombs |
-| Space Shooter | Shooting | Enemy waves, a two-phase boss every 5th wave, 3 upgradable weapons, shields |
-| Memory Match | Brain | 3 board sizes, solo scoring or 2 players on one device |
-| Tic Tac Toe | Board | Easy/medium/unbeatable AI, local 2-player, scoreboard |
-| Snake Arena | Arcade | 3 speeds, bonus food, swipe and d-pad |
-| Tile Fusion | Number puzzle | Sliding-merge to the 2048 tile, undo, saved game (original name for the requested "2048") |
-| Tower Builder | Skill | One-tap stacking, sliced overhangs, perfect-drop streaks |
-| Bubble Shooter | Puzzle | Hex grid, bank shots, falling clusters, bomb and rainbow bubbles |
-| Car Parking Challenge | Simulation | Real steering, 9 solver-verified levels, star times |
-| Chess | Board | Own perft-verified rules engine (all rules and draws), 3 AI levels, local 2-player |
+| **Rush Arena** (was Neon Dodge) | Arcade / action | Telegraphed lasers, difficulty ramp, saved high score, relative-drag touch, sound + music |
+| **Mood Tiles** | Puzzle / brain | 30 generated levels that are always solvable, stars, hints, colour-blind symbols |
+| Honk Dash | Racing | 4-lane traffic that always leaves a reachable gap, coins, near misses, 3 difficulties |
+| Grumpy Bricks | Arcade | 8 levels, multi-hit and steel bricks, 4 power-ups, lives |
+| Splat Salad | Action | 60-second swipe rounds, combos up to ×5, bombs |
+| Cosmo Zap | Shooting | Enemy waves, a two-phase boss every 5th wave, 3 upgradable weapons, shields |
+| Flip Twins | Brain | 3 board sizes, solo scoring or 2 players on one device |
+| Tic Tac Glow | Board | Easy/medium/unbeatable AI, local 2-player, scoreboard |
+| Noodle Snek | Arcade | 3 speeds, bonus food, swipe and d-pad |
+| Number Melt | Number puzzle | Sliding-merge to the 2048 tile, undo, saved game (original name for the requested "2048") |
+| Vibe Tower | Skill | One-tap stacking, sliced overhangs, perfect-drop streaks |
+| Bubble Besties | Puzzle | Hex grid, bank shots, falling clusters, bomb and rainbow bubbles |
+| Bay Boss | Simulation | Real steering, 9 solver-verified levels, star times |
+| Gummy Grid | Puzzle | Match three, 30 levels with move limits, 4 special gummies, hints |
+| Checkmate Club | Board | Own perft-verified rules engine (all rules and draws), 3 AI levels, local 2-player |
 
 No frameworks, no paid services, no third-party runtime libraries, no web fonts. New games share a small kit in `games/_kit/`.
 

@@ -34,7 +34,7 @@
     {
       "id": "rights-chroma-shift",
       "kind": "game",
-      "title": "Chroma Shift (code, level generator, CSS graphics, thumbnail)",
+      "title": "Mood Tiles (code, level generator, CSS graphics, thumbnail)",
       "owner": "Gridlight Arcade",
       "origin": "original",
       "license": "proprietary-owned",
@@ -64,7 +64,7 @@
     {
       "id": "rights-highway-rush",
       "kind": "game",
-      "title": "Highway Rush (code and Canvas-drawn graphics, synthesised sounds, thumbnail)",
+      "title": "Honk Dash (code and Canvas-drawn graphics, synthesised sounds, thumbnail)",
       "owner": "Gridlight Arcade",
       "origin": "original",
       "license": "proprietary-owned",
@@ -79,7 +79,7 @@
     {
       "id": "rights-brick-breaker",
       "kind": "game",
-      "title": "Brick Breaker (code, level layouts, Canvas-drawn graphics, synthesised sounds, thumbnail)",
+      "title": "Grumpy Bricks (code, level layouts, Canvas-drawn graphics, synthesised sounds, thumbnail)",
       "owner": "Gridlight Arcade",
       "origin": "original",
       "license": "proprietary-owned",
@@ -94,7 +94,7 @@
     {
       "id": "rights-fruit-slice",
       "kind": "game",
-      "title": "Fruit Slice (code, Canvas-drawn graphics, synthesised sounds, thumbnail)",
+      "title": "Splat Salad (code, Canvas-drawn graphics, synthesised sounds, thumbnail)",
       "owner": "Gridlight Arcade",
       "origin": "original",
       "license": "proprietary-owned",
@@ -109,7 +109,7 @@
     {
       "id": "rights-space-shooter",
       "kind": "game",
-      "title": "Space Shooter (code, enemy/boss designs, Canvas-drawn graphics, synthesised sounds, thumbnail)",
+      "title": "Cosmo Zap (code, enemy/boss designs, Canvas-drawn graphics, synthesised sounds, thumbnail)",
       "owner": "Gridlight Arcade",
       "origin": "original",
       "license": "proprietary-owned",
@@ -124,7 +124,7 @@
     {
       "id": "rights-memory-match",
       "kind": "game",
-      "title": "Memory Match (code, 15 inline-SVG card symbols, synthesised sounds, thumbnail)",
+      "title": "Flip Twins (code, 15 inline-SVG card symbols, synthesised sounds, thumbnail)",
       "owner": "Gridlight Arcade",
       "origin": "original",
       "license": "proprietary-owned",
@@ -139,7 +139,7 @@
     {
       "id": "rights-tic-tac-toe",
       "kind": "game",
-      "title": "Tic Tac Toe (code, AI, CSS graphics, synthesised sounds, thumbnail)",
+      "title": "Tic Tac Glow (code, AI, CSS graphics, synthesised sounds, thumbnail)",
       "owner": "Gridlight Arcade",
       "origin": "original",
       "license": "proprietary-owned",
@@ -149,12 +149,12 @@
       "status": "approved",
       "reviewed_by": "ayushkumar03206-max (site owner)",
       "reviewed_at": "2026-11-18T10:20:00Z",
-      "evidence": "Written from scratch for this project. Tic Tac Toe itself is a traditional public-domain game; the implementation, AI and visuals are original. No third-party code, art, fonts or audio."
+      "evidence": "Written from scratch for this project. Tic tac toe itself is a traditional public-domain game; the implementation, AI and visuals are original. No third-party code, art, fonts or audio."
     },
     {
       "id": "rights-snake-arena",
       "kind": "game",
-      "title": "Snake Arena (code, Canvas-drawn graphics, synthesised sounds, thumbnail)",
+      "title": "Noodle Snek (code, Canvas-drawn graphics, synthesised sounds, thumbnail)",
       "owner": "Gridlight Arcade",
       "origin": "original",
       "license": "proprietary-owned",
@@ -169,7 +169,7 @@
     {
       "id": "rights-tile-fusion",
       "kind": "game",
-      "title": "Tile Fusion (code, CSS visuals, synthesised sounds, thumbnail)",
+      "title": "Number Melt (code, CSS visuals, synthesised sounds, thumbnail)",
       "owner": "Gridlight Arcade",
       "origin": "original",
       "license": "proprietary-owned",
@@ -184,7 +184,7 @@
     {
       "id": "rights-tower-builder",
       "kind": "game",
-      "title": "Tower Builder (code, Canvas-drawn graphics, synthesised sounds, thumbnail)",
+      "title": "Vibe Tower (code, Canvas-drawn graphics, synthesised sounds, thumbnail)",
       "owner": "Gridlight Arcade",
       "origin": "original",
       "license": "proprietary-owned",
@@ -199,7 +199,7 @@
     {
       "id": "rights-bubble-shooter",
       "kind": "game",
-      "title": "Bubble Shooter (code, level generator, Canvas-drawn graphics, synthesised sounds, thumbnail)",
+      "title": "Bubble Besties (code, level generator, Canvas-drawn graphics, synthesised sounds, thumbnail)",
       "owner": "Gridlight Arcade",
       "origin": "original",
       "license": "proprietary-owned",
@@ -214,7 +214,7 @@
     {
       "id": "rights-car-parking",
       "kind": "game",
-      "title": "Car Parking Challenge (code, level layouts, Canvas-drawn graphics, synthesised sounds, thumbnail)",
+      "title": "Bay Boss (code, level layouts, Canvas-drawn graphics, synthesised sounds, thumbnail)",
       "owner": "Gridlight Arcade",
       "origin": "original",
       "license": "proprietary-owned",
@@ -240,6 +240,21 @@
       "reviewed_by": "ayushkumar03206-max (site owner)",
       "reviewed_at": "2026-11-18T10:20:01Z",
       "evidence": "Chess is a public-domain game. The rules engine (verified against published perft counts), AI and interface were written from scratch for this project. Pieces are standard Unicode chess symbols rendered with the visitor's system fonts. No third-party code, art, fonts or audio."
+    },
+    {
+      "id": "rights-gummy-grid",
+      "kind": "game",
+      "title": "Gummy Grid (code, level design, Canvas-drawn gummies, synthesised sounds, thumbnail)",
+      "owner": "Gridlight Arcade",
+      "origin": "original",
+      "license": "proprietary-owned",
+      "license_url": null,
+      "source_url": null,
+      "third_party_components": [],
+      "status": "approved",
+      "reviewed_by": "ayushkumar03206-max (site owner)",
+      "reviewed_at": "2026-12-22T13:39:47Z",
+      "evidence": "Written from scratch for this project. Uses the widely implemented match-three mechanic under an original name, with original levels, characters and visual design; no code, name, art, sounds or levels copied from any existing game."
     }
   ]
 }

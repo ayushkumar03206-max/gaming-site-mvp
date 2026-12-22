@@ -55,6 +55,11 @@ const SCENES = {
     g.enemies = [['drone', 14, 12], ['zig', 26, 26], ['tank', 88, 14], ['drone', 76, 31], ['zig', 90, 36]].map((e, i) => ({ type: e[0], x: e[1], y: y0 + e[2], hp: 3, r: L.ENEMY && L.ENEMY[e[0]] ? L.ENEMY[e[0]].r : 4, vy: 0, phase: i, fire: 9 }));
     g.bullets = []; for (let k = 0; k < 4; k++) for (let i = -3; i <= 3; i++) g.bullets.push({ x: 42 + i * (2 + k * 2.4), y: y0 + 46 - k * 8 + Math.abs(i), vx: i * 12, vy: -90, dmg: 1, hit: [] });
     g.ebullets = [[34, 33], [58, 36], [66, 48], [22, 46]].map(b => ({ x: b[0], y: y0 + b[1], vx: 0, vy: 20, r: 1.3 })); fx = []; boom(27, y0 + 27, '#ffd23f', 24); boom(76, y0 + 31, '#ff7a3d', 22); fx.forEach(f => { f.x += f.vx * 0.12; f.y += f.vy * 0.12; });` },
+  'gummy-grid': { vp: { width: 640, height: 900 }, clip: '[OX, OY + 0.5 * S, 8 * S]', setup: `
+    const rows = ['04213504', '31520413', '25304152', '40132540', '13250431', '52413025', '04152304', '31024153'];
+    g.jelly = null; g.grid = rows.join('').split('').map((c, i) => ({ id: 1000 + i, c: +c, s: null }));
+    [[11, 'row'], [20, 'bomb'], [37, 'col'], [33, 'bomb'], [14, 'col']].forEach(q => { g.grid[q[0]].s = q[1]; }); [27, 43].forEach(i => { g.grid[i].c = -1; g.grid[i].s = 'rainbow'; });
+    shown.grid = g.grid.slice(); shown.jelly = null; pieces = {}; fx = [{ text: '+240', x: 5.6, y: 1.9, age: 0, life: 1 }]; snap();` },
   'tower-builder': { vp: WIDE, setup: `
     for (let i = 0; i < 15; i++) { g.moving.x = g.floors[g.floors.length - 1].x + [0, 0, 2.6, 0, 0, 0, -2.4, 0, 0, 2, 0, 0, 0, -1.8, 0][i]; T.drop(g); }
     cam = T.height(g) - 3.6; const top = g.floors[g.floors.length - 1]; g.moving.x = top.x + top.w * 0.55; falling = []; flashes = [];` },

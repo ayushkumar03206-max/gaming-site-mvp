@@ -1,8 +1,8 @@
-/* Space Shooter: vertical wave shooter with bosses. Canvas 2D, synthesised sounds. */
+/* Cosmo Zap: vertical wave shooter with bosses. Canvas 2D, synthesised sounds. */
 (function () {
   'use strict';
   var K = window.GLKit, L = window.ShooterLogic, $ = K.$;
-  K.init('Space Shooter');
+  K.init('Cosmo Zap');
   var canvas = $('c'), ctx = canvas.getContext('2d');
   if (!ctx || !L) { K.fail('Your browser could not start the game canvas.'); return; }
 

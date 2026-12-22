@@ -1,4 +1,4 @@
-// RUSH ARENA (slug "neon-dodge") in the real site page + iframe:
+// Rush Arena (slug "neon-dodge") in the real site page + iframe:
 //   BASE_URL=http://localhost:8765/ node --test tests/e2e/rush-arena.e2e.js
 'use strict';
 const test = require('node:test');
@@ -41,14 +41,14 @@ const layout = page => page.evaluate(() => {
     pauseVisible: pb.width > 0, scoreTop: fr.top + sc.top, atPause: at && at.tagName, overflowX: document.documentElement.scrollWidth - innerWidth };
 });
 
-test('branding: RUSH ARENA on the site page, page title and in the game; no visible "Neon Dodge"', async () => {
+test('branding: Rush Arena on the site page, page title and in the game; no visible "Neon Dodge"', async () => {
   const { ctx, page, f, problems } = await open();
-  assert.match(await page.textContent('h1'), /RUSH ARENA/);
-  assert.strictEqual(await f.title(), 'RUSH ARENA');
-  assert.match(await f.textContent('.logo'), /RUSH\s*ARENA/);
+  assert.match(await page.textContent('h1'), /Rush Arena/);
+  assert.strictEqual(await f.title(), 'Rush Arena');
+  assert.match(await f.textContent('.logo'), /Rush\s*Arena/);
   assert.doesNotMatch(await page.textContent('main'), /Neon Dodge/i, 'the old name is gone from the page');
   assert.doesNotMatch(await f.textContent('body'), /Neon Dodge|NEON/i);
-  assert.match(await page.title(), /RUSH ARENA/);
+  assert.match(await page.title(), /Rush Arena/);
   assert.deepStrictEqual(problems, []);
   await ctx.close();
 });

@@ -3,6 +3,16 @@
   "entries": [
     [
       "2026-12-22",
+      "New game: Gummy Grid",
+      "A match-three puzzle with 30 levels. Swap neighbouring gummies, make striped, bomb and rainbow gummies, and reach each goal before your moves run out. No timer and nothing to buy."
+    ],
+    [
+      "2026-12-22",
+      "New names for 13 games",
+      "Chroma Shift is now Mood Tiles, Highway Rush is Honk Dash, Brick Breaker is Grumpy Bricks, Fruit Slice is Splat Salad, Space Shooter is Cosmo Zap, Memory Match is Flip Twins, Tic Tac Toe is Tic Tac Glow, Snake Arena is Noodle Snek, Tile Fusion is Number Melt, Tower Builder is Vibe Tower, Bubble Shooter is Bubble Besties, Car Parking Challenge is Bay Boss and Chess is Checkmate Club. Links, rules and saved scores are unchanged."
+    ],
+    [
+      "2026-12-22",
       "Tower Builder",
       "A brand new tower: every floor now has its own room, from a gaming den and a boba cafe to plant balconies and a cat flat, with shop signs, bright walls and a little helper holding the crane cable. Scoring and controls are unchanged."
     ],
@@ -83,8 +93,8 @@
     ],
     [
       "2026-11-30",
-      "RUSH ARENA",
-      "Neon Dodge became RUSH ARENA: fixed header overlap on small screens, better diagonal and touch input, new look, sound and music."
+      "Rush Arena",
+      "Neon Dodge became Rush Arena: fixed header overlap on small screens, better diagonal and touch input, new look, sound and music."
     ],
     [
       "2026-11-29",
