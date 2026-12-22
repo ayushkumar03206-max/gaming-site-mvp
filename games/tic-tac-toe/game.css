@@ -37,3 +37,12 @@ body { overflow: auto; }
 .cell.win { background: radial-gradient(90% 70% at 50% 30%, #3b3410, #1d1a08 85%); box-shadow: inset 0 0 0 2px rgba(255, 210, 63, .85), 0 0 18px rgba(255, 210, 63, .45); }
 @media (prefers-reduced-motion: reduce) { .cell.x::before, .cell.x::after, .cell.o::before { animation: none; } }
 .opp-off { margin: 0; color: #ff8fa3; font-weight: 700; text-align: center; max-width: 420px; }
+/* ---- sticker look (2026-12-22) ---- */
+.board { border: 4px solid #1b1030; background: #7b4dff; box-shadow: 0 9px 0 #1b1030; }
+.cell { border: 3px solid #1b1030; background: #fff6df; box-shadow: inset 0 -5px 0 rgba(27, 16, 48, .12); }
+.cell:not([aria-disabled="true"]):hover { background: #fff; }
+.cell.x::before, .cell.o::before { left: 9%; top: 9%; width: 82%; height: 82%; border: 0; border-radius: 0; box-shadow: none; transform: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg stroke-linecap='round' fill='none'%3E%3Cpath d='M24 24 76 76M76 24 24 76' stroke='%231b1030' stroke-width='34'/%3E%3Cpath d='M24 24 76 76M76 24 24 76' stroke='%2335d0ff' stroke-width='22'/%3E%3Cpath d='M22 20 34 32M78 20 70 28' stroke='%23fff' stroke-width='5' opacity='.8'/%3E%3C/g%3E%3Cg fill='%231b1030'%3E%3Cellipse cx='41' cy='46' rx='4' ry='6'/%3E%3Cellipse cx='59' cy='46' rx='4' ry='6'/%3E%3Cpath d='M43 57q7 11 14 0z'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat; }
+.cell.x::after { display: none; }
+.cell.o::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='40' fill='%23ff6fb1' stroke='%231b1030' stroke-width='7'/%3E%3Ccircle cx='50' cy='50' r='24' fill='%23fff' stroke='%231b1030' stroke-width='6'/%3E%3Cpath d='M22 36a32 32 0 0 1 14-14' stroke='%23fff' stroke-width='6' stroke-linecap='round' fill='none' opacity='.8'/%3E%3Cg fill='%231b1030'%3E%3Cellipse cx='42' cy='46' rx='3.6' ry='5.4'/%3E%3Cellipse cx='58' cy='46' rx='3.6' ry='5.4'/%3E%3Cpath d='M43 55q7 11 14 0z'/%3E%3C/g%3E%3C/svg%3E"); }
+.cell.win { background: #c6ff3d; box-shadow: inset 0 -5px 0 rgba(27, 16, 48, .18); }
+.score div { border: 3px solid #1b1030; background: #4a34a8; box-shadow: 0 4px 0 #1b1030; } .score span { color: #e2dcff; }

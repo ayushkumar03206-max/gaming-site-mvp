@@ -7,7 +7,7 @@
   if (!ctx || !T) { K.fail('Your browser could not start the game canvas.'); return; }
 
   var view = { W: 1, H: 1 }, S = 1, OX = 0, FH = 1; // FH = floor height in px
-  function resize() { view = K.fitCanvas(canvas, ctx); S = Math.min(view.W / T.W, 6); OX = (view.W - T.W * S) / 2; FH = Math.max(14, Math.min(34, view.H / 16)); art = null; blocks = {}; }
+  function resize() { view = K.fitCanvas(canvas, ctx); S = Math.min(view.W / T.W, 6); OX = (view.W - T.W * S) / 2; FH = Math.max(20, Math.min(62, view.H / 11.5)); art = null; blocks = {}; }
 
   var mode = 'title', g = null, cam = 0, falling = [], flashes = [], bits = [], art = null, blocks = {}, best = K.best('gl_tower_best');
   var screens = K.screens(['title', 'over']);
@@ -26,7 +26,7 @@
   function hud() {
     $('hFloors').textContent = T.height(g); $('hScore').textContent = players > 1 ? pts[turn] : g.score; $('hStreak').textContent = g.streak > 1 ? '×' + g.streak : '–';
     var t = $('hTurn'); t.hidden = players === 1;
-    if (players > 1) { t.textContent = 'P' + (turn + 1) + ' drops'; t.style.borderColor = t.style.color = K.party.COLORS[turn]; }
+    if (players > 1) { t.textContent = 'P' + (turn + 1) + ' drops'; t.style.background = K.party.COLORS[turn]; }
   }
   function finishParty() {
     mode = 'over';
@@ -79,39 +79,73 @@
   function snap(v) { return Math.round(v * view.DPR) / view.DPR; }
   function hsl(h, s, l) { return 'hsl(' + h + ' ' + s + '% ' + l + '%)'; }
   function grad(c, x0, y0, x1, y1, stops) { var g2 = c.createLinearGradient(x0, y0, x1, y1); stops.forEach(function (s) { g2.addColorStop(s[0], s[1]); }); return g2; }
-  var PAD = 3; // room for the ledge, which sticks out on both sides
-  /** One storey as a picture: rounded-looking facade, stone ledge, framed windows. Floor 0 is the lobby. */
-  function paintBlock(pw, floor, h) {
+  var PAD = 4; // room for the roof lip, which sticks out on both sides
+  // Sticker-style storeys (2026-12-22): thick ink outline, flat bright walls and a different "room" on every floor.
+  var INK = '#1b1030', WALLS = ['#ff6fb1', '#8b5cff', '#35c8ff', '#ffd93b', '#ff8a3d', '#3ddc97'], TRIM = ['#ffe066', '#c6ff3d', '#ff8fc4', '#8b5cff', '#fff3d6', '#ff6fb1'];
+  function box(c, x, y, w, h, r, fill, line) {
+    r = Math.max(0, Math.min(r, w / 2, h / 2)); c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+    if (fill) { c.fillStyle = fill; c.fill(); } if (line) { c.lineWidth = line; c.strokeStyle = INK; c.stroke(); }
+  }
+  function dot(c, x, y, r, fill, line) { c.beginPath(); c.arc(x, y, r, 0, 6.2832); if (fill) { c.fillStyle = fill; c.fill(); } if (line) { c.lineWidth = line; c.strokeStyle = INK; c.stroke(); } }
+  /** One window unit, u wide and h tall, with its top left at 0,0. n picks what is inside. */
+  function room(c, u, h, theme, n, ln) {
+    var m = u / 2, i;
+    if (theme === 0) { // flats: arched windows, some with someone at home
+      c.beginPath(); c.moveTo(u * 0.12, h); c.lineTo(u * 0.12, h * 0.42); c.arc(m, h * 0.42, u * 0.38, Math.PI, 0); c.lineTo(u * 0.88, h); c.closePath(); c.fillStyle = n % 3 ? '#fff0b8' : '#3b2a78'; c.fill(); c.lineWidth = ln; c.strokeStyle = INK; c.stroke();
+      if (n % 3 === 1) { dot(c, m, h * 0.68, u * 0.24, '#ffb38a', ln * 0.7); K.face(c, m, h * 0.7, u * 0.24, n % 2 ? 'happy' : 'cool'); }
+      else if (n % 3 === 0) { c.fillStyle = '#ffd93b'; c.beginPath(); c.arc(m, h * 0.42, u * 0.12, 0, 6.2832); c.fill(); }
+      else { c.fillStyle = '#ff6fb1'; c.fillRect(u * 0.16, h * 0.3, u * 0.17, h * 0.68); c.fillRect(u * 0.67, h * 0.3, u * 0.17, h * 0.68); }
+    } else if (theme === 1) { // gaming room: RGB screens
+      box(c, u * 0.06, h * 0.12, u * 0.88, h * 0.82, u * 0.12, '#241547', ln);
+      var col = ['#35f0ff', '#ff5fb0', '#c6ff3d'][n % 3]; c.strokeStyle = col; c.lineWidth = ln * 0.8; c.strokeRect(u * 0.2, h * 0.28, u * 0.6, h * 0.34); c.fillStyle = col; c.globalAlpha = 0.35; c.fillRect(u * 0.2, h * 0.28, u * 0.6, h * 0.34); c.globalAlpha = 1;
+      c.fillRect(m - u * 0.05, h * 0.62, u * 0.1, h * 0.12); c.fillRect(u * 0.32, h * 0.74, u * 0.36, h * 0.06);
+      c.beginPath(); c.moveTo(m - u * 0.09, h * 0.36); c.lineTo(m + u * 0.12, h * 0.45); c.lineTo(m - u * 0.09, h * 0.54); c.fill();
+    } else if (theme === 2) { // cafe: striped awning, cup or cake
+      box(c, u * 0.08, h * 0.3, u * 0.84, h * 0.7, u * 0.06, '#fff3d6', ln);
+      if (n % 2) { box(c, m - u * 0.15, h * 0.56, u * 0.3, h * 0.34, u * 0.06, '#c98a5a', ln * 0.7); c.fillStyle = INK; [-0.07, 0.07].forEach(function (q) { dot(c, m + q * u, h * 0.8, u * 0.04, INK); }); c.fillRect(m, h * 0.42, u * 0.05, h * 0.16); }
+      else { box(c, m - u * 0.2, h * 0.68, u * 0.4, h * 0.22, u * 0.06, '#ff8fc4', ln * 0.7); dot(c, m, h * 0.62, u * 0.08, '#ff3f6c', ln * 0.6); }
+      for (i = 0; i < 4; i++) { c.fillStyle = i % 2 ? '#fff' : '#ff4f7b'; c.beginPath(); c.moveTo(u * 0.02 + i * u * 0.24, h * 0.1); c.lineTo(u * 0.26 + i * u * 0.24, h * 0.1); c.lineTo(u * 0.26 + i * u * 0.24, h * 0.32); c.arc(u * 0.14 + i * u * 0.24, h * 0.32, u * 0.12, 0, Math.PI); c.closePath(); c.fill(); c.lineWidth = ln * 0.6; c.strokeStyle = INK; c.stroke(); }
+    } else if (theme === 3) { // plant balcony
+      box(c, u * 0.14, h * 0.08, u * 0.72, h * 0.8, u * 0.08, '#bdf3ff', ln); c.fillStyle = 'rgba(255,255,255,.8)'; c.beginPath(); c.moveTo(u * 0.24, h * 0.5); c.lineTo(u * 0.5, h * 0.14); c.lineTo(u * 0.62, h * 0.14); c.lineTo(u * 0.32, h * 0.58); c.fill();
+      [[0.3, 0.56, 0.16], [0.52, 0.46, 0.19], [0.72, 0.58, 0.15]].forEach(function (k) { dot(c, k[0] * u, k[1] * h, k[2] * u, '#2fbf71', ln * 0.7); }); if (n % 2) dot(c, u * 0.52, h * 0.44, u * 0.07, '#ff6fb1', ln * 0.5);
+      box(c, u * 0.02, h * 0.68, u * 0.96, h * 0.26, u * 0.05, '#fff', ln); c.fillStyle = INK; for (i = 1; i < 5; i++) c.fillRect(u * i * 0.2 - ln * 0.3, h * 0.7, ln * 0.6, h * 0.22);
+    } else if (theme === 4) { // party floor: round windows
+      dot(c, m, h * 0.52, Math.min(u, h) * 0.42, ['#8b5cff', '#ff4f9a', '#35c8ff'][n % 3], ln);
+      if (n % 2) { c.fillStyle = '#fff'; c.beginPath(); for (i = 0; i < 10; i++) { var a = i * 0.62832 - 1.5708, r = Math.min(u, h) * (i % 2 ? 0.11 : 0.27); c.lineTo(m + Math.cos(a) * r, h * 0.52 + Math.sin(a) * r); } c.fill(); }
+      else { c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = ln * 0.7; c.beginPath(); c.arc(m, h * 0.52, Math.min(u, h) * 0.27, 3.4, 4.9); c.stroke(); }
+    } else { // cat flat
+      box(c, u * 0.08, h * 0.12, u * 0.84, h * 0.82, u * 0.1, n % 2 ? '#3b2a78' : '#fff0b8', ln);
+      if (n % 2) { var cy = h * 0.68, cr = u * 0.24; c.fillStyle = '#ffb347'; c.strokeStyle = INK; c.lineWidth = ln * 0.7; [-1, 1].forEach(function (s) { c.beginPath(); c.moveTo(m + s * cr * 0.95, cy - cr * 0.2); c.lineTo(m + s * cr * 0.85, cy - cr * 1.5); c.lineTo(m + s * cr * 0.1, cy - cr * 0.8); c.fill(); c.stroke(); }); dot(c, m, cy, cr, '#ffb347', ln * 0.7); K.face(c, m, cy, cr, 'happy'); }
+      else { c.fillStyle = '#ff8fc4'; c.beginPath(); c.moveTo(m, h * 0.74); c.bezierCurveTo(m - u * 0.42, h * 0.46, m - u * 0.14, h * 0.22, m, h * 0.42); c.bezierCurveTo(m + u * 0.14, h * 0.22, m + u * 0.42, h * 0.46, m, h * 0.74); c.fill(); c.lineWidth = ln * 0.7; c.strokeStyle = INK; c.stroke(); }
+    }
+  }
+  var SIGNS = ['VIBES', 'GG', 'BOBA', 'CHILL', 'PARTY', 'MEOW'];
+  function paintBlock(pw, floor) {
     return layer(pw + PAD * 2, FH + 1, function (c) {
-      var ledge = Math.max(3, FH * 0.17), foot = Math.max(2, FH * 0.09);
-      c.translate(PAD, 0);
-      c.fillStyle = grad(c, 0, 0, 0, FH, [[0, hsl(h, 58, 60)], [1, hsl(h, 58, 43)]]); c.fillRect(0, 0, pw, FH + 1);
-      // light from the left, shade to the right
-      c.fillStyle = grad(c, 0, 0, pw, 0, [[0, 'rgba(255,255,255,.26)'], [0.12, 'rgba(255,255,255,.10)'], [0.55, 'rgba(8,6,40,0)'], [1, 'rgba(8,6,40,.42)']]); c.fillRect(0, 0, pw, FH + 1);
-      var ww = Math.max(4, FH * 0.34), gap = ww * 0.85, n = Math.floor((pw - gap) / (ww + gap));
-      var wy = FH * 0.31, wh = FH * 0.46, x0 = (pw - (n * ww + (n - 1) * gap)) / 2, door = floor === 0 ? n >> 1 : -1;
+      var th = floor % 6, lobby = floor === 0, wall = lobby ? '#8b5cff' : WALLS[th], ln = Math.max(1.5, FH * 0.055), top = FH * 0.2;
+      c.translate(PAD, 0); c.lineJoin = 'round';
+      box(c, ln / 2, ln / 2, pw - ln, FH + 1 - ln, FH * 0.1, wall);
+      c.save(); c.clip();
+      if (th % 2) { c.fillStyle = 'rgba(255,255,255,.16)'; for (var d = FH * 0.2, row = 0; d < FH; d += FH * 0.2, row++) for (var q = (row % 2) * FH * 0.12; q < pw; q += FH * 0.24) { c.beginPath(); c.arc(q, d, FH * 0.03, 0, 6.2832); c.fill(); } }
+      else { c.fillStyle = 'rgba(255,255,255,.13)'; for (var s = -FH; s < pw; s += FH * 0.5) { c.beginPath(); c.moveTo(s, FH); c.lineTo(s + FH, 0); c.lineTo(s + FH * 1.2, 0); c.lineTo(s + FH * 0.2, FH); c.fill(); } }
+      c.fillStyle = 'rgba(27,16,48,.22)'; c.fillRect(pw - FH * 0.18, 0, FH * 0.2, FH + 1); c.fillStyle = 'rgba(255,255,255,.3)'; c.fillRect(0, 0, FH * 0.1, FH + 1);
+      c.restore();
+      var u = FH * 0.62, gap = FH * 0.16, room0 = pw - FH * 0.3, n = Math.max(0, Math.floor((room0 + gap) / (u + gap))), x0 = (pw - (n * u + (n - 1) * gap)) / 2;
+      var sign = n >= 6 && (lobby || floor % 2 === 0), mid = sign ? Math.floor((n - 3) / 2) : -9;
       for (var i = 0; i < n; i++) {
-        var x = x0 + i * (ww + gap), lit = ((floor * 7 + i * 3) % 5) !== 0;
-        if (i > 0) { c.fillStyle = 'rgba(8,6,40,.13)'; c.fillRect(x - gap / 2 - 0.5, ledge, 1, FH - ledge); } // panel joint
-        if (i === door) { // lobby entrance: awning, glass door, warm light
-          c.fillStyle = 'rgba(8,6,40,.6)'; c.fillRect(x - 2, wy - 1, ww + 4, FH - wy);
-          c.fillStyle = grad(c, 0, wy, 0, FH, [[0, '#fff3c4'], [1, '#ffb95e']]); c.fillRect(x, wy + 1, ww, FH - wy);
-          c.fillStyle = 'rgba(60,30,10,.75)'; c.fillRect(x + ww / 2 - 0.5, wy + 1, 1, FH - wy);
-          c.fillStyle = '#e8465f'; c.fillRect(x - 4, wy - 3, ww + 8, 4); c.fillStyle = 'rgba(255,255,255,.75)'; for (var a = x - 4; a < x + ww + 2; a += 6) c.fillRect(a, wy - 3, 3, 4);
-          continue;
-        }
-        c.fillStyle = 'rgba(8,6,40,.45)'; c.fillRect(x - 1, wy - 1, ww + 2, wh + 2); // recess
-        c.fillStyle = lit ? grad(c, 0, wy, 0, wy + wh, [[0, '#fff6d2'], [1, '#ffc76a']]) : grad(c, 0, wy, 0, wy + wh, [[0, '#33406f'], [1, '#141a38']]);
-        c.fillRect(x, wy, ww, wh);
-        if (lit && (floor + i * 5) % 4 === 0) { c.fillStyle = 'rgba(190,90,60,.45)'; c.fillRect(x, wy, ww, wh * 0.42); } // blind
-        if (!lit) { c.fillStyle = 'rgba(170,200,255,.28)'; c.beginPath(); c.moveTo(x + ww * 0.15, wy + wh); c.lineTo(x + ww * 0.65, wy); c.lineTo(x + ww * 0.95, wy); c.lineTo(x + ww * 0.45, wy + wh); c.fill(); }
-        c.fillStyle = 'rgba(30,20,50,.55)'; c.fillRect(x + ww / 2 - 0.5, wy, 1, wh); // glazing bar
-        c.fillStyle = hsl(h, 60, 80); c.fillRect(x - 2, wy + wh + 1, ww + 4, Math.max(1, FH * 0.05)); // sill
+        if (sign && i >= mid && i < mid + 3) continue;
+        c.save(); c.translate(x0 + i * (u + gap), top + FH * 0.05); room(c, u, FH * 0.7, lobby ? 0 : th, floor * 5 + i, ln * 0.8); c.restore();
       }
-      c.fillStyle = grad(c, 0, ledge, 0, ledge + FH * 0.16, [[0, 'rgba(8,6,40,.45)'], [1, 'rgba(8,6,40,0)']]); c.fillRect(0, ledge, pw, FH * 0.16); // shadow under the ledge
-      c.fillStyle = hsl(h, 50, 28); c.fillRect(0, FH - foot, pw, foot + 1);
-      c.fillStyle = grad(c, 0, 0, 0, ledge, [[0, hsl(h, 80, 88)], [0.35, hsl(h, 65, 76)], [1, hsl(h, 50, 56)]]); c.fillRect(-PAD, 0, pw + PAD * 2, ledge);
-      c.fillStyle = grad(c, pw * 0.4, 0, pw, 0, [[0, 'rgba(8,6,40,0)'], [1, 'rgba(8,6,40,.34)']]); c.fillRect(pw * 0.4, 0, pw * 0.6 + PAD, ledge);
+      if (sign) { // shop sign in the middle, or the front door on the ground floor
+        var sx = x0 + mid * (u + gap), sw = u * 3 + gap * 2, sy = top + FH * 0.12, sh = FH * 0.54, txt = lobby ? 'GRIDLIGHT' : SIGNS[th];
+        box(c, sx, sy + FH * 0.05, sw, sh, FH * 0.14, INK); box(c, sx, sy, sw, sh, FH * 0.14, '#241547', ln);
+        c.strokeStyle = TRIM[th]; c.lineWidth = ln * 0.6; box(c, sx + ln * 1.6, sy + ln * 1.6, sw - ln * 3.2, sh - ln * 3.2, FH * 0.09); c.stroke();
+        c.fillStyle = TRIM[th]; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '900 ' + FH * 0.32 + 'px system-ui, sans-serif'; c.fillText(txt, sx + sw / 2, sy + sh * 0.54, sw - ln * 6);
+      }
+      if (!n) { c.fillStyle = '#fff0b8'; box(c, pw * 0.28, top + FH * 0.16, pw * 0.44, FH * 0.44, 3, '#fff0b8', ln * 0.6); }
+      box(c, ln / 2, ln / 2, pw - ln, FH + 1 - ln, FH * 0.1, null, ln);
+      box(c, -PAD + ln / 2, ln / 2, pw + PAD * 2 - ln, top - ln * 0.6, FH * 0.07, TRIM[(floor + 1) % 6], ln); // roof lip
+      c.fillStyle = 'rgba(255,255,255,.55)'; c.fillRect(FH * 0.1, ln * 1.2, Math.max(0, pw - FH * 0.2), Math.max(1, FH * 0.03));
     });
   }
   function blockArt(w, floor, h) { // the picture is kept until the floor's width changes (a cut)
@@ -126,9 +160,9 @@
   /** The sliding floor hangs from a crane cable (decoration only). */
   function drawCable(x, w, floor) {
     var l = OX + x * S, r = l + w * S, mid = (l + r) / 2, y = blockY(floor) - FH, hy = y - FH * 1.1, inset = Math.min(10, (r - l) * 0.12);
-    ctx.strokeStyle = 'rgba(190,200,230,.75)'; ctx.lineWidth = 1.5;
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5;
     ctx.beginPath(); ctx.moveTo(mid, 0); ctx.lineTo(mid, hy); ctx.moveTo(l + inset, y); ctx.lineTo(mid, hy); ctx.lineTo(r - inset, y); ctx.stroke();
-    ctx.fillStyle = '#ffc23d'; ctx.fillRect(mid - 6, hy - 9, 12, 9); ctx.fillStyle = '#7a4d00'; ctx.fillRect(mid - 6, hy - 3, 12, 3);
+    box(ctx, mid - 11, hy - 17, 22, 19, 6, '#ffd93b', 2.5); K.face(ctx, mid, hy - 8, 9, K.reduceMotion ? 'happy' : 'wow', g.moving.dir);
   }
   /** Dust on a normal landing, gold sparks on a perfect one. */
   function puff(kept, floor, gold) {
@@ -141,7 +175,7 @@
 
   function update(dt) {
     T.step(g, dt);
-    var target = Math.max(0, T.height(g) - 6);
+    var target = Math.max(0, T.height(g) - 4);
     cam += (target - cam) * Math.min(1, dt * 4);
   }
   // night city: sky art, two skyline layers that sink slowly as the tower grows, and the street
@@ -173,7 +207,7 @@
         }
       }, soft);
     }
-    var post = FH * 2.1, lampH = FH * 3.8, depth = H * 0.28 + 2;
+    var post = FH * 1.35, lampH = FH * 3, depth = H * 0.28 + 2;
     var street = layer(W, lampH + depth, function (c) {
       var walk = FH * 0.75, i;
       c.translate(0, lampH);
@@ -201,14 +235,23 @@
     ctx.drawImage(art.near.c, 0, y + sink, art.near.w, art.near.h);
     if (gy - art.lampH < H) ctx.drawImage(art.street.c, 0, snap(gy - art.lampH), art.street.w, art.street.h);
   }
+  /** The finished tower gets a party hat of its own: a flag and a proud face on the top floor. */
+  function rooftop() {
+    var i = T.height(g), f = g.floors[i], x = OX + (f.x + f.w / 2) * S, y = blockY(i) - FH, u = FH * 0.5;
+    if (i < 1) return;
+    ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - u * 2.2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x, y - u * 2.2); ctx.lineTo(x + u * 1.5, y - u * 1.8); ctx.lineTo(x, y - u * 1.3); ctx.closePath(); ctx.fillStyle = '#ff4f9a'; ctx.fill(); ctx.stroke();
+    dot(ctx, x, y - u * 0.55, u * 0.6, '#ffd93b', 3); K.face(ctx, x, y - u * 0.55, u * 0.58, 'cool');
+  }
   function draw() {
     var H = view.H, sky = ctx.createLinearGradient(0, 0, 0, H * 0.8), lvl = g ? Math.min(1, T.height(g) / 40) : 0;
-    sky.addColorStop(0, hsl(236 - lvl * 30, 55, 11 + lvl * 5)); sky.addColorStop(0.6, hsl(254 - lvl * 30, 46, 22 + lvl * 4)); sky.addColorStop(1, hsl(300 - lvl * 40, 38, 34));
+    sky.addColorStop(0, hsl(256 - lvl * 40, 62, 17 + lvl * 6)); sky.addColorStop(0.6, hsl(282 - lvl * 40, 58, 32 + lvl * 4)); sky.addColorStop(1, hsl(330 - lvl * 50, 72, 56));
     ctx.fillStyle = sky; ctx.fillRect(0, 0, view.W, H);
     var gy = blockY(0);
     drawCity(gy, H);
     if (!g) { drawBlock((T.W - T.START_W) / 2, T.START_W, 0, hue(0)); return; }
     g.floors.forEach(function (f, i) { var y = blockY(i); if (y > -FH && y < H + FH) drawBlock(f.x, f.w, i, hue(i)); else delete blocks[i]; });
+    if (mode !== 'play') rooftop();
     if (g.moving && mode === 'play') {
       drawCable(g.moving.x, g.moving.w, g.floors.length);
       drawBlock(g.moving.x, g.moving.w, g.floors.length, hue(g.floors.length));

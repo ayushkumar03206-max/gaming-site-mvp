@@ -86,7 +86,7 @@
     if (shot && Math.random() < 0.5) K.sound.play('shoot');
     $('hScore').textContent = g.score; $('hWave').textContent = g.wave;
     $('hHp').style.width = (g.ship.hp / L.MAX_HP * 100) + '%';
-    $('hWeapon').textContent = g.weapon.charAt(0).toUpperCase() + g.weapon.slice(1) + ' ' + g.wlevel; $('hWeapon').style.color = WCOL[g.weapon];
+    $('hWeapon').textContent = g.weapon.charAt(0).toUpperCase() + g.weapon.slice(1) + ' ' + g.wlevel; $('hWeapon').style.background = WCOL[g.weapon];
   }
 
   function ship(x, y, inv) {
@@ -116,17 +116,23 @@
     else if (e.type === 'zig') { ctx.moveTo(0, e.r); ctx.lineTo(e.r, 0); ctx.lineTo(0, -e.r); ctx.lineTo(-e.r, 0); ctx.closePath(); }
     else ctx.rect(-e.r, -e.r * 0.7, e.r * 2, e.r * 1.4);
     ctx.fillStyle = ECOL[e.type]; ctx.fill(); ctx.fillStyle = shade(ECOL[e.type], e.r); ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 0.3; ctx.stroke();
-    if (e.type !== 'drone' && e.type !== 'zig') { ctx.fillStyle = '#2a1a44'; ctx.fillRect(-1, 0, 2, e.r); }
-    ctx.fillStyle = 'rgba(5,6,14,.7)'; ctx.beginPath(); ctx.arc(0, -e.r * 0.1, e.r * 0.3, 0, 6.283); ctx.fill();
-    ctx.fillStyle = '#fff3b0'; ctx.beginPath(); ctx.arc(0, -e.r * 0.1, e.r * 0.13, 0, 6.283); ctx.fill();
+    ctx.strokeStyle = K.INK; ctx.lineWidth = 0.55; ctx.lineJoin = 'round'; ctx.stroke();
+    ctx.lineWidth = 0.45; ctx.lineCap = 'round'; // antennae with bobbles
+    [-1, 1].forEach(function (s) { ctx.beginPath(); ctx.moveTo(s * e.r * 0.25, -e.r * 0.6); ctx.lineTo(s * e.r * 0.5, -e.r * 1.15); ctx.stroke(); ctx.fillStyle = '#c6ff3d'; ctx.beginPath(); ctx.arc(s * e.r * 0.5, -e.r * 1.15, e.r * 0.15, 0, 6.283); ctx.fill(); ctx.stroke(); });
+    if (e.type !== 'drone' && e.type !== 'zig') { ctx.fillStyle = K.INK; ctx.fillRect(-1, e.r * 0.5, 2, e.r * 0.5); }
+    ctx.fillStyle = 'rgba(255,255,255,.88)'; ctx.beginPath(); ctx.ellipse(0, -e.r * 0.08, e.r * 0.52, e.r * 0.42, 0, 0, 6.283); ctx.fill();
+    K.face(ctx, 0, -e.r * 0.06, e.r * 0.5, e.type === 'drone' ? 'happy' : e.type === 'zig' ? 'wow' : 'angry');
     ctx.restore();
   }
   function bossDraw(b) {
     ctx.save(); ctx.translate(b.x, b.y);
     ctx.fillStyle = b.phase ? '#ff3f6c' : '#b66dff';
     ctx.beginPath(); ctx.moveTo(-b.r * 1.4, -b.r * 0.4); ctx.lineTo(-b.r * 0.6, -b.r); ctx.lineTo(b.r * 0.6, -b.r); ctx.lineTo(b.r * 1.4, -b.r * 0.4); ctx.lineTo(b.r * 0.8, b.r * 0.8); ctx.lineTo(-b.r * 0.8, b.r * 0.8); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.arc(0, 0, b.r * 0.35, 0, 6.283); ctx.fill();
+    ctx.save(); ctx.clip(); ctx.fillStyle = 'rgba(255,255,255,.16)'; for (var i = -3; i < 4; i++) { ctx.beginPath(); ctx.moveTo(i * b.r * 0.6, b.r); ctx.lineTo(i * b.r * 0.6 + b.r, -b.r); ctx.lineTo(i * b.r * 0.6 + b.r * 1.25, -b.r); ctx.lineTo(i * b.r * 0.6 + b.r * 0.25, b.r); ctx.fill(); } ctx.restore();
+    ctx.strokeStyle = K.INK; ctx.lineWidth = 0.9; ctx.lineJoin = 'round'; ctx.stroke();
+    ctx.fillStyle = '#ffd93b'; ctx.beginPath(); [[-0.5, -0.95], [-0.6, -1.5], [-0.25, -1.2], [0, -1.6], [0.25, -1.2], [0.6, -1.5], [0.5, -0.95]].forEach(function (q) { ctx.lineTo(q[0] * b.r, q[1] * b.r); }); ctx.closePath(); ctx.fill(); ctx.stroke(); // crown
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(0, 0, b.r * 0.72, b.r * 0.6, 0, 0, 6.283); ctx.fill(); ctx.stroke();
+    K.face(ctx, 0, b.r * 0.02, b.r * 0.72, b.phase ? 'angry' : 'cool');
     ctx.restore();
     ctx.fillStyle = '#2b3266'; ctx.fillRect(15, 3, 70, 2.4); ctx.fillStyle = '#ff3f6c'; ctx.fillRect(15, 3, 70 * Math.max(0, b.hp / b.maxHp), 2.4);
   }
@@ -144,7 +150,7 @@
     ctx.fillStyle = nb; ctx.fillRect(0, 0, L.W, L.H);
     stars.forEach(function (s) { ctx.fillStyle = 'rgba(200,210,255,' + (0.2 + s.z * 0.6) + ')'; ctx.fillRect(s.x, s.y, 0.35 * s.z + 0.15, 0.35 * s.z + 0.15); });
     if (g) {
-      g.pickups.forEach(function (p) { var st = PCOL[p.type]; ctx.fillStyle = st[0]; ctx.beginPath(); ctx.arc(p.x, p.y, 2.8, 0, 6.283); ctx.fill(); ctx.fillStyle = '#05060e'; ctx.font = '900 3.2px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(st[1], p.x, p.y + 0.2); });
+      g.pickups.forEach(function (p) { var st = PCOL[p.type]; ctx.fillStyle = st[0]; ctx.beginPath(); ctx.arc(p.x, p.y, 2.8, 0, 6.283); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 0.5; ctx.stroke(); ctx.fillStyle = K.INK; ctx.font = '900 3.2px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(st[1], p.x, p.y + 0.2); });
       g.enemies.forEach(enemy);
       if (g.boss) bossDraw(g.boss);
       // shots with a soft glow halo and a white-hot core (2026-12-14, #13); hit sizes unchanged (they live in the logic)

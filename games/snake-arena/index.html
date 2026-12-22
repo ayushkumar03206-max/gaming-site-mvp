@@ -10,13 +10,13 @@
 :root { --accent: #3ddc84; --accent2: #b6ff3b; --bg: #081210; }
 /* one row of arrows keeps the arena large on short screens */
 .dpad { position: fixed; z-index: 10; bottom: max(8px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); display: flex; gap: 8px; }
-.dpad button { width: 58px; height: 52px; border-radius: 14px; border: 1px solid var(--line); background: rgba(18, 22, 50, .6); font-size: 1.2rem; touch-action: none; }
+.dpad button { width: 58px; height: 52px; border-radius: 14px; border: 3px solid #1b1030; background: #c6ff3d; color: #1b1030; box-shadow: 0 4px 0 #1b1030; font-size: 1.2rem; touch-action: none; }
 @media (max-width: 300px) { .dpad button { width: 50px; } }
 html:not(.has-touch) .dpad { display: none !important; }
 /* 2 players on one touch screen: a small cross pad in each bottom corner */
 .vpad { position: fixed; z-index: 10; bottom: max(8px, env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(2, 40px); gap: 4px; }
 .vpad.p1 { left: 8px; } .vpad.p2 { right: 8px; }
-.vpad button { border-radius: 12px; border: 2px solid var(--pc); background: rgba(18, 22, 50, .6); font-size: 1rem; touch-action: none; color: var(--pc); }
+.vpad button { border-radius: 12px; border: 3px solid #1b1030; background: var(--pc); font-size: 1rem; touch-action: none; color: #1b1030; }
 .vpad [data-d=up] { grid-column: 2; grid-row: 1; } .vpad [data-d=left] { grid-column: 1; grid-row: 2; }
 .vpad [data-d=down] { grid-column: 2; grid-row: 2; } .vpad [data-d=right] { grid-column: 3; grid-row: 2; }
 html:not(.has-touch) .vpad { display: none !important; }

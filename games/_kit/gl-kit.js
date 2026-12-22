@@ -129,6 +129,7 @@
     isMuted: function () { return muted; },
     setMuted: function (m) { muted = !!m; K.save('gl_sound_muted', muted); },
     play: function (name) {
+      K.hype(name);
       if (muted) return;
       var c = ensureCtx(), d = SFX[name];
       if (!c || !d) return;
@@ -142,6 +143,41 @@
       } catch (e) { /* audio is optional */ }
     }
   };
+  /* ---- sticker look shared by every game (2026-12-22) ---- */
+  K.INK = '#1b1030';
+  /** Little sticker face on any 2D canvas. mood: happy | cool | angry | wow | sleepy; dx, dy (-1..1) = where it looks. */
+  K.face = function (c, x, y, r, mood, dx, dy) {
+    c.save(); c.translate(x, y); c.scale(r, r); c.lineCap = c.lineJoin = 'round'; c.strokeStyle = c.fillStyle = K.INK; c.lineWidth = 0.11;
+    dx = (dx || 0) * 0.07; dy = (dy || 0) * 0.07;
+    if (mood === 'cool') { // sunglasses with a glint, and a smirk
+      c.beginPath(); c.moveTo(-0.72, -0.26); c.lineTo(0.72, -0.26); c.lineTo(0.62, 0.12); c.quadraticCurveTo(0.36, 0.28, 0.1, 0.06); c.lineTo(0.03, -0.1); c.lineTo(-0.03, -0.1); c.lineTo(-0.1, 0.06); c.quadraticCurveTo(-0.36, 0.28, -0.62, 0.12); c.closePath(); c.fill();
+      c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 0.07; c.beginPath(); c.moveTo(-0.5, 0.04); c.lineTo(-0.34, -0.16); c.moveTo(0.26, 0.04); c.lineTo(0.42, -0.16); c.stroke();
+      c.strokeStyle = K.INK; c.lineWidth = 0.11; c.beginPath(); c.moveTo(-0.2, 0.44); c.quadraticCurveTo(0.1, 0.6, 0.32, 0.36); c.stroke(); c.restore(); return;
+    }
+    [-0.34, 0.34].forEach(function (ex) {
+      if (mood === 'sleepy') { c.beginPath(); c.arc(ex, -0.1, 0.15, 0.2, 2.94); c.stroke(); return; }
+      c.beginPath(); c.ellipse(ex + dx, -0.1 + dy, 0.14, 0.19, 0, 0, 6.2832); c.fill();
+      c.fillStyle = '#fff'; c.beginPath(); c.arc(ex + dx - 0.04, -0.18 + dy, 0.06, 0, 6.2832); c.fill(); c.fillStyle = K.INK;
+      if (mood === 'angry') { c.beginPath(); c.moveTo(ex * 1.75, -0.46); c.lineTo(ex * 0.45, -0.28); c.stroke(); }
+    });
+    c.beginPath();
+    if (mood === 'wow') { c.ellipse(0, 0.36, 0.12, 0.16, 0, 0, 6.2832); c.fill(); }
+    else if (mood === 'angry') { c.arc(0, 0.58, 0.24, 3.6, 5.82); c.stroke(); }
+    else if (mood === 'sleepy') { c.arc(0, 0.3, 0.1, 0, 6.2832); c.stroke(); }
+    else { c.moveTo(-0.24, 0.2); c.quadraticCurveTo(0, 0.62, 0.24, 0.2); c.closePath(); c.fill(); c.fillStyle = '#ff6fa8'; c.beginPath(); c.ellipse(0, 0.35, 0.1, 0.05, 0, 0, 6.2832); c.fill(); }
+    if (mood !== 'angry') { c.fillStyle = 'rgba(255,90,150,.45)'; c.beginPath(); c.ellipse(-0.62, 0.16, 0.13, 0.08, 0, 0, 6.2832); c.ellipse(0.62, 0.16, 0.13, 0.08, 0, 0, 6.2832); c.fill(); }
+    c.restore();
+  };
+  // A small word sticker for big moments. It never takes clicks and sits just under the score bar.
+  var HYPE = { win: ['Big W!', 'Slay!', 'Ate that!', 'Too good!'], power: ['Level up!', 'On fire!', 'Vibes!', 'Let\'s go!'], lose: ['Oof!', 'So close!', 'Run it back!'] }, hypeEl = null, hypeAt = -1e9, hypeN = 0;
+  K.hype = function (kind) {
+    var list = HYPE[kind], now = performance.now();
+    if (!list || !document.body || (kind === 'power' && now - hypeAt < 4000)) return;
+    hypeAt = now;
+    if (!hypeEl) { hypeEl = document.createElement('div'); hypeEl.className = 'gz-hype'; hypeEl.setAttribute('aria-hidden', 'true'); document.body.appendChild(hypeEl); }
+    hypeEl.className = 'gz-hype'; void hypeEl.offsetWidth; hypeEl.textContent = list[hypeN++ % list.length]; hypeEl.className = 'gz-hype on ' + kind;
+  };
+
   /** Wires a [data-mute] button: label toggles between 🔊 and 🔇. */
   K.muteButton = function () {
     Array.prototype.forEach.call(document.querySelectorAll('[data-mute]'), function (b) {

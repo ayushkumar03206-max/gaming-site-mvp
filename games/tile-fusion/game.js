@@ -40,7 +40,7 @@
     g.grid.forEach(function (v, i) {
       var c = cells[i], len = String(v).length;
       c.textContent = v || '';
-      c.className = 'cell' + (len >= 3 ? ' n' + Math.min(len, 5) : '') + (info.spawned === i ? ' pop' : '') + (info.merged && info.merged.indexOf(i) >= 0 ? ' merge' : '');
+      c.className = 'cell' + (len >= 3 ? ' n' + Math.min(len, 5) : '') + (v >= 512 ? ' m4' : v >= 128 ? ' m3' : v >= 16 ? ' m2' : v ? ' m1' : '') + (info.spawned === i ? ' pop' : '') + (info.merged && info.merged.indexOf(i) >= 0 ? ' merge' : '');
       c.style.background = colour(v);
       c.style.boxShadow = v >= 128 ? '0 0 ' + Math.min(24, Math.log2(v) * 2) + 'px ' + colour(v) : '';
       c.setAttribute('aria-label', v ? String(v) : 'empty');

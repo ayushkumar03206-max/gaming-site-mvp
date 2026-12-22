@@ -65,3 +65,10 @@ html.has-touch .kbd-only { display: none; }
   .tb-btn { width: 40px; height: 40px; border-radius: 11px; font-size: .95rem; flex: none; }
 }
 @media (max-width: 300px) { .chip:not(.score):not(.lvl) { display: none; } }
+/* ---- sticker look (2026-12-22) ---- */
+.panel { border: 3px solid #1b1030; background: linear-gradient(180deg, #35247a, #21174f); box-shadow: 0 0 0 3px var(--accent), 8px 10px 0 3px rgba(10, 5, 28, .75); }
+.panel p { color: #cfc8f5; }
+.big { border: 3px solid #1b1030; border-radius: 18px; background: #c6ff3d; color: #1b1030; box-shadow: 0 5px 0 #1b1030; } .big:hover { background: #ffd93b; box-shadow: 0 5px 0 #1b1030; }
+.ghost, .ghost:hover { border: 3px solid #1b1030; border-radius: 16px; background: #5b3fd1; color: #fff; box-shadow: 0 4px 0 #1b1030; }
+.chip { border: 3px solid #1b1030; border-radius: 14px; background: #fff; box-shadow: 0 3px 0 #1b1030; } .chip small { color: #5b3fd1; } .chip b, .chip.lvl b, .chip.score b, .chip.time b { color: #1b1030; text-shadow: none; }
+.tb-btn { border: 3px solid #1b1030; background: #5b3fd1; color: #fff; box-shadow: 0 3px 0 #1b1030; }

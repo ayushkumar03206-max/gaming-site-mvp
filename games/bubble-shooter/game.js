@@ -107,12 +107,17 @@
     var low = x.createRadialGradient(0, r * 0.95, 0, 0, r * 0.95, r * 0.9); // light caught in the bottom of the glass
     low.addColorStop(0, 'rgba(255,255,255,.34)'); low.addColorStop(1, 'rgba(255,255,255,0)');
     x.save(); x.beginPath(); x.arc(0, 0, r, 0, 6.2832); x.clip(); disc(r * 0.9, low, 0, r * 0.95); x.restore();
-    x.strokeStyle = v === 'bomb' ? '#ff4d6d' : 'rgba(255,255,255,.22)'; x.lineWidth = r * 0.07; x.beginPath(); x.arc(0, 0, r * 0.955, 0, 6.2832); x.stroke();
+    x.strokeStyle = K.INK; x.lineWidth = r * 0.1; x.beginPath(); x.arc(0, 0, r * 0.95, 0, 6.2832); x.stroke();
+    if (v === 'bomb') { x.strokeStyle = '#ff4d6d'; x.lineWidth = r * 0.08; x.beginPath(); x.arc(0, 0, r * 0.84, 0, 6.2832); x.stroke(); }
     // the symbol, so colour is never the only cue
-    x.font = '900 ' + (r * 1.05).toFixed(2) + 'px system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
-    x.fillStyle = v === 'bomb' ? '#ff6f88' : 'rgba(5,6,14,.68)';
-    x.fillText(v === 'bomb' ? '✹' : v === 'rainbow' ? '?' : (COLORS[v] || ['', '?'])[1], 0, r * 0.1);
-    x.save(); x.translate(-r * 0.36, -r * 0.56); x.rotate(-0.55); x.scale(1, 0.52); // window highlight
+    x.font = '900 ' + (r * 0.86).toFixed(2) + 'px system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillStyle = v === 'bomb' ? '#ff6f88' : 'rgba(27,16,48,.88)';
+    x.fillText(v === 'bomb' ? '✹' : v === 'rainbow' ? '?' : (COLORS[v] || ['', '?'])[1], 0, r * 0.38);
+    [-0.3, 0.3].forEach(function (ex) { // eyes above, the symbol sits where the mouth would be
+      x.fillStyle = v === 'bomb' ? '#fff' : K.INK; x.beginPath(); x.ellipse(ex * r, -r * 0.2, r * 0.13, r * 0.18, 0, 0, 6.2832); x.fill();
+      x.fillStyle = v === 'bomb' ? K.INK : '#fff'; x.beginPath(); x.arc((ex - 0.04) * r, -r * 0.27, r * 0.06, 0, 6.2832); x.fill();
+    });
+    x.save(); x.translate(-r * 0.4, -r * 0.62); x.rotate(-0.55); x.scale(0.8, 0.36); // window highlight
     var hi = x.createLinearGradient(0, -r * 0.36, 0, r * 0.36); hi.addColorStop(0, 'rgba(255,255,255,.95)'); hi.addColorStop(1, 'rgba(255,255,255,.15)');
     disc(r * 0.36, hi); x.restore();
     return (sprites[v] = cv);

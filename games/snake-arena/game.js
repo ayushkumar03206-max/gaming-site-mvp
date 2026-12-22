@@ -151,7 +151,7 @@
       var fx = ox + (g.food.x + 0.5) * cell, fy = oy + (g.food.y + 0.5) * cell;
       drawApple(fx, fy);
     }
-    if (g.bonus) { var pulse = 0.38 + 0.06 * Math.sin(performance.now() / 120); ctx.fillStyle = g.bonus.ttl < 12 && Math.floor(performance.now() / 150) % 2 ? 'rgba(255,210,63,.4)' : '#ffd23f'; ctx.beginPath(); ctx.arc(ox + (g.bonus.x + 0.5) * cell, oy + (g.bonus.y + 0.5) * cell, cell * pulse, 0, 6.283); ctx.fill(); }
+    if (g.bonus) { var pulse = 0.38 + 0.06 * Math.sin(performance.now() / 120); ctx.fillStyle = g.bonus.ttl < 12 && Math.floor(performance.now() / 150) % 2 ? 'rgba(255,210,63,.4)' : '#ffd23f'; var bx = ox + (g.bonus.x + 0.5) * cell, by = oy + (g.bonus.y + 0.5) * cell; ctx.beginPath(); for (var bi = 0; bi < 10; bi++) { var ba = bi * 0.62832 - 1.5708, br = cell * pulse * (bi % 2 ? 0.75 : 1.4); ctx.lineTo(bx + Math.cos(ba) * br, by + Math.sin(ba) * br); } ctx.closePath(); ctx.fill(); ctx.strokeStyle = K.INK; ctx.lineWidth = Math.max(1.5, cell * 0.07); ctx.lineJoin = 'round'; ctx.stroke(); K.face(ctx, bx, by, cell * 0.34, 'happy'); }
     var n = g.body.length, pts = [];
     for (var i = 0; i < n; i++) {
       var c = g.body[i], px = c.x, py = c.y;
@@ -163,7 +163,7 @@
       // head (2026-12-14, #13): glossy head with white eyes that look the way the snake is going
       var h = pts[0], d = S.DIRS[g.dir], hg = ctx.createRadialGradient(h.x - cell * 0.14, h.y - cell * 0.16, cell * 0.05, h.x, h.y, cell * 0.5);
       hg.addColorStop(0, '#eaffb0'); hg.addColorStop(0.45, '#b6ff3b'); hg.addColorStop(1, '#5fae12');
-      ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(h.x, h.y, cell * 0.47, 0, 6.283); ctx.fill();
+      ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(h.x, h.y, cell * 0.56, 0, 6.283); ctx.fill(); ctx.strokeStyle = K.INK; ctx.lineWidth = Math.max(1.5, cell * 0.08); ctx.stroke();
       var ex = h.x + d.x * cell * 0.14, ey = h.y + d.y * cell * 0.14;
       for (var s = -1; s <= 1; s += 2) {
         var cx = ex + d.y * cell * 0.19 * s, cy = ey + d.x * cell * 0.19 * s;
@@ -179,8 +179,8 @@
     ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     var passes = [
       { w: 0.8, dx: 0.06, dy: 0.12, col: function () { return 'rgba(0,0,0,.28)'; } },
-      { w: 0.8, dx: 0, dy: 0, col: function () { return '#0d5a34'; } },
-      { w: 0.64, dx: 0, dy: 0, col: function (t) { return 'rgb(' + Math.round(150 - 120 * t) + ',' + Math.round(235 - 60 * t) + ',' + Math.round(70 + 40 * t) + ')'; } },
+      { w: 0.8, dx: 0, dy: 0, col: function () { return K.INK; } },
+      { w: 0.64, dx: 0, dy: 0, col: function (t) { return 'hsl(' + Math.round(82 + 250 * t) + ' 95% 62%)'; /* lime to pink, like a gradient sticker */ } },
       { w: 0.18, dx: -0.06, dy: -0.12, col: function () { return 'rgba(255,255,255,.28)'; } }
     ];
     passes.forEach(function (p) {
@@ -199,11 +199,11 @@
     ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(fx + cell * 0.06, fy + cell * 0.32, cell * 0.3, cell * 0.1, 0, 0, 6.283); ctx.fill();
     var ag = ctx.createRadialGradient(fx - cell * 0.12, fy - cell * 0.1, cell * 0.04, fx, fy, cell * 0.42);
     ag.addColorStop(0, '#ff9fb0'); ag.addColorStop(0.45, '#ff2d55'); ag.addColorStop(1, '#a3102f');
-    ctx.fillStyle = ag; ctx.beginPath(); ctx.arc(fx, fy + cell * 0.03, cell * 0.37, 0, 6.283); ctx.fill();
+    ctx.fillStyle = ag; ctx.beginPath(); ctx.arc(fx, fy + cell * 0.03, cell * 0.42, 0, 6.283); ctx.fill(); ctx.strokeStyle = K.INK; ctx.lineWidth = Math.max(1.5, cell * 0.07); ctx.stroke();
     ctx.strokeStyle = '#6b3a1f'; ctx.lineWidth = Math.max(1.5, cell * 0.07); ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(fx, fy - cell * 0.28); ctx.lineTo(fx + cell * 0.04, fy - cell * 0.44); ctx.stroke();
     ctx.fillStyle = '#3ddc84'; ctx.beginPath(); ctx.ellipse(fx + cell * 0.16, fy - cell * 0.38, cell * 0.14, cell * 0.07, -0.5, 0, 6.283); ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.beginPath(); ctx.ellipse(fx - cell * 0.13, fy - cell * 0.1, cell * 0.07, cell * 0.11, -0.5, 0, 6.283); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.beginPath(); ctx.ellipse(fx - cell * 0.2, fy - cell * 0.2, cell * 0.06, cell * 0.09, 0.7, 0, 6.283); ctx.fill(); K.face(ctx, fx, fy + cell * 0.06, cell * 0.36, 'happy');
   }
   function drawVs(size) {
     var tFrac = mode === 'play' ? Math.max(0, Math.min(1, acc * S.tickRateMatch(g))) : 1;
@@ -220,7 +220,7 @@
         ctx.globalAlpha = s.alive ? 1 - i / Math.max(n, 1) * 0.4 : 0.35;
         ctx.fillStyle = PC[p];
         var pad = i === 0 ? 0.04 : 0.14;
-        ctx.beginPath(); roundRect(ox + (px + pad) * cell, oy + (py + pad) * cell, cell * (1 - pad * 2), cell * (1 - pad * 2), cell * 0.28); ctx.fill();
+        ctx.beginPath(); roundRect(ox + (px + pad) * cell, oy + (py + pad) * cell, cell * (1 - pad * 2), cell * (1 - pad * 2), cell * 0.28); ctx.fill(); ctx.strokeStyle = K.INK; ctx.lineWidth = Math.max(1, cell * 0.07); ctx.stroke();
         if (i === 0) { ctx.fillStyle = '#081210'; ctx.font = '900 ' + Math.round(cell * 0.55) + 'px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(p + 1), ox + (px + 0.5) * cell, oy + (py + 0.54) * cell); }
       }
       ctx.globalAlpha = 1;

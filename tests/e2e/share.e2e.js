@@ -23,7 +23,7 @@ async function openGame(slug) {
   return { ctx, page, f };
 }
 const PLAY = {
-  'tic-tac-toe': async f => { await f.click('#playBtn'); for (const i of [0, 3, 1, 4, 2]) { await f.click(`#board > :nth-child(${i + 1})`).catch(() => {}); await f.waitForTimeout(600); } },
+  'tic-tac-toe': async f => { await f.click('[data-opp="local"]'); await f.click('#playBtn'); for (const i of [0, 3, 1, 4, 2]) { await f.click(`#board > :nth-child(${i + 1})`).catch(() => {}); await f.waitForTimeout(600); } },
   chess: async f => { await f.click('[data-opp="local"]'); await f.click('#playBtn');
     for (const [a, b] of [['f2', 'f3'], ['e7', 'e5'], ['g2', 'g4'], ['d8', 'h4']]) { await f.click(`[data-sq="${a}"]`); await f.click(`[data-sq="${b}"]`); await f.waitForTimeout(200); } },
   'memory-match': async f => { await f.click('#playBtn'); const pairs = await f.evaluate(() => GLDebug.pairsOf()), seen = {};

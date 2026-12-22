@@ -282,7 +282,7 @@
       var t = [0, -r * 1.3], e = [r, 0], d = [0, r * 1.3], l = [-r, 0], c = [-r * 0.12, -r * 0.18];
       [[t, e, '#ffb36b'], [e, d, '#c94a12'], [d, l, '#f0701f'], [l, t, '#ffe0b8']].forEach(function (q) { b.fillStyle = q[2]; poly(b, [q[0], q[1], c]); b.fill(); });
       b.strokeStyle = '#fff0dc'; b.lineWidth = Math.max(1, r * 0.09); b.lineJoin = 'round'; poly(b, [t, e, d, l]); b.stroke();
-      glowSpot(b, c[0], c[1], r * 0.55, '255,255,255', 0.85);
+      K.face(b, 0, 0.1 * r, r * 0.62, 'angry');
     });
   }
   function coreSprite(r) { // a cut gold gem
@@ -292,7 +292,7 @@
       for (var i = 0; i < 6; i++) { var a = i * Math.PI / 3; out.push([Math.cos(a) * r * 1.15, Math.sin(a) * r * 1.15]); inn.push([Math.cos(a) * r * 0.62, Math.sin(a) * r * 0.62]); }
       for (i = 0; i < 6; i++) { var j = (i + 1) % 6; b.fillStyle = shade[i]; poly(b, [out[i], out[j], inn[j], inn[i]]); b.fill(); }
       var g = b.createLinearGradient(-r * 0.5, -r * 0.6, r * 0.5, r * 0.6); g.addColorStop(0, '#fffbe0'); g.addColorStop(1, '#ffc832'); b.fillStyle = g; poly(b, inn); b.fill();
-      b.strokeStyle = '#fff3b8'; b.lineWidth = Math.max(1, r * 0.09); poly(b, out); b.stroke();
+      b.strokeStyle = '#fff3b8'; b.lineWidth = Math.max(1, r * 0.09); poly(b, out); b.stroke(); K.face(b, 0, 0, r * 0.62, 'happy');
     });
   }
   function orbSprite(r) { // the player: a glass ball with a lit core
@@ -301,7 +301,7 @@
       var g = b.createRadialGradient(r * 0.1, r * 0.25, r * 0.05, 0, 0, r); g.addColorStop(0, '#d8ffff'); g.addColorStop(0.35, '#4df3ff'); g.addColorStop(0.75, '#0fa9c9'); g.addColorStop(1, '#063f63');
       b.fillStyle = g; b.beginPath(); b.arc(0, 0, r, 0, 7); b.fill();
       b.strokeStyle = 'rgba(190,255,255,.9)'; b.lineWidth = Math.max(1, r * 0.09); b.beginPath(); b.arc(0, 0, r * 0.95, 0, 7); b.stroke();
-      b.fillStyle = 'rgba(255,255,255,.9)'; b.beginPath(); b.ellipse(-r * 0.32, -r * 0.46, r * 0.36, r * 0.2, -0.6, 0, 7); b.fill();
+      b.fillStyle = 'rgba(255,255,255,.9)'; b.beginPath(); b.ellipse(-r * 0.36, -r * 0.62, r * 0.26, r * 0.12, -0.6, 0, 7); b.fill(); K.face(b, 0, r * 0.1, r * 0.82, 'cool');
     });
   }
   // cross-section of the firing laser, stretched along the arena

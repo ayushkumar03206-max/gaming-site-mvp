@@ -26,7 +26,7 @@ const SCENES = {
   'car-parking': { vp: PORTRAIT, clip: '[OX + 23 * S, OY + 47 * S, 57 * S]', setup: `begin(0); g.time = 6;
     const ob = (x, y, a) => ({ x, y, w: 5.2, h: 9.6, a, parked: true });
     g.def = Object.assign({}, g.def, { obstacles: [ob(29, 55, 0), ob(38, 55, 0), ob(56, 55, 0), ob(65, 55, 0), ob(74, 55, 0), ob(29, 79, 0), ob(74, 79, 0), ob(65, 79, 0)] });
-    g.bay = Object.assign({}, g.bay, { x: 47, y: 55, a: 0 }); Object.assign(g.car, { x: 49.5, y: 70, a: -0.32, steer: -0.35 });` },
+    g.bay = Object.assign({}, g.bay, { x: 47, y: 55, a: 0 }); lotKey = ''; Object.assign(g.car, { x: 49.5, y: 70, a: -0.32, steer: -0.35 });` },
   'fruit-slice': { vp: WIDE, setup: `
     const K2 = F.KINDS, u = 5; g.time = 41; g.score = 120; g.items = []; g.halves = [];
     const put = (k, x, y, r, rot) => g.items.push({ id: ++g.uid, bomb: false, kind: K2[k], x, y, r, vx: 0, vy: 0, rot, vr: 0, delay: 0 });
@@ -57,7 +57,7 @@ const SCENES = {
     g.ebullets = [[34, 33], [58, 36], [66, 48], [22, 46]].map(b => ({ x: b[0], y: y0 + b[1], vx: 0, vy: 20, r: 1.3 })); fx = []; boom(27, y0 + 27, '#ffd23f', 24); boom(76, y0 + 31, '#ff7a3d', 22); fx.forEach(f => { f.x += f.vx * 0.12; f.y += f.vy * 0.12; });` },
   'tower-builder': { vp: WIDE, setup: `
     for (let i = 0; i < 15; i++) { g.moving.x = g.floors[g.floors.length - 1].x + [0, 0, 2.6, 0, 0, 0, -2.4, 0, 0, 2, 0, 0, 0, -1.8, 0][i]; T.drop(g); }
-    cam = T.height(g) - 6; const top = g.floors[g.floors.length - 1]; g.moving.x = top.x + top.w * 0.55; falling = []; flashes = [];` },
+    cam = T.height(g) - 3.6; const top = g.floors[g.floors.length - 1]; g.moving.x = top.x + top.w * 0.55; falling = []; flashes = [];` },
   'chess': { vp: { width: 760, height: 900 }, stage: '#board', setup: `g = C.newGame('r1bq1rk1/ppp2ppp/2np1n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQ1RK1 w - - 0 8'); render();` },
   'tic-tac-toe': { vp: { width: 600, height: 800 }, stage: '#board', setup: `g.board = ['X', 'O', 'O', null, 'X', 'O', null, null, 'X']; g.winner = 'X'; g.line = [0, 4, 8]; render();` },
   'tile-fusion': { vp: { width: 600, height: 800 }, stage: '#board', setup: `g.grid = [2048, 512, 128, 16, 256, 64, 32, 8, 64, 16, 4, 2, 8, 2, 0, 4]; render();` },

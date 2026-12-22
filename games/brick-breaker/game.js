@@ -130,7 +130,7 @@
     });
     return c;
   }
-  var BRICK = { 1: ['#ffc09a', '#ff7a3d', '#c23f10'], 2: ['#ffe79a', '#ffb020', '#b86a00'], 3: ['#ff9db6', '#ff3f6c', '#a90f3c'], power: ['#eaffb0', '#a6ee2e', '#5b9406'], steel: ['#dfe6f7', '#8791b3', '#48506e'] };
+  var BRICK = { 1: ['#9be8ff', '#35c8ff', '#1487c4'], 2: ['#fff0a0', '#ffd93b', '#dd9a0c'], 3: ['#ffb0d6', '#ff5fae', '#c4246f'], power: ['#eaffb0', '#a6ee2e', '#5b9406'], steel: ['#dfe6f7', '#8791b3', '#48506e'] };
   function paintBrick(kind, cracked) {
     var c = BRICK[kind];
     return function (x, w, h) {
@@ -139,7 +139,8 @@
       x.fillStyle = vgrad(x, 0, h, [[0, c[0]], [0.3, c[1]], [1, c[2]]]); rr(x, 0, 0, w, h, 0.8); x.fill();             // bevel
       x.fillStyle = vgrad(x, 0.6, h - 0.6, [[0, c[1]], [0.5, c[1]], [1, c[2]]]); rr(x, 0.6, 0.6, w - 1.2, h - 1.2, 0.5); x.fill(); // raised face
       x.fillStyle = vgrad(x, 0.6, h * 0.55, [[0, 'rgba(255,255,255,.55)'], [1, 'rgba(255,255,255,.06)']]); rr(x, 0.8, 0.7, w - 1.6, h * 0.36, 0.4); x.fill(); // gloss
-      x.strokeStyle = 'rgba(0,0,0,.3)'; x.lineWidth = 0.15; rr(x, 0.07, 0.07, w - 0.14, h - 0.14, 0.75); x.stroke();
+      x.strokeStyle = K.INK; x.lineWidth = 0.42; rr(x, 0.21, 0.21, w - 0.42, h - 0.42, 0.75); x.stroke();
+      if (kind === 1 || kind === 2 || kind === 3) K.face(x, w / 2 + (cracked ? 2 : 0), h / 2 + 0.05, h * 0.46, ['', 'sleepy', 'happy', 'angry'][kind]); // mood = hits left
       if (kind === 'steel') {
         x.strokeStyle = 'rgba(255,255,255,.22)'; x.lineWidth = 0.3; x.beginPath(); for (var i = 3; i < 7; i += 1.1) { x.moveTo(i + 0.7, 0.9); x.lineTo(i - 0.7, h - 0.9); } x.stroke(); // brushed metal
         [1.4, w - 1.4].forEach(function (rx) { x.fillStyle = '#2b3048'; x.beginPath(); x.arc(rx, h / 2, 0.55, 0, 6.283); x.fill(); x.fillStyle = '#cfd7ee'; x.beginPath(); x.arc(rx - 0.12, h / 2 - 0.15, 0.25, 0, 6.283); x.fill(); });
@@ -161,22 +162,23 @@
       x.globalAlpha = 0.22; x.fillStyle = st[0]; rr(x, -0.8, -0.8, w + 1.6, h + 1.6, 2.6); x.fill(); x.globalAlpha = 1;
       x.fillStyle = st[0]; rr(x, 0, 0, w, h, h / 2); x.fill();
       x.fillStyle = vgrad(x, 0, h, [[0, 'rgba(255,255,255,.65)'], [0.45, 'rgba(255,255,255,0)'], [1, 'rgba(0,0,0,.35)']]); x.fill();
-      x.fillStyle = '#05060e'; x.font = '800 3.1px system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(st[1], w / 2, h / 2 + 0.15);
+      x.strokeStyle = K.INK; x.lineWidth = 0.42; rr(x, 0.1, 0.1, w - 0.2, h - 0.2, h / 2 - 0.1); x.stroke(); x.fillStyle = K.INK; x.font = '900 3px system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(st[1], w / 2, h / 2 + 0.15);
     };
   }
   function paintPaddle(x, w, h) {
     x.fillStyle = 'rgba(255,170,60,.1)'; rr(x, -1.6, -1.4, w + 3.2, h + 2.8, 2.6); x.fill(); x.fillStyle = 'rgba(255,170,60,.16)'; rr(x, -0.8, -0.7, w + 1.6, h + 1.4, 2); x.fill(); // glow
-    x.fillStyle = vgrad(x, 0, h, [[0, '#fff3bd'], [0.3, '#ffd23f'], [0.75, '#ff8a35'], [1, '#b8430c']]); rr(x, 0, 0, w, h, h / 2); x.fill();
+    x.fillStyle = vgrad(x, 0, h, [[0, '#ffc2e2'], [0.3, '#ff6fb1'], [1, '#c4246f']]); rr(x, 0, 0, w, h, h / 2); x.fill();
     x.save(); x.clip();
-    [0, w - 3.4].forEach(function (cx) { x.fillStyle = vgrad(x, 0, h, [[0, '#f4f7ff'], [0.4, '#a9b3d6'], [1, '#4a5273']]); x.fillRect(cx, 0, 3.4, h); });                    // steel caps
+    [0, w - 3.4].forEach(function (cx) { x.fillStyle = vgrad(x, 0, h, [[0, '#f1ffc2'], [0.4, '#c6ff3d'], [1, '#7fb010']]); x.fillRect(cx, 0, 3.4, h); });                    // steel caps
     x.fillStyle = 'rgba(60,20,0,.5)'; x.fillRect(3.4, 0, 0.25, h); x.fillRect(w - 3.65, 0, 0.25, h); x.restore();
     x.fillStyle = 'rgba(255,255,255,.7)'; rr(x, 1.6, 0.4, w - 3.2, 0.5, 0.25); x.fill();
+    x.strokeStyle = K.INK; x.lineWidth = 0.42; rr(x, 0.1, 0.1, w - 0.2, h - 0.2, h / 2 - 0.1); x.stroke(); K.face(x, w / 2, h / 2 + 0.1, h * 0.52, 'cool');
   }
   function paintBall(x, w) {
     var r = w / 2, gl = x.createRadialGradient(r, r, r * 0.7, r, r, r * 2.4); gl.addColorStop(0, 'rgba(140,215,255,.5)'); gl.addColorStop(1, 'rgba(140,215,255,0)');
     x.fillStyle = gl; x.beginPath(); x.arc(r, r, r * 2.4, 0, 6.283); x.fill();
     var bg = x.createRadialGradient(r * 0.65, r * 0.6, r * 0.1, r, r, r); bg.addColorStop(0, '#ffffff'); bg.addColorStop(0.55, '#dcebff'); bg.addColorStop(1, '#7fa6e8');
-    x.fillStyle = bg; x.beginPath(); x.arc(r, r, r, 0, 6.283); x.fill();
+    x.fillStyle = bg; x.beginPath(); x.arc(r, r, r, 0, 6.283); x.fill(); x.strokeStyle = K.INK; x.lineWidth = r * 0.16; x.beginPath(); x.arc(r, r, r * 0.92, 0, 6.283); x.stroke(); K.face(x, r, r, r * 0.85, 'happy');
   }
   /** Short light trail behind each moving ball (drawing only; kept apart from the game state). */
   function trailStep(dt) {

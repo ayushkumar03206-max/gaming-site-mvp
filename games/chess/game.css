@@ -52,3 +52,15 @@ body { overflow: auto; }
 .moves li span { color: var(--muted); display: inline-block; min-width: 2.2em; }
 .promo .ghost { min-width: 110px; }
 .opp-off { margin: 0; color: #ff8fa3; font-weight: 700; font-size: .85rem; }
+/* ---- sticker look (2026-12-22) ---- */
+.board { outline-color: #1b1030; border-radius: 10px; box-shadow: 0 0 0 calc(var(--size) / 70 + 4px) #ff8fc4, 0 0 0 calc(var(--size) / 70 + 8px) #1b1030, 0 16px 0 calc(var(--size) / 70 + 2px) rgba(10, 5, 28, .7); margin: calc(var(--size) / 70 + 10px); }
+.board::after { box-shadow: none; }
+.sq.light { background-color: #f1eaff; --co: #5b3fd1; background-image: none; } .sq.dark { background-color: #b49cff; --co: #1b1030; background-image: none; }
+.pc { filter: drop-shadow(0 calc(var(--size) / 190) 0 rgba(27, 16, 48, .55)); } .pc path, .pc circle { stroke-width: 1.9; }
+.sq.w .pc { stroke: #1b1030; } .sq.w .pc .ln { stroke: #1b1030; } .sq.w .pc .eye { fill: #1b1030; stroke: none; }
+.sq.b .pc { stroke: #150a33; } .sq.b .pc .ln { stroke: #cdbcff; } .sq.b .pc .eye { fill: #fff; stroke: none; }
+.sq.last { box-shadow: inset 0 0 0 100px rgba(255, 217, 59, .5); }
+.sq.sel { box-shadow: inset 0 0 0 calc(var(--size) / 160 + 1px) #1b1030, inset 0 0 0 100px rgba(198, 255, 61, .75); }
+.sq.check { background-image: radial-gradient(circle, #ff3b3b 0, rgba(230, 20, 20, .75) 30%, rgba(169, 0, 0, 0) 75%); }
+.sq.tgt:not(.cap)::after { background: #ff5fae; box-shadow: 0 0 0 2px #1b1030; } .sq.tgt.cap::after { border-color: rgba(255, 63, 150, .85); }
+.moves { border: 3px solid #1b1030; background: #2c1f66; }

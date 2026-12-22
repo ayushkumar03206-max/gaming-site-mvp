@@ -64,3 +64,19 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .share-name input { font: inherit; padding: 8px 10px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .25); background: rgba(0, 0, 0, .25); color: inherit; min-width: 0; }
 .share-name button { min-height: 40px; border-radius: 999px; padding: 0 14px; font: inherit; font-weight: 800; background: transparent; color: inherit; border: 1px solid rgba(255, 255, 255, .25); }
 .share-status { min-height: 1em; margin: 0; font-size: .8rem; opacity: .8; }
+
+.gz-hype { position: fixed; z-index: 60; left: 50%; top: 64px; pointer-events: none; opacity: 0; transform: translateX(-50%) rotate(-4deg); padding: 5px 16px; border-radius: 14px; border: 3px solid #1b1030; background: #c6ff3d; color: #1b1030; font: 900 1.25rem/1.2 system-ui, sans-serif; white-space: nowrap; box-shadow: 4px 4px 0 #1b1030; }
+.gz-hype.win { background: #ffd93b; } .gz-hype.lose { background: #ff8fc4; }
+.gz-hype.on { animation: gz-hype 1.1s cubic-bezier(.2, 1.5, .4, 1); }
+@keyframes gz-hype { 0% { opacity: 0; transform: translateX(-50%) rotate(-14deg) scale(.4); } 22%, 72% { opacity: 1; transform: translateX(-50%) rotate(-4deg) scale(1); } 100% { opacity: 0; transform: translateX(-50%) translateY(-14px) rotate(2deg); } }
+@media (prefers-reduced-motion: reduce) { .gz-hype.on { animation: gz-hype-still 1.1s linear; } @keyframes gz-hype-still { 0%, 80% { opacity: 1; } 100% { opacity: 0; } } }
+/* ---- sticker look (2026-12-22) ---- */
+.panel { border: 3px solid #1b1030; background: linear-gradient(180deg, #35247a, #21174f); box-shadow: 0 0 0 3px #29f0ff, 8px 10px 0 3px rgba(10, 5, 28, .75); }
+.big { border: 3px solid #1b1030; border-radius: 18px; background: #c6ff3d; color: #1b1030; font-weight: 900; box-shadow: 0 5px 0 #1b1030; }
+.ghost { border: 3px solid #1b1030; border-radius: 16px; background: #5b3fd1; color: #fff; box-shadow: 0 4px 0 #1b1030; }
+.icon { border: 3px solid #1b1030; background: #5b3fd1; color: #fff; box-shadow: 0 3px 0 #1b1030; }
+.lv { border: 3px solid #1b1030; background: #5b3fd1; } .lv.cur { border-color: #1b1030; background: #ff5fae; box-shadow: none; }
+.board { border: 4px solid #1b1030; background: #4a34a8; box-shadow: 0 9px 0 #1b1030; }
+.tile { border: 3px solid #1b1030; border-radius: clamp(10px, 2.6vmin, 20px); color: #1b1030; text-shadow: none; padding-top: 24%; font-size: calc(var(--bw, 480px) / var(--n) * .24); line-height: 1;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='%231b1030'%3E%3Cellipse cx='34' cy='34' rx='7' ry='9.5'/%3E%3Cellipse cx='66' cy='34' rx='7' ry='9.5'/%3E%3C/g%3E%3Cg fill='%23fff'%3E%3Ccircle cx='32' cy='30' r='3'/%3E%3Ccircle cx='64' cy='30' r='3'/%3E%3C/g%3E%3C/svg%3E"), linear-gradient(180deg, rgba(255, 255, 255, .4) 0 16%, transparent 16%); background-size: 82% 82%, 100% 100%; background-position: center, 0 0; background-repeat: no-repeat; box-shadow: 0 4px 0 #1b1030; }
+.tile:active { transform: translateY(3px) scale(.97); }

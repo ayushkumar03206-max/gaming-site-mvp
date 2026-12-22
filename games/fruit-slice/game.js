@@ -116,7 +116,7 @@
     var c = SKIN[k], i, j, a;
     if (k === 'star') {
       starPath(x, 1, 0.52); x.fillStyle = radial(x, 0, 0, 0.1, 1.05, [[0, c[0]], [0.55, c[1]], [1, c[2]]]); x.fill();
-      x.strokeStyle = 'rgba(150,84,0,.55)'; x.lineWidth = 0.05; x.stroke();
+      x.strokeStyle = K.INK; x.lineWidth = 0.09; x.stroke();
       x.strokeStyle = 'rgba(255,255,255,.6)'; x.lineWidth = 0.06; x.beginPath();
       for (i = 0; i < 5; i++) { a = i * 1.25664 - 1.5708; x.moveTo(Math.cos(a) * 0.2, Math.sin(a) * 0.2); x.lineTo(Math.cos(a) * 0.85, Math.sin(a) * 0.85); }
       x.stroke(); return;
@@ -140,7 +140,7 @@
       x.strokeStyle = 'rgba(40,10,90,.55)'; x.lineWidth = 0.06; x.beginPath(); x.moveTo(0, -1); x.quadraticCurveTo(0.45, 0, 0.05, 1); x.stroke();
       oval(x, -0.3, 0.1, 0.4, 0.6, 0.3, 'rgba(225,205,255,.16)');
     }
-    x.restore();
+    x.restore(); inkRing(x);
     if (k === 'lime') { disc(x, 0, -0.98, 0.14, c[1]); disc(x, 0, -1.02, 0.07, c[2]); return; }
     if (k === 'orange') { disc(x, 0, -0.86, 0.13, '#3c7a2a'); disc(x, 0, -0.86, 0.06, '#c9d98a'); return; }
     oval(x, 0, -0.9, 0.26, 0.09, 0, 'rgba(0,0,0,.3)');                          // dimple, stem, leaf
@@ -190,7 +190,7 @@
     x.strokeStyle = '#ff4d6d'; x.lineWidth = 0.12; x.beginPath(); x.arc(0, 0, 0.95, 0, 6.2832); x.stroke();
     x.lineWidth = 0.2; x.strokeStyle = 'rgba(60,0,15,.8)'; x.beginPath(); x.moveTo(-0.32, -0.26); x.lineTo(0.32, 0.38); x.moveTo(0.32, -0.26); x.lineTo(-0.32, 0.38); x.stroke();
     x.strokeStyle = '#ff5c7a'; x.beginPath(); x.moveTo(-0.32, -0.32); x.lineTo(0.32, 0.32); x.moveTo(0.32, -0.32); x.lineTo(-0.32, 0.32); x.stroke();
-    oval(x, -0.42, -0.52, 0.22, 0.11, -0.7, 'rgba(255,255,255,.55)');
+    oval(x, -0.42, -0.52, 0.22, 0.11, -0.7, 'rgba(255,255,255,.55)'); x.strokeStyle = '#fff'; x.lineWidth = 0.09; x.beginPath(); x.moveTo(-0.58, -0.62); x.lineTo(-0.2, -0.46); x.moveTo(0.58, -0.62); x.lineTo(0.2, -0.46); x.stroke();
   }
   function paintFuse(x) {
     x.fillStyle = '#4b5068'; x.fillRect(-0.24, -1.14, 0.48, 0.24); x.fillStyle = '#8d93ad'; x.fillRect(-0.24, -1.14, 0.48, 0.07);
@@ -199,11 +199,14 @@
   }
   function paintGlow(x) { disc(x, 0, 0, 1.5, radial(x, 0, 0, 0.7, 1.5, [[0, 'rgba(255,60,95,.55)'], [1, 'rgba(255,60,95,0)']])); }
 
+  var FACES = { melon: 'cool', orange: 'happy', apple: 'happy', lime: 'wow', plum: 'sleepy', star: 'cool' };
+  function inkRing(x) { x.strokeStyle = K.INK; x.lineWidth = 0.09; x.beginPath(); x.arc(0, 0, 0.97, 0, 6.2832); x.stroke(); }
   function drawFruit(x, y, r, kind, rot) {
     var k = kind.k;
     stamp(sprite('shadow', r, paintShadow), x + r * 0.16, y + r * 0.24, r, 0);
     stamp(sprite(k, r, function (c) { paintSkin(c, k); }), x, y, r, rot);
     if (k !== 'star') stamp(sprite('shade', r, paintShade), x, y, r, 0);
+    stamp(sprite('face-' + k, r, function (c) { K.face(c, 0, k === 'star' ? 0.04 : 0.12, k === 'star' ? 0.55 : 0.72, FACES[k]); }), x, y, r, Math.sin(rot) * 0.18); // faces stay upright
   }
   function drawBomb(x, y, r, rot) {
     stamp(sprite('glow', r, paintGlow), x, y, r, 0);
@@ -265,8 +268,8 @@
       }
     }
     pops.forEach(function (p) {
-      ctx.globalAlpha = Math.max(0, 1 - p.age / 0.9); ctx.fillStyle = p.bad ? '#ff4d6d' : '#ffd23f';
-      ctx.font = '900 22px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.strokeStyle = 'rgba(20,8,4,.8)'; ctx.lineWidth = 5; ctx.strokeText(p.t, p.x, p.y - p.age * 40); ctx.fillText(p.t, p.x, p.y - p.age * 40);
+      ctx.globalAlpha = Math.max(0, 1 - p.age / 0.9); ctx.fillStyle = p.bad ? '#ff8fa5' : '#c6ff3d';
+      ctx.font = '900 26px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.strokeStyle = K.INK; ctx.lineWidth = 8; ctx.strokeText(p.t, p.x, p.y - p.age * 40); ctx.fillText(p.t, p.x, p.y - p.age * 40);
     });
     ctx.globalAlpha = 1;
     if (flash > 0) { ctx.fillStyle = 'rgba(255,255,255,' + Math.min(0.7, flash * 2) + ')'; ctx.fillRect(0, 0, W, H); }

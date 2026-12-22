@@ -15,14 +15,19 @@
     q: '<path d="M9 26c8.5-1.5 21-1.5 27 0l2.5-12.5L31 25l-.3-14.1-5.2 13.6-3-14.5-3 14.5-5.2-13.6L14 25 6.5 13.5z"/><path d="M9 26c0 2 1.5 2 2.5 4 1 1.5 1 1 .5 3.5-1.5 1-1.5 2.5-1.5 2.5-1.5 1.5.5 2.5.5 2.5 6.5 1 16.5 1 23 0 0 0 1.5-1 0-2.5 0 0 .5-1.5-1-2.5-.5-2.5-.5-2 .5-3.5 1-2 2.5-2 2.5-4-8.5-1.5-18.5-1.5-27 0z"/><circle cx="6" cy="12" r="2"/><circle cx="14" cy="9" r="2"/><circle cx="22.5" cy="8" r="2"/><circle cx="31" cy="9" r="2"/><circle cx="39" cy="12" r="2"/><path class="ln" d="M11.5 30c3.5-1 18.5-1 22 0M12 33.5c6-1 15-1 21 0"/>',
     k: '<path class="ln" d="M22.5 11.6V6M20 8h5"/><path d="M22.5 25s4.5-7.5 3-10.5c0 0-1-2.5-3-2.5s-3 2.5-3 2.5c-1.5 3 3 10.5 3 10.5"/><path d="M11.5 37c5.5 3.5 15.5 3.5 21 0v-7s9-4.5 6-10.5c-4-6.5-13.5-3.5-16 4V27v-3.5c-3.5-7.5-13-10.5-16-4-3 6 5 10 5 10z"/><path class="ln" d="M11.5 30c5.5-3 15.5-3 21 0M11.5 33.5c5.5-3 15.5-3 21 0M11.5 37c5.5-3 15.5-3 21 0"/>'
   };
-  function pieceHtml(t) { return '<svg class="pc" viewBox="0 0 45 45" aria-hidden="true">' + PIECE_SVG[t] + '</svg>'; }
+  // sticker faces (2026-12-22): two eyes per piece at [y, half distance, size]; the knight already has one
+  var EYES = { n: '' };
+  [['p', 15.5, 2, 1.15], ['r', 22.5, 3, 1.5], ['b', 24.2, 2.6, 1.2], ['q', 27.4, 4, 1.4], ['k', 26.6, 7.5, 1.5]].forEach(function (e) {
+    EYES[e[0]] = [-1, 1].map(function (d) { var x = 22.5 + d * e[2]; return '<circle class="eye" cx="' + x + '" cy="' + e[1] + '" r="' + e[3] + '"/>'; }).join('');
+  });
+  function pieceHtml(t) { return '<svg class="pc" viewBox="0 0 45 45" aria-hidden="true">' + PIECE_SVG[t] + EYES[t] + '</svg>'; }
   // 2026-12-14 (#13): shared gradients for the pieces (ivory and ebony with a soft top light), defined once and
   // used by game.css as fill: url(#glPcW) / url(#glPcB). Vector, so pieces stay sharp on high-DPI screens.
   (function pieceGradients() {
     var d = document.createElement('div');
     d.innerHTML = '<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>' +
-      '<linearGradient id="glPcW" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#f6efe2"/><stop offset="1" stop-color="#d9ccb6"/></linearGradient>' +
-      '<linearGradient id="glPcB" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#5a5048"/><stop offset=".45" stop-color="#2c2723"/><stop offset="1" stop-color="#141110"/></linearGradient>' +
+      '<linearGradient id="glPcW" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#fff4fb"/><stop offset="1" stop-color="#ffc9e6"/></linearGradient>' +
+      '<linearGradient id="glPcB" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#8b6bff"/><stop offset=".45" stop-color="#4a2fb0"/><stop offset="1" stop-color="#2a1670"/></linearGradient>' +
       '</defs></svg>';
     document.body.appendChild(d.firstChild);
   })();

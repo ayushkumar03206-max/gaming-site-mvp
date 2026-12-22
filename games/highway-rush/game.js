@@ -15,7 +15,7 @@
     playerY = view.H - CL * 1.5;
   }
 
-  var CAR_COLORS = ['#4da3ff', '#b66dff', '#3ddc84', '#ff6b9a', '#f4f4f4', '#7a8aa6'];
+  var CAR_COLORS = ['#35c8ff', '#9b6bff', '#3ddc97', '#ff6fb1', '#fff3d6', '#ffd93b'];
   var mode = 'title', diff = K.load('gl_rush_diff', 'normal'), run = null, scroll = 0, shake = 0, floats = [];
   var bests = { easy: K.best('gl_rush_best_easy'), normal: K.best('gl_rush_best_normal'), hard: K.best('gl_rush_best_hard') };
   var screens = K.screens(['title', 'paused', 'over']);
@@ -131,9 +131,9 @@
         // glow as a soft halo circle: much cheaper than shadowBlur, which re-blurs every frame (perf pass 2026-12-01)
         ctx.fillStyle = 'rgba(255,210,63,.28)'; ctx.beginPath(); ctx.arc(laneX(p.lane), py, r * 1.7, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.arc(laneX(p.lane), py, r, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#b8860b'; ctx.fillRect(laneX(p.lane) - r * 0.2, py - r * 0.55, r * 0.4, r * 1.1);
+        ctx.strokeStyle = K.INK; ctx.lineWidth = Math.max(2, r * 0.14); ctx.stroke(); K.face(ctx, laneX(p.lane), py, r * 0.9, 'happy');
       });
-      run.traffic.forEach(function (c) { car(laneX(c.lane), playerY - c.y * CL, CAR_COLORS[c.hue], false); });
+      run.traffic.forEach(function (c) { car(laneX(c.lane), playerY - c.y * CL, CAR_COLORS[c.hue], false, c.hue); });
       if (mode !== 'over' || shake > 0.2) car(laneX(run.x), playerY, '#ff5d3a', true);
     }
     floats.forEach(function (f) {
@@ -144,7 +144,18 @@
     ctx.restore();
   }
   function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
-  function car(cx, cy, color, isPlayer) {
+  /** Roof stickers: smile, heart, star, bolt, flower, sleepy. */
+  function sticker(x, y, r, n) {
+    ctx.strokeStyle = K.INK; ctx.lineWidth = Math.max(1.5, r * 0.14); ctx.lineJoin = 'round'; ctx.fillStyle = ['#ffd93b', '#ff5fae', '#fff', '#c6ff3d', '#fff', '#8fdcff'][n]; ctx.beginPath();
+    if (n === 1) { ctx.moveTo(x, y + r * 0.8); ctx.bezierCurveTo(x - r * 1.5, y - r * 0.2, x - r * 0.6, y - r * 1.3, x, y - r * 0.4); ctx.bezierCurveTo(x + r * 0.6, y - r * 1.3, x + r * 1.5, y - r * 0.2, x, y + r * 0.8); }
+    else if (n === 2) for (var i = 0; i < 10; i++) { var a = i * 0.62832 - 1.5708, q = i % 2 ? r * 0.48 : r; ctx.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); }
+    else if (n === 3) [[0.25, -1], [-0.6, 0.15], [-0.05, 0.15], [-0.25, 1], [0.6, -0.2], [0.05, -0.2]].forEach(function (p) { ctx.lineTo(x + p[0] * r, y + p[1] * r); });
+    else ctx.arc(x, y, r * 0.9, 0, 6.283);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    if (n === 0 || n === 5) K.face(ctx, x, y, r * 0.85, n ? 'sleepy' : 'happy');
+    if (n === 4) { ctx.fillStyle = '#ff8a3d'; ctx.beginPath(); ctx.arc(x, y, r * 0.38, 0, 6.283); ctx.fill(); }
+  }
+  function car(cx, cy, color, isPlayer, hue) {
     var w = LW * 0.58, h = CL * 0.82, x = cx - w / 2, y = cy - h / 2;
     ctx.save();
     ctx.fillStyle = 'rgba(0,0,0,.35)'; rr(x + 3, y + 5, w, h, w * 0.25); ctx.fill();
@@ -155,7 +166,8 @@
     var sg = ctx.createLinearGradient(x, 0, x + w, 0);
     sg.addColorStop(0, 'rgba(0,0,0,.28)'); sg.addColorStop(0.22, 'rgba(255,255,255,.12)'); sg.addColorStop(0.5, 'rgba(255,255,255,.2)'); sg.addColorStop(0.78, 'rgba(255,255,255,.06)'); sg.addColorStop(1, 'rgba(0,0,0,.32)');
     ctx.fillStyle = sg; rr(x, y, w, h, w * 0.25); ctx.fill();
-    ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 1; rr(x + 0.5, y + 0.5, w - 1, h - 1, w * 0.25); ctx.stroke();
+    if (isPlayer) { ctx.fillStyle = '#fff'; ctx.fillRect(cx - w * 0.17, y, w * 0.11, h); ctx.fillRect(cx + w * 0.06, y, w * 0.11, h); } // racing stripes
+    ctx.strokeStyle = K.INK; ctx.lineWidth = Math.max(2, w * 0.055); rr(x + 1, y + 1, w - 2, h - 2, w * 0.25); ctx.stroke();
     var gl = ctx.createLinearGradient(0, y, 0, y + h); gl.addColorStop(0, '#2c3a5e'); gl.addColorStop(1, '#10162a');
     ctx.fillStyle = gl;
     rr(x + w * 0.14, y + h * (isPlayer ? 0.2 : 0.58), w * 0.72, h * 0.2, 4); ctx.fill();
@@ -164,7 +176,8 @@
     ctx.fillRect(x + w * 0.2, y + h * (isPlayer ? 0.22 : 0.6), w * 0.18, h * 0.04);
     ctx.fillStyle = isPlayer ? '#fff6c2' : '#ff4d4d';
     ctx.fillRect(x + w * 0.1, isPlayer ? y + 2 : y + h - 5, w * 0.18, 3); ctx.fillRect(x + w * 0.72, isPlayer ? y + 2 : y + h - 5, w * 0.18, 3);
-    if (isPlayer) { ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillRect(cx - 2, y + h * 0.42, 4, h * 0.16); }
+    if (isPlayer) { ctx.fillStyle = '#ffd93b'; ctx.strokeStyle = K.INK; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, y + h * 0.51, w * 0.2, 0, 6.283); ctx.fill(); ctx.stroke(); K.face(ctx, cx, y + h * 0.51, w * 0.2, 'cool'); }
+    else sticker(cx, y + h * 0.46, w * 0.2, hue || 0);
     ctx.restore();
   }
 

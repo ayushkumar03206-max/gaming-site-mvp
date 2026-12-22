@@ -123,3 +123,13 @@ Done:
 - #12 final live check: verdict B, see FINAL_READINESS_REPORT.md.
 Tests: 44 Python OK, 120/120 JS, build and check_site OK. e2e rush-arena 19/20 while other suites ran at the same time; the failed one (keyboard speed) then passed 2/2 alone on both the old and the new version. One JS unit run under that same load also reported a failure; not identified, clean on two later runs.
 Waiting on owner: approval #11, #5 consent message (required), #4 domain email, PageSpeed, real phone.
+
+## 2026-12-22 (evening, manual session; owner: improve the tower, Gen Z style elements in all games)
+Done (drawing code, CSS and markup styles only; no *-logic/core/rules file touched):
+- Tower Builder: six room themes per storey, shop signs, taller floors, brighter sky, crane helper, flag on the finished tower.
+- All 15 games: shared sticker style in gl-kit.css, `K.face` and `K.hype` in gl-kit.js, restyled pieces in each game. Bubble and Chroma symbols kept (colour is never the only cue).
+- All 15 covers and share images redone; Car Parking cover shows the parked cars again. Two Updates entries.
+- tests/e2e/share: Tic Tac Toe now plays "Friend, same device", because the result against the computer was random.
+Tests: 44 Python OK, 120/120 JS, build and check_site OK; 15 games start on phone and desktop size with 0 page errors. e2e: kit-games 36/36, party 6/6, replay 4/4, browser 20/22 (404 test needs a server that serves 404.html; one blocked Google ad request on 127.0.0.1). Wayblocker 7/8, Rush Arena 14/15 and two share tests failed while the computer was at 100% CPU; each passed when rerun, and the Rush Arena keyboard test also fails now and then on the previous version.
+Not done: real phone, Firefox/Safari, speed measured for Tower Builder only.
+Waiting on owner: approval #11 (now covers this too), #5 consent message (required), #4 domain email, PageSpeed, real phone.

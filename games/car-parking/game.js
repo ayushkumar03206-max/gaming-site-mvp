@@ -49,7 +49,7 @@
     $('hLevel').textContent = (i + 1) + ' · ' + g.def.name; $('hPar').textContent = g.def.par + 's';
     last = performance.now(); try { canvas.focus(); } catch (e) { /* ignore */ }
     var t = $('hTurn'); t.hidden = players === 1;
-    if (players > 1) { t.textContent = 'P' + (cur + 1); t.style.borderColor = t.style.color = carColor(); }
+    if (players > 1) { t.textContent = 'P' + (cur + 1); t.style.background = carColor(); }
     $('restartBtn').hidden = players > 1; // in a party round every player gets one attempt
     K.announce((players > 1 ? 'Player ' + (cur + 1) + '. ' : '') + 'Level ' + (i + 1) + ': ' + g.def.name + '. Park inside the green bay and stop.');
   }
@@ -136,7 +136,7 @@
     for (var i = 0; i < 2600; i++) { var v = rnd(); x.fillStyle = v < 0.55 ? 'rgba(0,0,0,.22)' : v < 0.93 ? 'rgba(255,255,255,.06)' : 'rgba(255,255,255,.13)'; x.fillRect(rnd() * 128, rnd() * 128, v > 0.97 ? 2 : 1, 1); }
     return (grain = c);
   }
-  var PARKED = ['#5d6b85', '#8a5a5a', '#4f7a6a', '#7b6a92', '#9a8a6a', '#5a7f99'];
+  var PARKED = ['#5f86d6', '#c9648f', '#3fa583', '#8a6bd1', '#c9a24a', '#4aa3bf'];
   function bayLines(c, r, col, back) {
     // two side lines + a back line, like painted parking bays (open towards the driver)
     c.save(); c.translate(r.x, r.y); c.rotate(r.a || 0);
@@ -191,7 +191,11 @@
     c.fillStyle = shade(body, -0.3); rr(c, -w / 2, -h / 2 + 3.7, 0.5, 0.55, 0.2); c.fill(); rr(c, w / 2 - 0.5, -h / 2 + 3.7, 0.5, 0.55, 0.2); c.fill();
     c.fillStyle = player ? '#fff6c2' : 'rgba(225,230,240,.55)'; rr(c, -w / 2 + 0.35, -h / 2 + 0.1, 1.3, 0.65, 0.3); c.fill(); rr(c, w / 2 - 1.65, -h / 2 + 0.1, 1.3, 0.65, 0.3); c.fill();
     c.fillStyle = player ? '#d4343a' : '#7a2a2e'; c.fillRect(-w / 2 + 0.4, h / 2 - 0.6, 1.1, 0.5); c.fillRect(w / 2 - 1.5, h / 2 - 0.6, 1.1, 0.5);
-    c.strokeStyle = 'rgba(0,0,0,.45)'; c.lineWidth = 0.14; rr(c, -w / 2, -h / 2, w, h, R); c.stroke();
+    if (player) { // stripes and a roof sticker for your car
+      c.fillStyle = '#fff'; c.fillRect(-0.75, -h / 2 + 0.5, 0.5, 1.5); c.fillRect(0.25, -h / 2 + 0.5, 0.5, 1.5);
+      c.fillStyle = '#ffd93b'; c.strokeStyle = K.INK; c.lineWidth = 0.2; c.beginPath(); c.arc(0, 0.7, 1.15, 0, 6.283); c.fill(); c.stroke(); K.face(c, 0, 0.7, 1.1, 'cool');
+    } else K.face(c, 0, 0.6, 1, 'sleepy');
+    c.strokeStyle = K.INK; c.lineWidth = 0.3; rr(c, -w / 2 + 0.1, -h / 2 + 0.1, w - 0.2, h - 0.2, R); c.stroke();
   }
   function tyres(c, w, h, steer) {
     c.fillStyle = '#0d0f14';
