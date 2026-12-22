@@ -1,8 +1,8 @@
-/* Fruit Slice: swipe to slice tossed fruit in a 60-second round. Canvas 2D. */
+/* Splat Salad: swipe to slice tossed fruit in a 60-second round. Canvas 2D. */
 (function () {
   'use strict';
   var K = window.GLKit, F = window.SliceLogic, $ = K.$;
-  K.init('Fruit Slice');
+  K.init('Splat Salad');
   var canvas = $('c'), ctx = canvas.getContext('2d');
   if (!ctx || !F) { K.fail('Your browser could not start the game canvas.'); return; }
 

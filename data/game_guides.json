@@ -364,5 +364,28 @@
         "Yes. Create a private room and share the code or invite link. Colours swap every game, and you can offer a draw or resign."
       ]
     ]
+  },
+  "gummy-grid": {
+    "tips": [
+      "Look for a line of four or five before you take a line of three. Special gummies are what finish the harder levels.",
+      "Play near the bottom of the board when you have a choice. More gummies move, so a chain is more likely.",
+      "Swap two special gummies into each other: two striped gummies clear a full row and a full column, and two bombs clear a 5×5 area.",
+      "On jelly levels, go for the squares at the edge of the jelly first. They are part of fewer possible lines than the ones in the middle.",
+      "Save a rainbow gummy for the kind you still need to collect, or swap it with a striped gummy to turn that whole kind into striped ones."
+    ],
+    "faq": [
+      [
+        "What happens when no swap is possible?",
+        "The game notices and shuffles the board for you. It does not cost a move."
+      ],
+      [
+        "How do I get three stars?",
+        "Finish the level with at least 30% of your moves left. With at least 12% left you get two stars, and any other win gives one."
+      ],
+      [
+        "Is there a timer, or anything to buy?",
+        "No. You can think as long as you like, and there are no lives, boosters or purchases."
+      ]
+    ]
   }
 }

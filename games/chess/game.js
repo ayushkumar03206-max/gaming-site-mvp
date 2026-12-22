@@ -2,8 +2,8 @@
 (function () {
   'use strict';
   var K = window.GLKit, C = window.ChessRules, $ = K.$;
-  K.init('Chess');
-  if (!C) { K.fail('Chess could not start.'); return; }
+  K.init('Checkmate Club');
+  if (!C) { K.fail('Checkmate Club could not start.'); return; }
 
   // Piece drawings (2026-12-01): drawn as SVG so they look the same on every phone and computer
   // (font chess symbols differ per device and some phones show them as emoji).
@@ -115,7 +115,7 @@
     }
   }
   function startOnline() {
-    GLMP.open({ gameId: 'chess', title: 'Chess', howTo: 'Colours swap every game. The server checks every move with the full rules, including draws.',
+    GLMP.open({ gameId: 'chess', title: 'Checkmate Club', howTo: 'Colours swap every game. The server checks every move with the full rules, including draws.',
       onMatch: onlineMatch, onExit: function () { online = null; toTitle(); } });
   }
   function findKing(c) { var k = c === 'w' ? 'K' : 'k'; for (var a in squares) if (C.pieceAt(g, a) === k) return a; return null; }

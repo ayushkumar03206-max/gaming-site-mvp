@@ -1,8 +1,8 @@
-/* Brick Breaker: paddle-and-ball arcade game. Canvas 2D, synthesised sounds. */
+/* Grumpy Bricks: paddle-and-ball arcade game. Canvas 2D, synthesised sounds. */
 (function () {
   'use strict';
   var K = window.GLKit, B = window.BrickLogic, $ = K.$;
-  K.init('Brick Breaker');
+  K.init('Grumpy Bricks');
   var canvas = $('c'), ctx = canvas.getContext('2d');
   if (!ctx || !B) { K.fail('Your browser could not start the game canvas.'); return; }
 

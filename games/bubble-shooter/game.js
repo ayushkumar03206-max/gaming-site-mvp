@@ -1,8 +1,8 @@
-/* Bubble Shooter: aim, bounce and pop groups of three. Canvas 2D. */
+/* Bubble Besties: aim, bounce and pop groups of three. Canvas 2D. */
 (function () {
   'use strict';
   var K = window.GLKit, B = window.BubbleLogic, $ = K.$;
-  K.init('Bubble Shooter');
+  K.init('Bubble Besties');
   var canvas = $('c'), ctx = canvas.getContext('2d');
   if (!ctx || !B) { K.fail('Your browser could not start the game canvas.'); return; }
 

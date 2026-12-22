@@ -6,9 +6,9 @@
       "icon": "♜",
       "description": "Think a few moves ahead. Board games and tactical duels that reward planning.",
       "guide": [
-        "Strategy games here are about reading the position before you act. Chess and Tic Tac Toe are classics with complete rules, while Wayblocker is our own race-and-block design: you move toward your goal row while spending a small supply of walls to lengthen your rival's route.",
-        "If you are new, start with Tic Tac Toe on Easy to learn how the computer opponent thinks, then try Wayblocker on the 7×7 board. Chess has three AI levels and a full rules engine, including castling, en passant, promotion and every draw rule.",
-        "All three can be played against the computer or with a friend on the same device, and Chess, Tic Tac Toe and Wayblocker also support online rooms."
+        "Strategy games here are about reading the position before you act. Checkmate Club (chess) and Tic Tac Glow (tic tac toe) are classics with complete rules, while Wayblocker is our own race-and-block design: you move toward your goal row while spending a small supply of walls to lengthen your rival's route.",
+        "If you are new, start with Tic Tac Glow on Easy to learn how the computer opponent thinks, then try Wayblocker on the 7×7 board. Checkmate Club has three AI levels and a full rules engine, including castling, en passant, promotion and every draw rule.",
+        "All three can be played against the computer or with a friend on the same device, and Checkmate Club, Tic Tac Glow and Wayblocker also support online rooms."
       ]
     },
     {
@@ -17,9 +17,9 @@
       "icon": "◆",
       "description": "Logic and pattern games you can solve at your own pace.",
       "guide": [
-        "These are games you can think through at your own pace. Chroma Shift has 30 generated levels that are checked to be solvable, with hints and colour-blind symbols. Tile Fusion is a sliding-merge number puzzle with undo and a saved game, and Bubble Shooter rewards planning bank shots off the walls.",
-        "Memory Match tests recall on three board sizes, and Wayblocker adds a puzzle layer to a two-player race: every wall you place changes both players' shortest routes.",
-        "A good first pick is Chroma Shift for short sessions, or Tile Fusion if you like longer games you can leave and resume later."
+        "These are games you can think through at your own pace. Mood Tiles has 30 generated levels that are checked to be solvable, with hints and colour-blind symbols. Number Melt is a sliding-merge number puzzle with undo and a saved game, and Bubble Besties rewards planning bank shots off the walls. Gummy Grid is a match-three puzzle: swap neighbouring gummies to make lines, with a goal and a move limit on each of its 30 levels.",
+        "Flip Twins tests recall on three board sizes, and Wayblocker adds a puzzle layer to a two-player race: every wall you place changes both players' shortest routes.",
+        "A good first pick is Mood Tiles for short sessions, or Number Melt if you like longer games you can leave and resume later."
       ]
     },
     {
@@ -29,8 +29,8 @@
       "description": "Fast reflex games built for one more try.",
       "guide": [
         "Arcade games are short rounds built around reflexes and the urge to beat your last score. Each one here starts in a few seconds, works with keyboard or touch, and gets harder the longer you last.",
-        "Brick Breaker has 8 levels with multi-hit and steel bricks. Space Shooter brings a two-phase boss every fifth wave. Highway Rush always leaves a reachable gap in traffic, so a crash is down to your steering. RUSH ARENA telegraphs each laser before it fires, and Snake Arena offers three speeds.",
-        "For a quick break, try Tower Builder (one tap per block) or Fruit Slice (60-second rounds). For a longer session, Space Shooter's weapon upgrades carry you through many waves."
+        "Grumpy Bricks has 8 levels with multi-hit and steel bricks. Cosmo Zap brings a two-phase boss every fifth wave. Honk Dash always leaves a reachable gap in traffic, so a crash is down to your steering. Rush Arena telegraphs each laser before it fires, and Noodle Snek offers three speeds.",
+        "For a quick break, try Vibe Tower (one tap per block) or Splat Salad (60-second rounds). For a longer session, Cosmo Zap's weapon upgrades carry you through many waves."
       ]
     },
     {
@@ -39,11 +39,11 @@
       "icon": "⚡",
       "description": "Quick, intense games about movement and timing.",
       "guide": [
-        "Action games ask for quick, accurate movement under pressure. The four games here each test a different skill: dodging in RUSH ARENA, aiming and upgrading weapons in Space Shooter, angle control in Brick Breaker and fast swiping in Fruit Slice.",
-        "RUSH ARENA is the purest reflex test: lasers are shown before they fire, so the challenge is reading them in time as the pace rises. Fruit Slice rewards chaining combos up to ×5 while avoiding bombs.",
-        "On phones, Fruit Slice and RUSH ARENA are the most natural with touch; Space Shooter and Brick Breaker also work well with a keyboard.",
-        "It helps to know how each game ends and what costs you most. In RUSH ARENA you score 10 points for every second you survive and 50 for each energy core, and a new level starts every 15 seconds. In Fruit Slice a round lasts 60 seconds, and a bomb takes five seconds off the clock as well as resetting your combo.",
-        "In Space Shooter, picking up the weapon you already have upgrades it, up to level 3, while heavy hits can knock a level off. In Brick Breaker, hitting the ball with the edge of the paddle sends it sideways, which is how you reach bricks hidden behind steel ones."
+        "Action games ask for quick, accurate movement under pressure. The four games here each test a different skill: dodging in Rush Arena, aiming and upgrading weapons in Cosmo Zap, angle control in Grumpy Bricks and fast swiping in Splat Salad.",
+        "Rush Arena is the purest reflex test: lasers are shown before they fire, so the challenge is reading them in time as the pace rises. Splat Salad rewards chaining combos up to ×5 while avoiding bombs.",
+        "On phones, Splat Salad and Rush Arena are the most natural with touch; Cosmo Zap and Grumpy Bricks also work well with a keyboard.",
+        "It helps to know how each game ends and what costs you most. In Rush Arena you score 10 points for every second you survive and 50 for each energy core, and a new level starts every 15 seconds. In Splat Salad a round lasts 60 seconds, and a bomb takes five seconds off the clock as well as resetting your combo.",
+        "In Cosmo Zap, picking up the weapon you already have upgrades it, up to level 3, while heavy hits can knock a level off. In Grumpy Bricks, hitting the ball with the edge of the paddle sends it sideways, which is how you reach bricks hidden behind steel ones."
       ]
     },
     {
@@ -52,10 +52,10 @@
       "icon": "✦",
       "description": "Short challenges that train focus, memory and reasoning.",
       "guide": [
-        "Brain games are short challenges for focus, memory and planning. Memory Match trains recall with three board sizes and a two-player mode, Chroma Shift is about colour logic, and Tile Fusion is about planning merges several moves ahead.",
-        "None of them has a countdown, so they suit a calm break as much as a challenge. Memory Match does give a higher score for a faster finish. Chroma Shift adds symbols to every colour, so it can be played without relying on colour vision.",
-        "Each game has its own way to get better. In Memory Match, flip cards in a fixed order and name what you see, for example \"star, top left\". In Tile Fusion, keep your highest tile in one corner and avoid the direction that pulls it out. In Chroma Shift, every tap changes the tile you touch and its neighbours, so corner taps are useful for small repairs.",
-        "Memory Match is the shortest, from 6 pairs on Easy to 15 pairs on Hard. Tile Fusion can last much longer, and an unfinished game is saved on your device so you can come back to it."
+        "Brain games are short challenges for focus, memory and planning. Flip Twins trains recall with three board sizes and a two-player mode, Mood Tiles is about colour logic, Number Melt is about planning merges several moves ahead, and Gummy Grid asks you to spot the best swap with a limited number of moves.",
+        "None of them has a countdown, so they suit a calm break as much as a challenge. Flip Twins does give a higher score for a faster finish. Mood Tiles adds symbols to every colour, so it can be played without relying on colour vision.",
+        "Each game has its own way to get better. In Flip Twins, flip cards in a fixed order and name what you see, for example \"star, top left\". In Number Melt, keep your highest tile in one corner and avoid the direction that pulls it out. In Mood Tiles, every tap changes the tile you touch and its neighbours, so corner taps are useful for small repairs.",
+        "Flip Twins is the shortest, from 6 pairs on Easy to 15 pairs on Hard. Number Melt can last much longer, and an unfinished game is saved on your device so you can come back to it."
       ]
     },
     {
@@ -77,10 +77,10 @@
       "description": "Classic board games against the computer or a friend.",
       "guide": [
         "Board games here are digital versions of games you may already know, played against the computer or with a friend on one device. Both also support online rooms.",
-        "Chess uses our own rules engine, verified with standard perft move-count tests, with three AI levels and a move list. Tic Tac Toe has three AI levels; the hardest one never loses, which makes it a good way to learn why a perfect game ends in a draw.",
+        "Checkmate Club is full chess and uses our own rules engine, verified with standard perft move-count tests, with three AI levels and a move list. Tic Tac Glow has three AI levels; the hardest one never loses, which makes it a good way to learn why a perfect game ends in a draw.",
         "New to chess? Start against the casual computer and tap a piece to see where it can legally go. Undo takes back your last move and the computer's reply together, so you can try a different idea from the same position. The rules engine also handles castling, en passant, promotion to any piece, and draws by stalemate, threefold repetition, the 50-move rule and insufficient material.",
-        "Tic Tac Toe is the quicker of the two, and the first move alternates every round so neither side keeps the advantage. The idea worth learning is the fork: one move that creates two possible winning lines, when your opponent can only block one.",
-        "Choose Tic Tac Toe for a game that fits in a minute, and Chess when you want to sit with a position. Our guide to the Chess computer explains how it picks its moves."
+        "Tic Tac Glow is the quicker of the two, and the first move alternates every round so neither side keeps the advantage. The idea worth learning is the fork: one move that creates two possible winning lines, when your opponent can only block one.",
+        "Choose Tic Tac Glow for a game that fits in a minute, and Checkmate Club when you want to sit with a position. Our guide to the chess computer explains how it picks its moves."
       ]
     },
     {
@@ -90,10 +90,10 @@
       "description": "Timing and precision games that are easy to learn and hard to master.",
       "guide": [
         "Skill games are easy to learn and hard to master: the controls are simple, but precise timing or steering separates a good run from a great one.",
-        "Tower Builder is one tap per block, and any overhang is sliced off, so each mistake makes the next drop harder. Car Parking Challenge uses real steering on 9 levels, each one checked by a solver to be possible, with star times to aim for. Both support several players taking turns on one device.",
-        "In Tower Builder, a block that lands almost exactly on top of the one below keeps its full width and adds a streak bonus of up to +5. Three perfect drops in a row make your block wider again, so a run that looks lost can recover. Blocks speed up as the tower grows, which is why a steady rhythm beats quick reactions.",
-        "Car Parking Challenge rewards patience instead. You finish a level by stopping lined up inside the green bay marked P, and touching a wall, a barrier or another car means starting again. The car turns with its front wheels, so swing wide before a corner and use reverse to straighten up.",
-        "Try Tower Builder first if you have one free hand and a minute to spare. Pick Car Parking if you enjoy repeating a level until it is clean, then beating its par time."
+        "Vibe Tower is one tap per block, and any overhang is sliced off, so each mistake makes the next drop harder. Bay Boss uses real steering on 9 levels, each one checked by a solver to be possible, with star times to aim for. Both support several players taking turns on one device.",
+        "In Vibe Tower, a block that lands almost exactly on top of the one below keeps its full width and adds a streak bonus of up to +5. Three perfect drops in a row make your block wider again, so a run that looks lost can recover. Blocks speed up as the tower grows, which is why a steady rhythm beats quick reactions.",
+        "Bay Boss rewards patience instead. You finish a level by stopping lined up inside the green bay marked P, and touching a wall, a barrier or another car means starting again. The car turns with its front wheels, so swing wide before a corner and use reverse to straighten up.",
+        "Try Vibe Tower first if you have one free hand and a minute to spare. Pick Bay Boss if you enjoy repeating a level until it is clean, then beating its par time."
       ]
     },
     {
@@ -109,7 +109,7 @@
       "description": "Games you can play with a friend on the same device.",
       "guide": [
         "These games can be played with other people, either taking turns on one device or, for some, in online rooms with an invite link.",
-        "Chess, Tic Tac Toe and Wayblocker support online rooms as well as local two-player games. Memory Match supports 2 to 4 players on the same device, which works well on a tablet passed around a table.",
+        "Checkmate Club, Tic Tac Glow and Wayblocker support online rooms as well as local two-player games. Flip Twins supports 2 to 4 players on the same device, which works well on a tablet passed around a table.",
         "No account is needed: create a room, share the invite, and play. Online play depends on our multiplayer server, which may take a short moment to wake up."
       ]
     }

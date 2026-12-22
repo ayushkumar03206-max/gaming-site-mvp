@@ -1,9 +1,9 @@
-/* Tic Tac Toe: vs computer (3 levels) or 2 players on one device. DOM board. */
+/* Tic Tac Glow: vs computer (3 levels) or 2 players on one device. DOM board. */
 (function () {
   'use strict';
   var K = window.GLKit, T = window.TTTLogic, $ = K.$;
-  K.init('Tic Tac Toe');
-  if (!T) { K.fail('Tic Tac Toe could not start.'); return; }
+  K.init('Tic Tac Glow');
+  if (!T) { K.fail('Tic Tac Glow could not start.'); return; }
 
   var opp = K.load('gl_ttt_opp', 'ai'), level = K.load('gl_ttt_level', 'medium'), human = K.load('gl_ttt_mark', 'X');
   var g = null, mode = 'title', first = 'X', round = 0, aiTimer = null, focusIdx = 4;
@@ -83,7 +83,7 @@
     }
   }
   function startOnline() {
-    GLMP.open({ gameId: 'tic-tac-toe', title: 'Tic Tac Toe', howTo: 'The first move alternates every match. The server checks every move, so nobody can cheat.',
+    GLMP.open({ gameId: 'tic-tac-toe', title: 'Tic Tac Glow', howTo: 'The first move alternates every match. The server checks every move, so nobody can cheat.',
       onMatch: onlineMatch, onExit: function () { online = null; toTitle(); } });
   }
   $('onlineBtn').addEventListener('click', startOnline);

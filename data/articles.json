@@ -3,13 +3,13 @@
   "articles": [
     {
       "slug": "how-the-chess-ai-picks-a-move",
-      "title": "How the Chess AI picks a move",
-      "description": "Inside the Gridlight Chess computer: how Casual, Normal and Strong search, how they score a position, and the blind spots you can use to beat each level.",
+      "title": "How the Checkmate Club AI picks a move",
+      "description": "Inside the Gridlight chess computer: how Casual, Normal and Strong search, how they score a position, and the blind spots you can use to beat each level.",
       "game": "chess",
       "published": "2026-12-13",
       "blocks": [
         {
-          "p": "The Chess computer on Gridlight Arcade is not a giant engine on a server. It is a few dozen lines of JavaScript that run in your browser, in the same file that enforces the rules. That makes it small enough to explain completely, and knowing how it thinks tells you how to beat each of its three levels."
+          "p": "The computer opponent in Checkmate Club is not a giant engine on a server. It is a few dozen lines of JavaScript that run in your browser, in the same file that enforces the rules. That makes it small enough to explain completely, and knowing how it thinks tells you how to beat each of its three levels."
         },
         {
           "h": "Step 1: list every legal move"
@@ -81,13 +81,13 @@
     },
     {
       "slug": "why-every-highway-rush-gap-is-reachable",
-      "title": "Why every Highway Rush gap is reachable",
-      "description": "How Highway Rush builds each row of traffic so a free lane is always one lane away, how much time you get to react, and how to score more without crashing.",
+      "title": "Why every Honk Dash gap is reachable",
+      "description": "How Honk Dash builds each row of traffic so a free lane is always one lane away, how much time you get to react, and how to score more without crashing.",
       "game": "highway-rush",
       "published": "2026-12-13",
       "blocks": [
         {
-          "p": "Endless driving games often feel unfair because, sooner or later, the road throws up a wall of cars nobody could get through. Highway Rush is built so that cannot happen. This guide explains how the game places cars, how much time that gives you, and how to use it to score higher."
+          "p": "Endless driving games often feel unfair because, sooner or later, the road throws up a wall of cars nobody could get through. Honk Dash is built so that cannot happen. This guide explains how the game places cars, how much time that gives you, and how to use it to score higher."
         },
         {
           "h": "The road and the traffic"
@@ -153,7 +153,7 @@
           "h": "Why build it this way"
         },
         {
-          "p": "Random crashes are not fun to retry. Because every row is reachable and the reaction window stays near a second for most of a run, a crash in Highway Rush can usually be traced to one late or wrong steering choice, and that is something you can fix on the next run."
+          "p": "Random crashes are not fun to retry. Because every row is reachable and the reaction window stays near a second for most of a run, a crash in Honk Dash can usually be traced to one late or wrong steering choice, and that is something you can fix on the next run."
         }
       ]
     },
@@ -235,13 +235,13 @@
     },
     {
       "slug": "tile-fusion-strategy-guide",
-      "title": "Tile Fusion strategy guide: corners, space and smart undos",
-      "description": "How Tile Fusion merges work, plus a strategy that doubled a test player's average score: keep your big tile in a corner, protect empty squares, and use undos well.",
+      "title": "Number Melt strategy guide: corners, space and smart undos",
+      "description": "How Number Melt merges work, plus a strategy that doubled a test player's average score: keep your big tile in a corner, protect empty squares, and use undos well.",
       "game": "tile-fusion",
       "published": "2026-12-14",
       "blocks": [
         {
-          "p": "Tile Fusion is easy to learn: swipe, watch equal numbers fuse, try to build bigger and bigger tiles. Getting past a few hundred points takes a plan, though. This guide explains the rules that shape that plan and backs it up with numbers from the game itself: we ran its own logic file on 200 seeded games for each strategy described below."
+          "p": "Number Melt is easy to learn: swipe, watch equal numbers fuse, try to build bigger and bigger tiles. Getting past a few hundred points takes a plan, though. This guide explains the rules that shape that plan and backs it up with numbers from the game itself: we ran its own logic file on 200 seeded games for each strategy described below."
         },
         {
           "h": "The rules that matter for strategy"
@@ -271,7 +271,7 @@
           "h": "Protect empty squares"
         },
         {
-          "p": "Space is the real resource in Tile Fusion. Every swipe adds a tile, so a swipe that fuses nothing leaves you with one fewer empty square. We gave the corner player one extra rule: when both down and left are possible, pick the one that leaves more empty squares. That small change raised the average to 2,989 points over about 254 swipes, and the 512 tile appeared in 25 of the 200 games, four times as often as before."
+          "p": "Space is the real resource in Number Melt. Every swipe adds a tile, so a swipe that fuses nothing leaves you with one fewer empty square. We gave the corner player one extra rule: when both down and left are possible, pick the one that leaves more empty squares. That small change raised the average to 2,989 points over about 254 swipes, and the 512 tile appeared in 25 of the 200 games, four times as often as before."
         },
         {
           "p": "You can do the same by eye. Before each swipe, glance at which direction produces fusions. If both of your favoured directions fuse, prefer the one that clears more tiles. If neither fuses, prefer the one that keeps the bottom row full, so the corner tile cannot move."
@@ -307,13 +307,13 @@
     },
     {
       "slug": "car-parking-driving-guide",
-      "title": "Car Parking driving guide: braking, turning and three stars",
-      "description": "How the car in Car Parking Challenge brakes, turns and scores, why all nine levels can be parked nose first, and how to turn a clean park into three stars.",
+      "title": "Bay Boss driving guide: braking, turning and three stars",
+      "description": "How the car in Bay Boss brakes, turns and scores, why all nine levels can be parked nose first, and how to turn a clean park into three stars.",
       "game": "car-parking",
       "published": "2026-12-15",
       "blocks": [
         {
-          "p": "Car Parking Challenge asks for one thing: put the car in the green bay and stop, without touching anything. That comes down to judging how far the car rolls and how wide it swings. Both follow fixed rules, so they can be learned. The figures below come from running the game's own driving code, with distances given in car lengths so you can judge them on any screen."
+          "p": "Bay Boss asks for one thing: put the car in the green bay and stop, without touching anything. That comes down to judging how far the car rolls and how wide it swings. Both follow fixed rules, so they can be learned. The figures below come from running the game's own driving code, with distances given in car lengths so you can judge them on any screen."
         },
         {
           "h": "Stop with the brake, not by letting go"
@@ -385,13 +385,13 @@
     },
     {
       "slug": "bubble-shooter-strategy-guide",
-      "title": "Bubble Shooter strategy: bank shots, swaps and big drops",
-      "description": "What separates a 350-point Bubble Shooter game from a 3,400-point one: we tested simple strategies over 60 games each and explain the rules behind the results.",
+      "title": "Bubble Besties strategy: bank shots, swaps and big drops",
+      "description": "What separates a 350-point Bubble Besties game from a 3,400-point one: we tested simple strategies over 60 games each and explain the rules behind the results.",
       "game": "bubble-shooter",
       "published": "2026-12-15",
       "blocks": [
         {
-          "p": "Bubble Shooter looks like a game of aim, but aim is the easy part because the dotted guide draws the path for you. The harder question is which shot to take. To find out what helps, we wrote simple computer players and let each one play the same 60 starting boards through the game's own rules, for up to 100 shots per game."
+          "p": "Bubble Besties looks like a game of aim, but aim is the easy part because the dotted guide draws the path for you. The harder question is which shot to take. To find out what helps, we wrote simple computer players and let each one play the same 60 starting boards through the game's own rules, for up to 100 shots per game."
         },
         {
           "h": "What the test players scored"

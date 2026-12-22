@@ -84,5 +84,10 @@
     "The computer opponent has four levels. Easy mostly follows its own shortest route and rarely places walls. Normal looks one move ahead and weighs the race lead against the walls it has left. Hard looks two moves ahead: its move plus your best reply.",
     "Expert uses an alpha-beta search on a short time budget and considers walls on every one of your shortest routes, not just one. It usually answers in well under half a second.",
     "We tested the levels against each other in automated tournaments with the current two-cell walls: Normal beat Easy 20–0, Hard beat Normal 19–1, and Expert won 38 of 40 games against Hard, with one draw. Each level is a real step up, so move to the next one once you win consistently."
+  ],
+  "gummy-grid": [
+    "The board has 64 squares. Levels 1 to 3 use five kinds of gummy and later levels use six. Every new board is checked before you see it: it never starts with a finished line, and it always has at least one possible swap.",
+    "Each popped gummy is worth 10 points times the step of the chain. The first pop of a move counts once, the pop it sets off counts double, the next one triple, and so on. Making a special gummy adds 40 points.",
+    "Goals rotate through scoring, collecting and clearing jelly. We set the move limits by letting a simple computer player, which only looks at the board in front of it, play every level 200 times. Early levels leave plenty of spare moves and the last ones are tight, but all 30 can be won without buying anything."
   ]
 }

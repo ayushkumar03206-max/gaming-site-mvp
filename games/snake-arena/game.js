@@ -1,9 +1,9 @@
-/* Snake Arena: classic grid snake with speed-up, bonus food and walls. Solo, or 2 players on one device
+/* Noodle Snek: classic grid snake with speed-up, bonus food and walls. Solo, or 2 players on one device
  * (two snakes, one arena: WASD vs arrows, or a pad in each bottom corner on touch screens). Canvas 2D. */
 (function () {
   'use strict';
   var K = window.GLKit, S = window.SnakeLogic, $ = K.$;
-  K.init('Snake Arena');
+  K.init('Noodle Snek');
   var canvas = $('c'), ctx = canvas.getContext('2d');
   if (!ctx || !S) { K.fail('Your browser could not start the game canvas.'); return; }
 

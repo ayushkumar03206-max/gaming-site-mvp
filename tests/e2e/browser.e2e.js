@@ -119,14 +119,14 @@ test('search and category filter', async () => {
   const { ctx, page } = await open('desktop');
   await page.goto(BASE + 'search/index.html?q=color');
   await page.waitForSelector('[data-search-results] .card');
-  assert.deepStrictEqual(await page.$$eval('[data-search-results] h3', h => h.map(x => x.textContent)), ['Chroma Shift']);
+  assert.deepStrictEqual(await page.$$eval('[data-search-results] h3', h => h.map(x => x.textContent)), ['Mood Tiles']);
   await page.fill('[data-search-input]', 'zzzz');
   assert.match(await page.textContent('[data-search-count]'), /No games match/);
   await page.goto(BASE + 'games/index.html');
   await page.click('[data-filter="arcade"]');
   const visible = await page.$$eval('[data-filter-grid] .card:not([hidden]) h3', h => h.map(x => x.textContent));
-  assert.ok(visible.includes('RUSH ARENA'), visible.join());
-  assert.ok(!visible.includes('Wayblocker') && !visible.includes('Chroma Shift'), 'non-arcade games hidden: ' + visible.join());
+  assert.ok(visible.includes('Rush Arena'), visible.join());
+  assert.ok(!visible.includes('Wayblocker') && !visible.includes('Mood Tiles'), 'non-arcade games hidden: ' + visible.join());
   const cats = await page.$$eval('[data-filter-grid] .card:not([hidden])', c => c.map(x => x.getAttribute('data-cats')));
   assert.ok(cats.every(c => c.split(' ').includes('arcade')), 'only arcade cards visible');
   assert.strictEqual(await page.getAttribute('[data-filter="arcade"]', 'aria-pressed'), 'true');

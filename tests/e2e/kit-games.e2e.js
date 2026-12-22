@@ -79,6 +79,19 @@ const INTERACT = {
     await frame.click('#nextBtn');
     assert.strictEqual((await frame.evaluate(() => GLDebug.state())).winner, null);
   },
+  'gummy-grid': async (page, frame) => {
+    // one legal swap by mouse drag, one by keyboard-free tap-tap, each costs exactly one move
+    const b = await frameBox(page), before = (await frame.evaluate(() => GLDebug.state())).movesLeft;
+    for (let n = 1; n <= 2; n++) {
+      const [p, q] = await frame.evaluate(() => GLDebug.move().map(i => GLDebug.cell(i)));
+      if (n === 1) { await page.mouse.move(b.x + p.x, b.y + p.y); await page.mouse.down(); await page.mouse.move(b.x + q.x, b.y + q.y, { steps: 6 }); await page.mouse.up(); }
+      else { await page.mouse.click(b.x + p.x, b.y + p.y); await page.mouse.click(b.x + q.x, b.y + q.y); }
+      await frame.waitForFunction(() => !GLDebug.state().busy, null, { timeout: 15000 });
+      const st = await frame.evaluate(() => GLDebug.state());
+      assert.strictEqual(st.movesLeft, before - n, JSON.stringify(st)); assert.ok(st.score > 0);
+      if (st.over) break;
+    }
+  },
   'snake-arena': async (page, frame) => {
     await page.keyboard.press('ArrowUp'); await page.waitForTimeout(200);
     const st = await frame.evaluate(() => GLDebug.state());

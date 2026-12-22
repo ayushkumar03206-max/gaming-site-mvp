@@ -4,7 +4,9 @@
     {
       "id": "gl-001",
       "slug": "wayblocker",
-      "old_slugs": ["pathforge"],
+      "old_slugs": [
+        "pathforge"
+      ],
       "mp_id": "pathforge",
       "title": "Wayblocker",
       "status": "published",
@@ -59,8 +61,10 @@
     {
       "id": "gl-002",
       "slug": "rush-arena",
-      "old_slugs": ["neon-dodge"],
-      "title": "RUSH ARENA",
+      "old_slugs": [
+        "neon-dodge"
+      ],
+      "title": "Rush Arena",
       "status": "published",
       "categories": [
         "arcade",
@@ -72,7 +76,7 @@
         "high score"
       ],
       "short_description": "Survive a neon arena of falling bars, spinning shards and laser sweeps. How long can you last?",
-      "description": "RUSH ARENA is an endless survival arcade game. Steer your glowing orb around the arena while pink bars rain down, orange shards spin across the field from level 2 and laser lines fire after a flashing warning from level 3. Every 15 seconds the pace picks up. Grab energy cores for +50 and chase your personal best, which is saved on your device.",
+      "description": "Rush Arena is an endless survival arcade game. Steer your glowing orb around the arena while pink bars rain down, orange shards spin across the field from level 2 and laser lines fire after a flashing warning from level 3. Every 15 seconds the pace picks up. Grab energy cores for +50 and chase your personal best, which is saved on your device.",
       "instructions": [
         "Move your orb to avoid every obstacle. One hit ends the run.",
         "You earn 10 points for every second you survive. Each energy core gives +50.",
@@ -107,7 +111,7 @@
     {
       "id": "gl-003",
       "slug": "chroma-shift",
-      "title": "Chroma Shift",
+      "title": "Mood Tiles",
       "status": "published",
       "categories": [
         "puzzle",
@@ -116,10 +120,11 @@
       "tags": [
         "color matching",
         "levels",
-        "logic"
+        "logic",
+        "color puzzle"
       ],
       "short_description": "Tap a tile to shift its color and its neighbors'. Turn the whole board one color before you run out of moves.",
-      "description": "Chroma Shift is a color-matching logic puzzle. Tapping a tile shifts it and the four tiles touching it one step along the color wheel. Your goal is to make every tile the same color within the move limit. Boards grow larger and use more colors as you progress through 30 levels. Your unlocked levels and stars are saved on your device. Every color also has its own symbol, so you can play without telling colors apart.",
+      "description": "Mood Tiles is a color-matching logic puzzle. Tapping a tile shifts it and the four tiles touching it one step along the color wheel. Your goal is to make every tile the same color within the move limit. Boards grow larger and use more colors as you progress through 30 levels. Your unlocked levels and stars are saved on your device. Every color also has its own symbol, so you can play without telling colors apart.",
       "instructions": [
         "Tap a tile: it and its up/down/left/right neighbors move one step along the color wheel shown above the board.",
         "Make every tile the same color. Any color counts.",
@@ -171,7 +176,7 @@
       },
       "rights_id": "rights-highway-rush",
       "slug": "highway-rush",
-      "title": "Highway Rush",
+      "title": "Honk Dash",
       "categories": [
         "racing",
         "arcade"
@@ -181,10 +186,11 @@
         "traffic",
         "endless",
         "high score",
-        "coins"
+        "coins",
+        "traffic racer"
       ],
       "short_description": "Weave through four lanes of traffic, grab coins and survive as the highway keeps speeding up.",
-      "description": "Highway Rush is a top-down endless racer. Your car keeps accelerating while rows of traffic fill the lanes ahead. Every row leaves a gap you can reach, but at higher speeds you need to read the road early. Collect coins for bonus points, earn extra points for close passes, and set a best score on each of three difficulty levels.",
+      "description": "Honk Dash is a highway traffic racer that never ends. Your car keeps accelerating while rows of traffic fill the lanes ahead. Every row leaves a gap you can reach, but at higher speeds you need to read the road early. Collect coins for bonus points, earn extra points for close passes, and set a best score on each of three difficulty levels.",
       "instructions": [
         "Steer between the four lanes to avoid every car. One crash ends the run.",
         "Your speed increases the longer you drive. The traffic always leaves at least one gap you can reach.",
@@ -220,7 +226,7 @@
       },
       "rights_id": "rights-brick-breaker",
       "slug": "brick-breaker",
-      "title": "Brick Breaker",
+      "title": "Grumpy Bricks",
       "categories": [
         "arcade",
         "action"
@@ -230,10 +236,11 @@
         "ball",
         "bricks",
         "power-ups",
-        "levels"
+        "levels",
+        "brick breaker"
       ],
       "short_description": "Bounce the ball, smash every brick and catch power-ups across 8 hand-made levels.",
-      "description": "Brick Breaker is a paddle-and-ball arcade game. Angle your shots by hitting the ball with different parts of the paddle, chip through bricks that take one to three hits, and work around steel bricks that never break. Catch falling power-ups for a wider paddle, extra balls, a slower ball or an extra life. You have three lives to clear all 8 levels.",
+      "description": "Grumpy Bricks is a brick breaker: a paddle-and-ball arcade game. Angle your shots by hitting the ball with different parts of the paddle, chip through bricks that take one to three hits, and work around steel bricks that never break. Catch falling power-ups for a wider paddle, extra balls, a slower ball or an extra life. You have three lives to clear all 8 levels.",
       "instructions": [
         "Move the paddle to keep the ball in play. Launch the ball with Space, a click or a tap.",
         "Where the ball hits the paddle sets its angle: the centre sends it straight up, the edges send it sideways.",
@@ -269,7 +276,7 @@
       },
       "rights_id": "rights-fruit-slice",
       "slug": "fruit-slice",
-      "title": "Fruit Slice",
+      "title": "Splat Salad",
       "categories": [
         "action",
         "arcade"
@@ -278,10 +285,11 @@
         "swipe",
         "combo",
         "timed",
-        "high score"
+        "high score",
+        "fruit slicing"
       ],
       "short_description": "Swipe through flying fruit for 60 seconds, chain combos and dodge the bombs.",
-      "description": "Fruit Slice is a 60-second swipe game. Fruit is tossed up from the bottom of the screen in growing waves; slash through it with your finger or mouse. Slicing several pieces in one quick swipe builds a combo multiplier of up to five times, and rare star fruit is worth triple. Bombs appear more often as the round goes on, and each one you hit takes five seconds off the clock.",
+      "description": "Splat Salad is a 60-second fruit slicing game. Fruit is tossed up from the bottom of the screen in growing waves; slash through it with your finger or mouse. Slicing several pieces in one quick swipe builds a combo multiplier of up to five times, and rare star fruit is worth triple. Bombs appear more often as the round goes on, and each one you hit takes five seconds off the clock.",
       "instructions": [
         "Swipe across fruit to slice it. Each fruit is worth 1 point; star fruit is worth 3.",
         "Slice fruit in quick succession for a combo: the second piece scores x2, the third x3, up to x5.",
@@ -317,7 +325,7 @@
       },
       "rights_id": "rights-space-shooter",
       "slug": "space-shooter",
-      "title": "Space Shooter",
+      "title": "Cosmo Zap",
       "categories": [
         "shooting",
         "action",
@@ -328,10 +336,11 @@
         "waves",
         "boss",
         "power-ups",
-        "weapons"
+        "weapons",
+        "space shooter"
       ],
       "short_description": "Blast through enemy waves, upgrade three weapons and take down a boss every fifth wave.",
-      "description": "Space Shooter is a vertical wave shooter. Drones dive straight down, zig-zaggers weave and shoot back, and armoured tanks soak up damage. Every fifth wave a boss arrives with two attack phases. Collect pick-ups to switch between the rapid blaster, the wide spread gun and the piercing pulse cannon, and grab the same weapon again to upgrade it to level 3. Repair kits and shields help you survive as the waves get harder.",
+      "description": "Cosmo Zap is a space shooter with waves of enemies. Drones dive straight down, zig-zaggers weave and shoot back, and armoured tanks soak up damage. Every fifth wave a boss arrives with two attack phases. Collect pick-ups to switch between the rapid blaster, the wide spread gun and the piercing pulse cannon, and grab the same weapon again to upgrade it to level 3. Repair kits and shields help you survive as the waves get harder.",
       "instructions": [
         "Fly your ship around the lower half of the screen and shoot everything that comes down.",
         "Auto-fire is on by default; turn it off on the title screen (or press F) to fire with Space instead.",
@@ -368,7 +377,7 @@
       },
       "rights_id": "rights-memory-match",
       "slug": "memory-match",
-      "title": "Memory Match",
+      "title": "Flip Twins",
       "categories": [
         "brain",
         "puzzle",
@@ -378,10 +387,11 @@
         "memory",
         "cards",
         "pairs",
-        "two player"
+        "two player",
+        "memory match"
       ],
       "short_description": "Flip cards two at a time and find every pair, alone against the clock or against a friend.",
-      "description": "Memory Match is a classic card-pairs game with three board sizes. Every symbol has its own shape and colour, so you never need to tell colours apart. Play solo to beat your best score, which rewards fewer moves and a faster time, or pass the device back and forth with a friend: find a pair and you go again, miss and it's their turn.",
+      "description": "Flip Twins is a classic memory match game with three board sizes. Every symbol has its own shape and colour, so you never need to tell colours apart. Play solo to beat your best score, which rewards fewer moves and a faster time, or pass the device back and forth with a friend: find a pair and you go again, miss and it's their turn.",
       "instructions": [
         "Flip two cards. If they show the same symbol they stay face up; if not, they turn back over.",
         "Find every pair to finish the board.",
@@ -417,7 +427,7 @@
       },
       "rights_id": "rights-tic-tac-toe",
       "slug": "tic-tac-toe",
-      "title": "Tic Tac Toe",
+      "title": "Tic Tac Glow",
       "categories": [
         "board",
         "strategy",
@@ -427,10 +437,11 @@
         "noughts and crosses",
         "vs AI",
         "two player",
-        "classic"
+        "classic",
+        "tic tac toe"
       ],
-      "short_description": "Three in a row against a friend or a computer opponent with easy, medium and an unbeatable hard mode.",
-      "description": "The classic 3×3 game of noughts and crosses. Play a friend on the same device or take on the computer: easy makes plenty of mistakes, medium always takes a win and blocks yours, and hard plays perfectly and cannot be beaten. The first move alternates every round and a scoreboard keeps track of wins and draws for the session.",
+      "short_description": "Tic tac toe against a friend or a computer opponent with easy, medium and an unbeatable hard mode.",
+      "description": "Tic Tac Glow is classic 3×3 tic tac toe, also called noughts and crosses. Play a friend on the same device or take on the computer: easy makes plenty of mistakes, medium always takes a win and blocks yours, and hard plays perfectly and cannot be beaten. The first move alternates every round and a scoreboard keeps track of wins and draws for the session.",
       "instructions": [
         "Players take turns placing X and O on the 3×3 grid.",
         "The first to get three in a row (across, down or diagonally) wins the round.",
@@ -467,7 +478,7 @@
       },
       "rights_id": "rights-snake-arena",
       "slug": "snake-arena",
-      "title": "Snake Arena",
+      "title": "Noodle Snek",
       "categories": [
         "arcade"
       ],
@@ -478,7 +489,7 @@
         "high score"
       ],
       "short_description": "Steer the snake, eat to grow and survive as it speeds up inside a walled arena.",
-      "description": "Snake Arena is a take on the classic snake game. Guide your snake around a 20×20 walled arena, eat food to grow longer and pick up gold bonus food before it vanishes. The snake speeds up every four meals, so the arena gets crowded fast. Choose relaxed, classic or fast speed; each keeps its own best score.",
+      "description": "Noodle Snek is a take on the classic snake game. Guide your snake around a 20×20 walled arena, eat food to grow longer and pick up gold bonus food before it vanishes. The snake speeds up every four meals, so the arena gets crowded fast. Choose relaxed, classic or fast speed; each keeps its own best score.",
       "instructions": [
         "The snake moves on its own. Change its direction to reach the red food.",
         "Each meal is worth 10 points and makes the snake one segment longer.",
@@ -514,7 +525,7 @@
       },
       "rights_id": "rights-tile-fusion",
       "slug": "tile-fusion",
-      "title": "Tile Fusion",
+      "title": "Number Melt",
       "categories": [
         "puzzle",
         "brain"
@@ -526,7 +537,7 @@
         "2048 tile"
       ],
       "short_description": "Slide numbered tiles, fuse equal pairs and build your way up to the 2048 tile.",
-      "description": "Tile Fusion is a sliding-merge number puzzle on a 4×4 grid. Every swipe moves all the tiles at once; when two tiles with the same number collide they fuse into one tile worth double. A new 2 or 4 appears after every move, so plan ahead to keep space free. Reach the 2048 tile to win, then keep going for a higher score. You get three undos per game, and an unfinished game is saved on your device.",
+      "description": "Number Melt is a sliding-merge number puzzle on a 4×4 grid. Every swipe moves all the tiles at once; when two tiles with the same number collide they fuse into one tile worth double. A new 2 or 4 appears after every move, so plan ahead to keep space free. Reach the 2048 tile to win, then keep going for a higher score. You get three undos per game, and an unfinished game is saved on your device.",
       "instructions": [
         "Swipe or press an arrow key: every tile slides as far as it can in that direction.",
         "Two tiles with the same number that collide fuse into one tile with their sum. Each fusion adds that value to your score.",
@@ -562,7 +573,7 @@
       },
       "rights_id": "rights-tower-builder",
       "slug": "tower-builder",
-      "title": "Tower Builder",
+      "title": "Vibe Tower",
       "categories": [
         "skill",
         "arcade"
@@ -571,10 +582,11 @@
         "stacking",
         "timing",
         "one tap",
-        "high score"
+        "high score",
+        "tower stacking"
       ],
       "short_description": "Time each drop to stack sliding blocks into the tallest tower you can. Overhangs get sliced off.",
-      "description": "Tower Builder is a one-tap timing game. A block slides back and forth above your tower; drop it so it lands on the floor below. Whatever hangs over the edge is sliced off and falls away, so each mistake leaves you a narrower block to work with. Line a block up exactly for a perfect drop, which scores bonus points, and chain three perfects to widen your block again. The blocks slide faster as the tower grows.",
+      "description": "Vibe Tower is a tower stacking game played with one tap. A block slides back and forth above your tower; drop it so it lands on the floor below. Whatever hangs over the edge is sliced off and falls away, so each mistake leaves you a narrower block to work with. Line a block up exactly for a perfect drop, which scores bonus points, and chain three perfects to widen your block again. The blocks slide faster as the tower grows.",
       "instructions": [
         "Tap, click or press Space to drop the sliding block.",
         "Only the part that lands on the floor below stays. The overhang is sliced off.",
@@ -610,7 +622,7 @@
       },
       "rights_id": "rights-bubble-shooter",
       "slug": "bubble-shooter",
-      "title": "Bubble Shooter",
+      "title": "Bubble Besties",
       "categories": [
         "puzzle",
         "arcade"
@@ -619,10 +631,11 @@
         "bubbles",
         "aim",
         "match three",
-        "levels"
+        "levels",
+        "bubble shooter"
       ],
       "short_description": "Aim, bank shots off the walls and pop groups of three before the ceiling comes down.",
-      "description": "Bubble Shooter is an aim-and-match puzzle. Fire coloured bubbles into the cluster at the top of the board; three or more of the same colour pop, and any bubbles left hanging fall for bonus points. Bank shots off the side walls to reach tight spots. Every five shots that pop nothing, the ceiling drops a row. Levels add more colours and rows, and special bomb and rainbow bubbles show up to help. Every colour also has its own symbol.",
+      "description": "Bubble Besties is a bubble shooter, an aim-and-match puzzle. Fire coloured bubbles into the cluster at the top of the board; three or more of the same colour pop, and any bubbles left hanging fall for bonus points. Bank shots off the side walls to reach tight spots. Every five shots that pop nothing, the ceiling drops a row. Levels add more colours and rows, and special bomb and rainbow bubbles show up to help. Every colour also has its own symbol.",
       "instructions": [
         "Aim with the mouse (or drag on a touch screen) and fire. The dotted guide shows your path, including wall bounces.",
         "A shot sticks where it touches the ceiling or another bubble. Three or more of the same colour connected together pop.",
@@ -659,7 +672,7 @@
       },
       "rights_id": "rights-car-parking",
       "slug": "car-parking",
-      "title": "Car Parking Challenge",
+      "title": "Bay Boss",
       "categories": [
         "simulation",
         "skill"
@@ -669,10 +682,11 @@
         "parking",
         "steering",
         "levels",
-        "stars"
+        "stars",
+        "car parking"
       ],
       "short_description": "Steer, reverse and squeeze into tight bays across 9 parking levels without touching a thing.",
-      "description": "Car Parking Challenge is a top-down driving puzzle. Your car steers like a real one: the front wheels turn, so you need room to swing around, and reversing changes everything. Drive into the green bay, line up with it and come to a stop. Touch a wall or another car and the attempt is over. Nine levels go from a simple straight-in bay to parallel parking and reversing into tight gaps; beat the par time on each for three stars. Every level has been checked by an automatic solver to make sure it can be completed.",
+      "description": "Bay Boss is a car parking game, seen from above. Your car steers like a real one: the front wheels turn, so you need room to swing around, and reversing changes everything. Drive into the green bay, line up with it and come to a stop. Touch a wall or another car and the attempt is over. Nine levels go from a simple straight-in bay to parallel parking and reversing into tight gaps; beat the par time on each for three stars. Every level has been checked by an automatic solver to make sure it can be completed.",
       "instructions": [
         "Drive into the green bay marked P, line the car up with it and stop. Hold still for a moment to finish.",
         "The car turns with its front wheels, like a real car. Use reverse to straighten up.",
@@ -708,7 +722,7 @@
       },
       "rights_id": "rights-chess",
       "slug": "chess",
-      "title": "Chess",
+      "title": "Checkmate Club",
       "categories": [
         "board",
         "strategy",
@@ -721,7 +735,7 @@
         "classic"
       ],
       "short_description": "Full-rules chess against the computer or a friend on the same device, with move history and undo.",
-      "description": "Play complete chess in your browser: castling, en passant, promotion to any piece, check, checkmate, stalemate, and draws by threefold repetition, the 50-move rule and insufficient material are all handled. Tap a piece to see its legal moves. Play the computer at casual, normal or strong level as white or black, or play a friend on one device with a flippable board. The full move list is shown in standard notation.",
+      "description": "Checkmate Club is complete chess in your browser: castling, en passant, promotion to any piece, check, checkmate, stalemate, and draws by threefold repetition, the 50-move rule and insufficient material are all handled. Tap a piece to see its legal moves. Play the computer at casual, normal or strong level as white or black, or play a friend on one device with a flippable board. The full move list is shown in standard notation.",
       "instructions": [
         "Tap or click one of your pieces: its legal moves are marked. Tap a marked square to move.",
         "All standard rules apply: castling (move the king two squares), en passant and promotion (you choose the new piece).",
@@ -737,6 +751,55 @@
       "orientation": "square",
       "date_added": "2026-11-18",
       "multiplayer_model": "turn-based"
+    },
+    {
+      "id": "gl-016",
+      "status": "published",
+      "entry": "play/gummy-grid/index.html",
+      "source_dir": "games/gummy-grid",
+      "thumbnail": "cover.webp",
+      "saves_progress": true,
+      "featured": false,
+      "curated_trending": false,
+      "modes": {
+        "single": true,
+        "local": false,
+        "online": false
+      },
+      "players": {
+        "min": 1,
+        "max": 1
+      },
+      "rights_id": "rights-gummy-grid",
+      "slug": "gummy-grid",
+      "title": "Gummy Grid",
+      "categories": [
+        "puzzle",
+        "brain"
+      ],
+      "tags": [
+        "match 3",
+        "match three",
+        "candy puzzle",
+        "swap puzzle",
+        "levels"
+      ],
+      "short_description": "Swap squishy gummies, line up three or more and beat 30 match-three levels before your moves run out.",
+      "description": "Gummy Grid is a match-three puzzle on an 8×8 board. Swap two neighbouring gummies to line up three or more of a kind; they pop, the gummies above drop down and new ones fall in, which can set off a chain. Lines of four, lines of five and crossings make special gummies that clear a row, a column, a small area or a whole kind at once. Each of the 30 levels has its own goal and a move limit. Every gummy has its own shape as well as its own colour, there is no timer, and your unlocked levels and stars are saved on your device.",
+      "instructions": [
+        "Swipe a gummy towards a neighbour to swap them. A swap counts only if it makes a line of three or more, or uses special gummies.",
+        "Reach the goal shown above the board: score points, collect certain gummies or clear the pink jelly squares.",
+        "Four in a line makes a striped gummy that clears a row or a column. A crossing of two lines makes a bomb gummy that clears the 3×3 squares around it.",
+        "Five in a line makes a rainbow gummy. Swap it with any gummy to clear every gummy of that kind.",
+        "Finish with moves to spare for more stars and 50 bonus points per unused move."
+      ],
+      "controls": {
+        "desktop": "Drag a gummy with the mouse, or click two neighbours. Arrow keys move the cursor, Space picks a gummy, then an arrow swaps it. H shows a hint, P pauses.",
+        "mobile": "Swipe a gummy towards its neighbour, or tap one and then the other."
+      },
+      "orientation": "portrait",
+      "date_added": "2026-12-22",
+      "multiplayer_model": "shared-challenge"
     }
   ]
 }

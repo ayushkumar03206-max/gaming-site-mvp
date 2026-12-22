@@ -1,9 +1,9 @@
-/* Tile Fusion: sliding-merge number puzzle with undo, saved game and swipe. DOM grid. */
+/* Number Melt: sliding-merge number puzzle with undo, saved game and swipe. DOM grid. */
 (function () {
   'use strict';
   var K = window.GLKit, F = window.FusionLogic, $ = K.$;
-  K.init('Tile Fusion');
-  if (!F) { K.fail('Tile Fusion could not start.'); return; }
+  K.init('Number Melt');
+  if (!F) { K.fail('Number Melt could not start.'); return; }
 
   var SAVE = 'gl_fusion_save', best = K.best('gl_fusion_best');
   var g = null, mode = 'title', cells = [];

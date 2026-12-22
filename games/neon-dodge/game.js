@@ -1,9 +1,9 @@
-/* RUSH ARENA (formerly Neon Dodge): rendering, input, screens and sound. The simulation lives in neon-logic.js.
+/* Rush Arena (formerly Neon Dodge): rendering, input, screens and sound. The simulation lives in neon-logic.js.
  * The best score keeps its old storage key, so existing records (e.g. 798) carry over. */
 (function () {
   'use strict';
   var K = window.GLKit, L = window.NeonLogic, $ = function (id) { return document.getElementById(id); };
-  var NAME = 'RUSH ARENA';
+  var NAME = 'Rush Arena';
   if (K) K.init(NAME);
   function post(m) { try { if (window.parent !== window) window.parent.postMessage(m, '*'); } catch (e) { /* ignore */ } }
   var canvas = $('c'), ctx = canvas.getContext('2d');

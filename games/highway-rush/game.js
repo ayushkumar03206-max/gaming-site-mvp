@@ -1,8 +1,8 @@
-/* Highway Rush: top-down endless traffic racer. Canvas 2D, all graphics drawn in code. */
+/* Honk Dash: top-down endless traffic racer. Canvas 2D, all graphics drawn in code. */
 (function () {
   'use strict';
   var K = window.GLKit, R = window.RushLogic, $ = K.$;
-  K.init('Highway Rush');
+  K.init('Honk Dash');
   var canvas = $('c'), ctx = canvas.getContext('2d');
   if (!ctx || !R) { K.fail('Your browser could not start the game canvas.'); return; }
 

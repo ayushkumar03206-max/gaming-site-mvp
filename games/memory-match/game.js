@@ -1,9 +1,9 @@
-/* Memory Match: card-pair memory game, solo or 2-4 players taking turns on one device. DOM + inline SVG symbols. */
+/* Flip Twins: card-pair memory game, solo or 2-4 players taking turns on one device. DOM + inline SVG symbols. */
 (function () {
   'use strict';
   var K = window.GLKit, M = window.MemoryLogic, $ = K.$;
-  K.init('Memory Match');
-  if (!M) { K.fail('Memory Match could not start.'); return; }
+  K.init('Flip Twins');
+  if (!M) { K.fail('Flip Twins could not start.'); return; }
 
   // 15 original symbols, each with its own shape AND colour so colour alone is never needed.
   var SHAPES = [
