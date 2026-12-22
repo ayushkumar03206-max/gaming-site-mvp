@@ -31,3 +31,5 @@ e.g. contact@gridlightarcade.games via the domain registrar's free email forward
 AdSense → Privacy & messaging → European regulations message. The Privacy page already says it is used; if it is not published, that statement is false and personalised ads in the EEA/UK need it. Needs owner: AdSense login.
 
 ## #3 AdSense resubmission — NOT YET (after final audit)
+
+## #12 Add Gummy Grid and rename 13 games — APPROVED & DEPLOYED 2026-12-22 (owner asked in chat for the new game and new names to be put live; 31beb6c; live check: 41/41 pages with the AdSense tag, ads.txt unchanged, 16/16 games start at phone size)

@@ -135,3 +135,5 @@ Not done: real phone, Firefox/Safari, speed measured for Tower Builder only.
 Waiting on owner: approval #11 (now covers this too), #5 consent message (required), #4 domain email, PageSpeed, real phone.
 
 Deployed 2026-12-22 (evening): main = 0bfb84e, approval #11 (owner: "Abhi live karo"). Live check: 40/40 sitemap pages 200 with the AdSense tag, ads.txt unchanged, 15/15 games start at phone size with 0 errors, 15/15 new covers. The ~7 day recrawl wait starts again: suggested AdSense submission on or after 2026-12-29, once consent (#5) is confirmed. No further visual deploys before that.
+
+Deployed 2026-12-22 (night): main = 31beb6c, approval #12. New match-three game Gummy Grid (30 levels) and new Title Case names for 13 games; URLs, save keys and rules unchanged. Live check: 41/41 sitemap pages with the AdSense tag, ads.txt unchanged, 16/16 games start at phone size with 0 errors. The server still uses the old titles for Chess and Tic Tac Toe internally. Suggested AdSense submission stays on or after 2026-12-29, once consent (#5) is confirmed; no further big changes before that.
