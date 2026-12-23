@@ -137,3 +137,14 @@ Waiting on owner: approval #11 (now covers this too), #5 consent message (requir
 Deployed 2026-12-22 (evening): main = 0bfb84e, approval #11 (owner: "Abhi live karo"). Live check: 40/40 sitemap pages 200 with the AdSense tag, ads.txt unchanged, 15/15 games start at phone size with 0 errors, 15/15 new covers. The ~7 day recrawl wait starts again: suggested AdSense submission on or after 2026-12-29, once consent (#5) is confirmed. No further visual deploys before that.
 
 Deployed 2026-12-22 (night): main = 31beb6c, approval #12. New match-three game Gummy Grid (30 levels) and new Title Case names for 13 games; URLs, save keys and rules unchanged. Live check: 41/41 sitemap pages with the AdSense tag, ads.txt unchanged, 16/16 games start at phone size with 0 errors. The server still uses the old titles for Chess and Tic Tac Toe internally. Suggested AdSense submission stays on or after 2026-12-29, once consent (#5) is confirmed; no further big changes before that.
+
+## 2026-12-23 (scheduled run)
+Done:
+- Live check after the 2026-12-22 night deploy (main = 31beb6c): 41/41 sitemap pages 200 with the AdSense tag, one h1, correct canonical, no noindex, no duplicate titles or descriptions; ads.txt, robots.txt and 404 correct. Old game names appear only in the Updates history.
+- Roadmap #9, extra guide: "Gummy Grid strategy: low lines, special gummies and stars" (/guides/gummy-grid-strategy-guide/, under 1000 words). Numbers from gummy-logic.js: six test players, 3,000 games each, 37% -> 92% of games won. Reproduce with tools/gummy-sim.js.
+- Wrong jelly tip on the Gummy Grid page corrected (bug #14). Updates entry; article test now expects 7.
+- No game code changed.
+Tests: 44 Python OK, 127/127 JS, build OK, `check_site: OK (49 pages)`, ads.txt and ca-pub ID unchanged. New guide, guide index, Gummy Grid and Updates pages at 360 and 1280 px: no overflow, 0 JS errors. e2e Gummy Grid: desktop hit the known launch timeout (bug #8) in the first run, then 3/3 twice. Other e2e files not run (no game code changed).
+Not done: real phone, Firefox/Safari, official PageSpeed score.
+Waiting on owner: approval #13 (deploy now or after the submission), #5 EEA/UK consent message (required), #4 domain email.
+Next: final re-check on or after 2026-12-29, then submission by the owner if #5 is confirmed (deadline 2026-12-31).

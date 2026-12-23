@@ -33,3 +33,6 @@ AdSense → Privacy & messaging → European regulations message. The Privacy pa
 ## #3 AdSense resubmission — NOT YET (after final audit)
 
 ## #12 Add Gummy Grid and rename 13 games — APPROVED & DEPLOYED 2026-12-22 (owner asked in chat for the new game and new names to be put live; 31beb6c; live check: 41/41 pages with the AdSense tag, ads.txt unchanged, 16/16 games start at phone size)
+
+## #13 Deploy the Gummy Grid strategy guide and the corrected jelly tip — PENDING (2026-12-23)
+Changes: one new guide page, one corrected tip, one Updates entry. No game code, AdSense code or ads.txt change. Risk: low; can be reverted. It is a small text change, so it can go live now without moving the suggested submission date (on or after 2026-12-29); the new page itself may not be crawled by then.

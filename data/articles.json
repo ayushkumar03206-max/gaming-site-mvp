@@ -462,6 +462,100 @@
           "p": "If you change only one thing in your next game, check the second bubble before every shot. Once our players were popping groups at all, nothing else we tried raised the score as much, and it needs no better aim."
         }
       ]
+    },
+    {
+      "slug": "gummy-grid-strategy-guide",
+      "title": "Gummy Grid strategy: low lines, special gummies and stars",
+      "description": "We let simple test players finish 3,000 Gummy Grid games each. See which habits took the win rate from 37% to 92%, and what every special gummy clears.",
+      "game": "gummy-grid",
+      "published": "2026-12-23",
+      "blocks": [
+        {
+          "p": "Gummy Grid gives you a goal and a fixed number of moves, so the question on every turn is which swap to spend a move on. To find out which habits matter, we wrote six simple computer players and let each one play all 30 levels 100 times through the game's own rules. None of them can see which gummies will fall next. They only look at the board in front of them, just as you do."
+        },
+        {
+          "h": "What the test players won"
+        },
+        {
+          "ul": [
+            "Any legal swap, picked at random: 37% of games won.",
+            "The swap that pops the most gummies: 66%.",
+            "The same, but going out of its way to make and use special gummies: 74%.",
+            "Most gummies, with extra weight on the level's goal: 78%.",
+            "Special gummies and the goal together: 84%.",
+            "All of that, plus a mild preference for lines low on the board: 92%."
+          ]
+        },
+        {
+          "p": "The last step is the surprise. It asks for no extra planning, yet it halved the number of lost games. Three-star wins followed the same path: 11% of all games for the random player, 58% for the last one."
+        },
+        {
+          "h": "Why low lines win"
+        },
+        {
+          "p": "When a line pops, everything above it drops. A line in the top row moves nothing except the new gummies that replace it, while a line near the floor shifts whole columns, and each shift can finish another line by accident. We compared ordinary lines of three on fresh boards. Lines in the top row set off a second pop 16% of the time and removed 3.7 gummies on average. Lines reaching the bottom three rows did it 42% of the time and removed 5.7."
+        },
+        {
+          "p": "Those accidents are worth more than they look, because the points per gummy rise with each step of a chain. Three gummies in the first pop score 30, three in the second score 60 and three in the third score 90. On a score level, a chain of three small pops brings in 180 points for a single move."
+        },
+        {
+          "h": "What each special gummy is worth"
+        },
+        {
+          "p": "A line of four leaves a striped gummy that fires along the direction of the line: a flat line clears a row, an upright line clears a column. It appears on the square you moved into the line, so you often have a say in where it lands. Pairs are far stronger than singles. These are the gummies removed by the first blast alone, out of 64 on the board:"
+        },
+        {
+          "ul": [
+            "Two striped gummies: 15, one full row and one full column.",
+            "Two bombs: up to 25, a five by five square.",
+            "A rainbow with an ordinary gummy: about 12.",
+            "A striped gummy with a bomb: up to 39, three rows and three columns.",
+            "A rainbow with a striped gummy or a bomb: between 47 and 50 on average.",
+            "Two rainbows: all 64."
+          ]
+        },
+        {
+          "p": "Special gummies do not have to match to be swapped together; they only have to be neighbours. If a striped gummy and a bomb are nearly touching, look for a line whose pop drops one of them next to the other. The pair is worth far more than firing either one alone. Watch out for a rainbow in the path of a blast. It goes off too, but it takes whichever kind is most common at that moment, which may not be the one you need."
+        },
+        {
+          "h": "Match your plan to the goal"
+        },
+        {
+          "p": "Levels repeat in threes: score, collect, jelly. Score levels reward chains, so play low and let the board work for you. The bonus for unused moves is added after you have won, so it cannot help you reach the target."
+        },
+        {
+          "p": "Collect levels ask for one kind on level 2 and two kinds from level 5 onwards. Every gummy of the right kind counts, however it was removed, including those caught in a blast or a lucky chain. Once one of the two counters is full, stop spending moves on that kind unless it builds something special."
+        },
+        {
+          "p": "Jelly levels punish players who ignore the goal. Our biggest-line player won only 49% of them, and adding weight for jelly squares lifted that to 77%. The hard squares are the ones on the rim of the board. On a fresh board, a square near the middle is part of a possible line about 60% of the time, but a corner only 16 to 20% of the time. Levels 21 and 30 cover all 64 squares, so deal with a corner whenever the chance comes up. Striped gummies are the other answer, since a stripe on an outer row or column reaches two corners at once."
+        },
+        {
+          "p": "From level 18 onwards, the four jelly squares at the centre and the eight around them need two hits. They sit where most lines happen anyway, so they are rarely the reason a level is lost."
+        },
+        {
+          "h": "Hints, shuffles and stars"
+        },
+        {
+          "p": "If you wait nine seconds, or press the hint button, two gummies wiggle. That shows a swap that is allowed, chosen at random, not the best one. Treat it as a reminder to look at that part of the board."
+        },
+        {
+          "p": "Do not worry about running out of swaps. Our strongest players met a dead board about once in 1,500 moves, and the game then mixes the gummies for free."
+        },
+        {
+          "p": "Three stars need 30% of the moves left over. On level 1 that means finishing with 5 of the 15 moves unused. If a level refuses to give up its third star, replay it and put special gummies first. In our test that habit alone raised three-star wins from 27% to 38% of games."
+        },
+        {
+          "h": "A checklist for each move"
+        },
+        {
+          "ul": [
+            "Can two special gummies meet now, or after one ordinary line?",
+            "Is there a line of four, a line of five or a crossing?",
+            "Does a swap help the goal, especially at the edge of the board?",
+            "If several swaps look equal, take the lowest one."
+          ]
+        }
+      ]
     }
   ]
 }

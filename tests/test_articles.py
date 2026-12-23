@@ -32,7 +32,7 @@ class ArticleDataTests(unittest.TestCase):
         self.games = {g["slug"] for g in load("games.json")["games"] if g.get("status") != "draft"}
 
     def test_there_are_articles(self):
-        self.assertGreaterEqual(len(self.articles), 6)
+        self.assertGreaterEqual(len(self.articles), 7)
 
     def test_fields_and_uniqueness(self):
         for key in ("slug", "title", "description"):

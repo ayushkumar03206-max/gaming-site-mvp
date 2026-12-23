@@ -15,6 +15,7 @@
 | 11 | Visual (minor) | Brick Breaker, phones | The side rims of the arena frame were off screen | Fixed 2026-12-16 (board about 3% smaller, full frame visible), live |
 | 12 | Visual (minor) | Memory Match | Matched cards looked grey and washed out (75% opacity over the dark table) | Fixed on branch 2026-12-17 (opaque, green edge and tick) |
 | 13 | Console (low) | Tower Builder | Rotating or resizing the window during a run logs a Chrome "avc1" video-encoder message (from the shared clip recorder, seen in one resize test). The game keeps running; the effect on the saved clip was not checked | Open (low) |
+| 14 | Content (low) | Gummy Grid page | The jelly tip said squares at the edge of the jelly are in fewer possible lines. That is not true for the small jelly shapes; what counts is the edge of the board | Fixed on branch 2026-12-23 (live page still has the old tip) |
 
 Phone check 2026-12-12 (live, 360x640 and 640x360, all 15 games): no page-level overflow, no unlabelled buttons, 0 JS errors. Menus taller than a landscape phone (Wayblocker, Chroma Shift, Car Parking) scroll inside their panel and every button can be reached, so that is not a bug. A one-off 404 on the first Brick Breaker load did not repeat.
 

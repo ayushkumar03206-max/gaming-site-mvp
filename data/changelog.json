@@ -2,6 +2,11 @@
   "_comment": "Public update log shown on /updates/. Add a dated entry whenever a game or the site changes in a way players notice. Newest first.",
   "entries": [
     [
+      "2026-12-23",
+      "New guide: Gummy Grid strategy",
+      "What wins levels in Gummy Grid, tested on 3,000 games per strategy: why low lines help, what each special gummy clears and how to earn three stars. We also corrected the jelly tip on the game page."
+    ],
+    [
       "2026-12-22",
       "New game: Gummy Grid",
       "A match-three puzzle with 30 levels. Swap neighbouring gummies, make striped, bomb and rainbow gummies, and reach each goal before your moves run out. No timer and nothing to buy."
