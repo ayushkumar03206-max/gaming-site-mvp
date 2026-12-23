@@ -58,6 +58,8 @@ class Ctx:
         self.articles = json.loads(art_path.read_text(encoding="utf-8"))["articles"] if art_path.exists() else []
         hiw_path = DATA / "how_it_works.json"
         self.how_it_works = json.loads(hiw_path.read_text(encoding="utf-8")) if hiw_path.exists() else {}
+        acc_path = data_dir / "account.json"
+        self.account = json.loads(acc_path.read_text(encoding="utf-8")) if acc_path.exists() else {}
         gate = rights_gate.evaluate(load("games.json"), load("assets.json"), allow_pending=preview_pending)
         self.gate = gate
         self.games = sorted(gate.publishable, key=lambda g: (g.get("date_added", ""), g["title"]), reverse=True)
@@ -89,6 +91,18 @@ def logo(ctx: Ctx, root: str) -> str:
     return f'<img class="logo" src="{root}assets/logo.webp" width="357" height="96" alt="{e(ctx.site["name"])}">'
 
 
+def account_config(ctx: Ctx) -> dict | None:
+    """Firebase settings for the optional player login (data/account.json), or None while login is switched off."""
+    acc = ctx.account or {}
+    fb = {k: str(v).strip() for k, v in (acc.get("firebase") or {}).items()}
+    if not acc.get("enabled"):
+        return None
+    missing = [k for k in ("apiKey", "authDomain", "projectId", "appId") if not fb.get(k)]
+    if missing:
+        raise SystemExit("data/account.json: login is enabled but these Firebase values are empty: " + ", ".join(missing))
+    return fb
+
+
 def adsense_client(ctx: Ctx) -> str:
     """AdSense publisher ID from data/site.json, or "" when ads are off. Never on preview builds."""
     client = ((ctx.site.get("adsense") or {}).get("client") or "").strip()
@@ -113,13 +127,14 @@ def inline_css() -> str:
     return _CSS
 
 
-def head(ctx: Ctx, root: str, title: str, desc: str, rel_path: str, extra_head: str = "", og_image: str | None = None) -> str:
+def head(ctx: Ctx, root: str, title: str, desc: str, rel_path: str, extra_head: str = "", og_image: str | None = None,
+         ads_ok: bool = True) -> str:
     site = ctx.site
     full_title = title if title == site["name"] else f"{title} | {site['name']}"
     canonical = ctx.url(rel_path)
     og = f'<meta property="og:image" content="{e(ctx.url(og_image or "assets/og-image.png"))}">'
     ads = ""
-    client = adsense_client(ctx)
+    client = adsense_client(ctx) if ads_ok else ""
     if client:
         ads = (f'<meta name="google-adsense-account" content="{e(client)}">\n'
                f'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={e(client)}" crossorigin="anonymous"></script>')
@@ -145,6 +160,13 @@ def head(ctx: Ctx, root: str, title: str, desc: str, rel_path: str, extra_head: 
 {ads}
 {extra_head}
 </head>"""
+
+
+def profile_link(ctx: Ctx, root: str, active: str) -> str:
+    if not account_config(ctx):
+        return ""
+    cur = ' aria-current="page"' if active == "profile" else ""
+    return f'<a href="{root}profile/index.html" data-profile-link{cur}>Log in</a>'
 
 
 def header(ctx: Ctx, root: str, active: str) -> str:
@@ -174,6 +196,7 @@ def header(ctx: Ctx, root: str, active: str) -> str:
       {nav('categories', 'categories/index.html', 'Categories')}
       {nav('guides', 'guides/index.html', 'Guides') if ctx.articles else ''}
       {nav('about', 'about/index.html', 'About')}
+      {profile_link(ctx, root, active)}
     </nav>
   </div>
 </header>
@@ -184,6 +207,7 @@ def footer(ctx: Ctx, root: str, extra_js: str = "") -> str:
     cats = "".join(f'<li><a href="{root}categories/{c["slug"]}/index.html">{e(c["name"])}</a></li>'
                    for c in ctx.categories if ctx.games_in(c["slug"]))
     year = ctx.today.year
+    account_js = "".join(f'<script src="{root}assets/{f}"></script>\n' for f in ("account-core.js", "account.js")) if account_config(ctx) else ""
     return f"""</main>
 <footer class="site-footer">
   <div class="wrap footer-grid">
@@ -212,7 +236,7 @@ def footer(ctx: Ctx, root: str, extra_js: str = "") -> str:
 <script src="{root}assets/site-data.js"></script>
 <script src="{root}assets/consent.js"></script>
 <script src="{root}assets/app.js"></script>
-{extra_js}
+{account_js}{extra_js}
 </body>
 </html>
 """
@@ -345,12 +369,12 @@ def write(ctx: Ctx, rel: str, html: str, sitemap: bool = True) -> None:
 
 
 def page(ctx: Ctx, rel: str, title: str, desc: str, active: str, body: str, extra_head="", extra_js="", og_image=None,
-         noindex: bool = False) -> None:
+         noindex: bool = False, ads_ok: bool = True) -> None:
     depth = rel.count("/")
     root = "../" * depth
     if noindex and not ctx.preview:
         extra_head = '<meta name="robots" content="noindex, follow">' + extra_head
-    html = head(ctx, root, title, desc, rel, extra_head, og_image) + header(ctx, root, active) + body + footer(ctx, root, extra_js)
+    html = head(ctx, root, title, desc, rel, extra_head, og_image, ads_ok) + header(ctx, root, active) + body + footer(ctx, root, extra_js)
     write(ctx, rel, html, sitemap=not noindex)
 
 
@@ -383,7 +407,7 @@ def build_home(ctx: Ctx) -> None:
   <div class="hero-copy">
     <p class="eyebrow">Free original browser games</p>
     <h1>Play smart.<br><span class="grad">Play instantly.</span></h1>
-    <p class="lead">Hand-built games that load in seconds on phone, tablet or desktop. No downloads, no accounts, no fake hype.</p>
+    <p class="lead">Hand-built games that load in seconds on phone, tablet or desktop. {"No downloads, no login needed" if account_config(ctx) else "No downloads, no accounts"}, no fake hype.</p>
     <div class="hero-cta"><a class="btn btn-primary" href="games/{hg['slug']}/index.html">Play {e(hg['title'])}</a>
     <a class="btn btn-ghost" href="games/index.html">Browse all games</a></div>
     <ul class="hero-points"><li>Runs in your browser</li><li>Touch &amp; keyboard</li><li>Progress saved on your device</li></ul>
@@ -547,7 +571,7 @@ def build_game_pages(ctx: Ctx) -> None:
   </aside>
 </div></section>
 {section("You might also like", grid(ctx, related, root, "More games are on the way."), "", root + "games/index.html")}"""
-        page(ctx, f"games/{slug}/index.html", f"{g['title']}: play free online", g["short_description"], "games", body,
+        page(ctx, f"games/{slug}/index.html", f"{g['title']}: {g.get('search_title') or 'play free online'}", g["short_description"], "games", body,
              extra_head=f'<script type="application/ld+json">{json.dumps(ld)}</script>',
              extra_js=f'<script src="{root}assets/player.js"></script>',
              # JPEG share image made by tools/make-og.js (social sites don't preview SVG); thumbnail as fallback
@@ -570,6 +594,41 @@ def build_search(ctx: Ctx) -> None:
     page(ctx, "search/index.html", "Search", "Search all games by name, category or tag.", "", body, noindex=True)
 
 
+def build_profile(ctx: Ctx) -> None:
+    """Login and player profile. Not in the sitemap and without ads: it is a tool, not content."""
+    if not account_config(ctx):
+        return
+    root = "../"
+    body = f"""<div class="wrap page-head">{breadcrumb(root, [("Profile", None)])}<h1>Your player profile</h1></div>
+<section class="section tight"><div class="wrap prose profile" data-account>
+<p class="profile-status" data-status role="status" aria-live="polite"></p>
+<div data-guest>
+<p class="lead">Logging in is optional. Every game works without it.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">What you get</th><th scope="col">Guest</th><th scope="col">Logged in</th></tr></thead><tbody>
+<tr><th scope="row">All games</th><td>Yes</td><td>Yes</td></tr>
+<tr><th scope="row">Scores and stars</th><td>On this device only</td><td>On every device you log in to</td></tr>
+<tr><th scope="row">Player level</th><td>No</td><td>Yes, it grows as you play</td></tr></tbody></table></div>
+<p><button type="button" class="btn btn-primary btn-lg" data-login>Continue with Google</button></p>
+<p class="muted small">Scores already on this device are added to your profile. We never see your Google password. Under 18? Ask a parent or guardian first. See what is stored in our <a href="../privacy/index.html">Privacy policy</a>.</p>
+</div>
+<div data-member hidden>
+<h2 data-hello tabindex="-1">Player</h2>
+<p class="profile-level">Level <strong data-level>1</strong> <span data-xp>0 XP</span></p>
+<progress data-bar max="50" value="0" aria-label="Progress to the next level"></progress>
+<p class="muted small"><span data-next></span>. You earn 10 XP for each game you start, 20 for each star and 30 for each best score you set.</p>
+<ul class="profile-facts"><li><strong data-stars>0</strong> stars</li><li><strong data-plays>0</strong> games started</li><li><strong data-games>0</strong> different games</li></ul>
+<form data-name-form class="profile-name"><label for="pname">Player name (a nickname is fine)</label><div><input id="pname" data-name maxlength="24" autocomplete="nickname"><button class="btn btn-ghost" type="submit">Save name</button></div></form>
+<p class="muted small" data-saved></p>
+<p class="profile-actions"><button type="button" class="btn btn-ghost" data-logout>Log out</button> <button type="button" class="linklike" data-delete>Delete my profile</button></p>
+</div>
+<h2>Your scores</h2>
+<p class="muted" data-empty>No scores yet. <a href="../games/index.html">Pick a game</a> and come back.</p>
+<div class="table-scroll" data-table hidden><table><thead><tr><th scope="col">Game</th><th scope="col">What</th><th scope="col">Score</th></tr></thead><tbody data-scores></tbody></table></div>
+</div></section>"""
+    page(ctx, "profile/index.html", "Your player profile", "Log in to keep your scores, stars and level on every device.", "profile", body,
+         noindex=True, ads_ok=False)
+
+
 def text_page(ctx: Ctx, slug: str, title: str, desc: str, inner: str, active="") -> None:
     root = "../"
     body = f"""<div class="wrap page-head">{breadcrumb(root, [(title, None)])}<h1>{e(title)}</h1></div>
@@ -580,7 +639,8 @@ def text_page(ctx: Ctx, slug: str, title: str, desc: str, inner: str, active="")
 def build_info_pages(ctx: Ctx) -> None:
     s = ctx.site
     mail = contact_html(s)
-    updated = "2026-11-17"
+    acc = bool(account_config(ctx))
+    updated = "2026-12-23" if acc else "2026-11-17"
     text_page(ctx, "about", "About us", f"Who runs {s['name']} and how we build games.", f"""
 <p class="lead">{e(s['name'])} is an independent home for original browser games.</p>
 <p>We design and code every game ourselves using open web technology (HTML5, CSS and JavaScript), so games start instantly and work on phones, tablets and computers without installs or plug-ins.</p>
@@ -618,7 +678,7 @@ def build_info_pages(ctx: Ctx) -> None:
 <li>What you did just before it went wrong, and whether it happens every time.</li>
 <li>A screenshot, if you can take one.</li></ul>
 <h2>Before you write</h2>
-<ul><li><strong>Lost progress or best scores:</strong> these are stored only in your own browser. If the browser data was cleared, we have no copy to restore.</li>
+<ul><li><strong>Lost progress or best scores:</strong> {"if you were logged in, log in again on the Profile page to get them back. Without a login they are stored only in your own browser, so we have no copy to restore if its data was cleared." if acc else "these are stored only in your own browser. If the browser data was cleared, we have no copy to restore."}</li>
 <li><strong>An online room that is slow to open:</strong> the multiplayer server may need a short moment to wake up. Wait a little and try again.</li>
 <li><strong>How a game works:</strong> every game page has instructions, tips and a short FAQ, and the <a href="../faq/index.html">site FAQ</a> covers general questions.</li></ul>""")
 
@@ -633,6 +693,18 @@ def build_info_pages(ctx: Ctx) -> None:
 <li>Other players in your room see your display name. Please don't use your full name or other personal details as a display name.</li>
 <li>The multiplayer server is hosted by Render (render.com). Like most hosts, Render may keep technical logs such as IP addresses and request times for security and reliability.</li></ul>
 """
+    account_section = ""
+    if acc:
+        account_section = f"""
+<h2>Optional login and player profile</h2>
+<p>You can play every game without logging in. If you choose “Continue with Google” on the <a href="../profile/index.html">Profile page</a>:</p>
+<ul><li>Google confirms who you are and shares your <strong>name, email address, profile picture link and an account ID</strong> with our login service, Firebase Authentication. We never receive your Google password.</li>
+<li>We store the <strong>player name</strong> you type, your <strong>best scores, stars, unlocked levels, wins and losses, and how often you started each game</strong> in Cloud Firestore, a Google database. We use this only to show you the same profile on every device.</li>
+<li>Your profile is private. Other players cannot see it, we do not sell it, and we do not use it for advertising.</li>
+<li>Firebase is run by Google, which processes this data for us and may store it outside your country. It also handles technical data such as IP addresses for security. See <a href="https://firebase.google.com/support/privacy" rel="noopener">Privacy and Security in Firebase</a>.</li>
+<li>We keep the profile until you delete it. “Delete my profile” on the Profile page erases your saved scores and your login. You can also write to {mail}.</li>
+<li>Opening the Profile page loads Google's login code. Other pages load it only while you are logged in.</li></ul>
+"""
     ads_section = ""
     if adsense_client(ctx):
         ads_section = """
@@ -644,26 +716,30 @@ def build_info_pages(ctx: Ctx) -> None:
 """
     text_page(ctx, "privacy", "Privacy policy", "What data this site stores and why.", f"""
 <p class="muted">Last updated {updated}.</p>
-<h2>Summary</h2><p>No accounts. Game progress stays in your own browser. {"The site is free because it shows ads from Google." if adsense_client(ctx) else "No advertising trackers."}</p>
+<h2>Summary</h2><p>{"Login is optional. If you play as a guest, your game progress stays in your own browser. If you log in, it is also saved in your player profile." if acc else "No accounts. Game progress stays in your own browser."} {"The site is free because it shows ads from Google." if adsense_client(ctx) else "No advertising trackers."}</p>
 <h2>Data stored on your device</h2>
 <p>We use your browser's <code>localStorage</code> for strictly functional purposes:</p>
 <ul><li>Game progress and high scores (for example unlocked levels and best scores).</li>
-<li>A list of games you've played recently and how often, used only for the “Popular with you” section. It never leaves your device.</li>
+<li>A list of games you've played recently and how often, used {"for the “Popular with you” section and, if you log in, for your player level. For guests it never leaves the device." if acc else "only for the “Popular with you” section. It never leaves your device."}</li>
 <li>Your privacy choices.</li></ul>
 <p>You can clear this at any time by clearing site data in your browser.</p>
 <h2>Optional analytics</h2>
 <p>Optional analytics scripts are only loaded if you opt in through <button type="button" class="linklike" data-consent-open>Privacy settings</button>. At the moment no optional scripts are enabled.</p>
-{ads_section}{online_section}<h2>Server logs</h2><p>Our hosting provider may keep standard access logs (IP address, time, page requested) for security and reliability.</p>
-<h2>Children</h2><p>Our games are designed to be suitable for a general audience. We don't knowingly collect personal data from anyone.</p>
+{account_section}{ads_section}{online_section}<h2>Server logs</h2><p>Our hosting provider may keep standard access logs (IP address, time, page requested) for security and reliability.</p>
+<h2>Children</h2><p>Our games are designed to be suitable for a general audience. {"If you are under 18, please ask a parent or guardian before you log in. If a child has made a profile without permission, write to us and we will delete it." if acc else "We don't knowingly collect personal data from anyone."}</p>
 <h2>Contact</h2><p>Questions: {mail}.</p>""")
 
+    terms_login = ""
+    if acc:
+        terms_login = """
+<h2>Player profile</h2><p>Logging in is optional. Use only your own Google account and a player name that does not insult or impersonate anyone. Scores and levels are for fun and have no money value. You can delete your profile at any time on the <a href="../profile/index.html">Profile page</a>.</p>"""
     text_page(ctx, "terms", "Terms & conditions", "Rules for using this website.", f"""
 <p class="muted">Last updated 2026-12-16.</p>
 <h2>Use of the site</h2><p>You may play the games for personal, non-commercial entertainment. Please don't copy, rehost, scrape or modify the games or website without written permission.</p>
 <h2>Ownership</h2><p>All games, code, artwork and text on this site are owned by {e(s['operator'])} unless stated otherwise on the <a href="../licensing/index.html">licensing page</a>.</p>
-<h2>Playing with other people</h2><p>Online rooms are private and opened with a code or invite link. Please choose a display name that doesn't insult or impersonate anyone, and don't try to cheat, overload or break into the multiplayer server.</p>
+<h2>Playing with other people</h2><p>Online rooms are private and opened with a code or invite link. Please choose a display name that doesn't insult or impersonate anyone, and don't try to cheat, overload or break into the multiplayer server.</p>{terms_login}
 <h2>Advertising and other websites</h2><p>This site is free to use and may show ads from Google AdSense. Ads and links can lead to websites we don't control, and those sites have their own terms. How ads use cookies is explained in our <a href="../privacy/index.html">Privacy policy</a>.</p>
-<h2>No warranty</h2><p>Games are provided “as is”. We work hard to keep them bug-free but can't guarantee uninterrupted availability. Locally saved progress can be lost if you clear your browser data.</p>
+<h2>No warranty</h2><p>Games are provided “as is”. We work hard to keep them bug-free but can't guarantee uninterrupted availability. Progress saved only on your device can be lost if you clear your browser data.</p>
 <h2>Limitation of liability</h2><p>To the extent permitted by law, we are not liable for indirect losses arising from use of the site.</p>
 <h2>Changes</h2><p>We may update these terms. The date above shows the latest version.</p>
 <h2>Contact</h2><p>{mail}</p>""")
@@ -680,14 +756,16 @@ def build_info_pages(ctx: Ctx) -> None:
 <p>Every game passes our rights gate before it is published. A game only appears on this site when its rights record is <strong>approved</strong> and lists an owner, a licence and the evidence that was checked. Every approval and change is written to an append-only audit log.</p>
 <div class="table-scroll"><table><thead><tr><th>Game</th><th>Owner</th><th>Origin</th><th>Licence</th><th>Third-party parts</th><th>Status</th></tr></thead>
 <tbody>{''.join(rows)}</tbody></table></div>
-<h2>Fonts &amp; libraries</h2><p>The site uses your device's system fonts and no third-party JavaScript libraries.</p>
+<h2>Fonts &amp; libraries</h2><p>The site uses your device's system fonts and no third-party JavaScript libraries{", apart from Google Firebase for the optional login" if acc else ""}.</p>
 <h2>Rights concerns</h2><p>If you believe something here infringes your rights, contact us ({mail}) with details. We review takedown requests promptly and can withdraw a game from the site within one build.</p>""")
 
     faqs = [
         ("Are the games free?", "Yes. Every game is free to play in your browser."),
-        ("Do I need to download or sign up?", "No. Games run directly in the browser. There are no accounts."),
+        ("Do I need to download or sign up?", ("No. Games run directly in the browser. Logging in is optional and only keeps your scores the same on every device."
+         if acc else "No. Games run directly in the browser. There are no accounts.")),
         ("Does it work on my phone?", "Yes. Every game supports touch controls and adapts to small screens. Use Fullscreen for the best experience."),
-        ("Where is my progress saved?", "In your browser's local storage on this device. Clearing site data, or switching device or browser, starts fresh."),
+        ("Where is my progress saved?", ("As a guest, in your browser on this device: clearing site data or switching device starts fresh. If you log in on the Profile page, your best scores, stars and levels follow you to every device. A half-finished game stays on the device you played it on."
+         if acc else "In your browser's local storage on this device. Clearing site data, or switching device or browser, starts fresh.")),
         ("Why don't you show play counts or ratings?", "We won't display numbers we can't verify. Sections like “Trending” are picked by our team and labelled that way."),
         ("A game won't load. What can I do?", "Press “Try again”, then reload the page. If it still fails, tell us your browser and device via the Contact page."),
         ("Can I put your games on my website?", "Not without permission. Contact us about licensing."),
@@ -801,6 +879,8 @@ def copy_assets(ctx: Ctx) -> None:
     dest = ctx.out / "assets"
     dest.mkdir(parents=True, exist_ok=True)
     for f in SITE_SRC.iterdir():
+        if f.name in ("account.js", "account-core.js", "cloud.js") and not account_config(ctx):
+            continue
         if f.is_file():
             shutil.copy2(f, dest / f.name)
     # site-data.js: search index + tracking config, as a script so it works on file:// too
@@ -811,7 +891,8 @@ def copy_assets(ctx: Ctx) -> None:
     trackers = [t for t in ctx.tracking.get("trackers", [])]
     (dest / "site-data.js").write_text(
         "window.GL_GAMES=" + json.dumps(index, ensure_ascii=False) + ";\n"
-        "window.GL_TRACKING=" + json.dumps(trackers, ensure_ascii=False) + ";\n", encoding="utf-8")
+        "window.GL_TRACKING=" + json.dumps(trackers, ensure_ascii=False) + ";\n"
+        + ("window.GL_ACCOUNT=" + json.dumps(account_config(ctx)) + ";\n" if account_config(ctx) else ""), encoding="utf-8")
 
 
 def copy_games(ctx: Ctx) -> None:
@@ -875,6 +956,20 @@ def build_redirects(ctx: Ctx) -> None:
                                                     target=e(target), target_js=json.dumps(target)), encoding="utf-8")
 
 
+def clean_links(ctx: Ctx) -> None:
+    """Site pages link to /games/chess/ instead of /games/chess/index.html: the same address as the canonical tag and
+    the sitemap, so search engines do not meet two addresses for one page. Game bundles (play/) are left alone."""
+    def repl(m: re.Match) -> str:
+        return f'{m.group(1)}="{m.group(2) or "./"}{m.group(3)}"'
+    for f in ctx.out.rglob("*.html"):
+        if f.relative_to(ctx.out).parts[0] == "play":
+            continue
+        html = f.read_text(encoding="utf-8")
+        new = re.sub(r'\b(href|action)="((?:[^":?#]*/)?)index\.html((?:[?#][^"]*)?)"', repl, html)
+        if new != html:
+            f.write_text(new, encoding="utf-8")
+
+
 def build_meta(ctx: Ctx) -> None:
     # <lastmod> = date of the newest entry in the public update log (data/changelog.json). Every site
     # update listed there regenerates all pages (shared nav/footer), so it is a real change date, not the build date.
@@ -896,12 +991,14 @@ def build_meta(ctx: Ctx) -> None:
 
 def build(out: Path, data_dir: Path = None, strict: bool = False, today: date | None = None,
           base_url: str | None = None, base_path: str | None = None, preview_pending: bool = False,
-          mp_server: str | None = None) -> Ctx:
+          mp_server: str | None = None, demo_login: bool = False) -> Ctx:
     if strict and preview_pending:
         raise SystemExit("--preview-pending cannot be combined with --strict: preview builds are never publishable.")
     ctx = Ctx(data_dir or ROOT / "data", out, today, preview_pending)
     for g in ctx.gate.pending:
         print(f"PREVIEW: including {g['slug']} although its rights record is pending")
+    if demo_login:  # local tests only: the tests replace Google with a stand-in, these values reach nobody
+        ctx.account = {"enabled": True, "firebase": {k: "demo" for k in ("apiKey", "authDomain", "projectId", "appId")}}
     if base_url:
         ctx.site["base_url"] = base_url.rstrip("/")
     if base_path:
@@ -932,6 +1029,7 @@ def build(out: Path, data_dir: Path = None, strict: bool = False, today: date | 
     build_categories(ctx)
     build_game_pages(ctx)
     build_search(ctx)
+    build_profile(ctx)
     build_info_pages(ctx)
     build_guides(ctx)
     build_404(ctx)
@@ -948,9 +1046,13 @@ def main(argv=None) -> int:
     ap.add_argument("--preview-pending", action="store_true",
                     help="LOCAL PREVIEW ONLY: also build games whose rights record is pending (adds a banner and noindex)")
     ap.add_argument("--mp-server", help="override site.json multiplayer.server_url (e.g. http://localhost:3001 for local testing)")
+    ap.add_argument("--demo-login", action="store_true", help="LOCAL TESTS ONLY: switch the login on with dummy Firebase values")
     args = ap.parse_args(argv)
+    if args.demo_login and not (args.base_url or "").startswith(("http://127.0.0.1", "http://localhost")):
+        raise SystemExit("--demo-login is for local tests: use it with --base-url http://127.0.0.1:PORT")
     ctx = build(args.out, strict=args.strict, base_url=args.base_url, base_path=args.base_path,
-                preview_pending=args.preview_pending, mp_server=args.mp_server)
+                preview_pending=args.preview_pending, mp_server=args.mp_server, demo_login=args.demo_login)
+    clean_links(ctx)
     print(f"Built {len(ctx.pages) + 1} pages and {len(ctx.games)} games into {args.out}")
     return 0
 

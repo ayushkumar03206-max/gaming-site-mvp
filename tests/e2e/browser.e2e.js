@@ -108,7 +108,7 @@ test('mobile menu opens and closes', async () => {
   await page.goto(BASE + 'index.html');
   assert.ok(await page.isHidden('#main-nav'));
   await page.tap('.menu-btn');
-  assert.ok(await page.isVisible('#main-nav a[href$="games/index.html"]'));
+  assert.ok(await page.isVisible('#main-nav a[href$="games/"]'));
   assert.strictEqual(await page.getAttribute('.menu-btn', 'aria-expanded'), 'true');
   await page.keyboard.press('Escape');
   assert.ok(await page.isHidden('#main-nav'), 'Escape should close the menu');

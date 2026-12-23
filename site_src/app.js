@@ -28,11 +28,11 @@
 
   // Card rendering for client-side lists (mirrors the server-side card)
   function card(g) {
-    var href = root + 'games/' + g.slug + '/index.html';
+    var href = root + 'games/' + g.slug + '/';
     var c = g.cats[0] || { slug: '', name: '' };
     var b = '<span class="badge badge-play">Playable now</span>' + (g.isNew ? '<span class="badge badge-new">New</span>' : '') + (g.saves ? '<span class="badge">Saves progress</span>' : '');
     return '<article class="card"><a class="card-thumb" href="' + href + '" tabindex="-1" aria-hidden="true"><img src="' + root + g.thumb + '" alt="" width="320" height="200" loading="lazy"></a>' +
-      '<div class="card-body"><div class="card-meta"><a class="chip" href="' + root + 'categories/' + c.slug + '/index.html">' + esc(c.name) + '</a></div>' +
+      '<div class="card-body"><div class="card-meta"><a class="chip" href="' + root + 'categories/' + c.slug + '/">' + esc(c.name) + '</a></div>' +
       '<h3><a href="' + href + '">' + esc(g.title) + '</a></h3><p>' + esc(g.desc) + '</p><div class="badges">' + b + '</div>' +
       '<a class="btn btn-primary btn-sm" href="' + href + '">Play now</a></div></article>';
   }
@@ -100,6 +100,7 @@
   window.GLRecordPlay = function (slug) {
     var p = plays(); var r = p[slug] || { n: 0, last: 0 }; r.n++; r.last = Date.now(); p[slug] = r;
     try { localStorage.setItem(PLAYS_KEY, JSON.stringify(p)); } catch (e) { /* ignore */ }
+    if (window.GLAccountChanged) window.GLAccountChanged();
   };
   var pop = document.querySelector('[data-popular]');
   if (pop) {

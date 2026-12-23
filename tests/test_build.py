@@ -62,6 +62,36 @@ class BuildTests(unittest.TestCase):
             for bad in ("plays</", "k plays", "ratingvalue", "aggregaterating", "reviewcount"):
                 self.assertNotIn(bad, text, f"{page} contains '{bad}'")
 
+    def test_login_is_absent_when_switched_off_and_honest_when_on(self):
+        out = self.tmp / "login"
+        for on in (False, True):
+            build_static_site.build(out, data_dir=ROOT / "data", mp_server="", demo_login=on) if on else None
+            base = out if on else self.out
+            acc = json.loads((ROOT / "data" / "account.json").read_text(encoding="utf-8"))
+            if not on and acc["enabled"]:
+                continue
+            home, privacy, faq = ((base / f).read_text(encoding="utf-8") for f in ("index.html", "privacy/index.html", "faq/index.html"))
+            self.assertEqual("assets/account.js" in home, on)
+            self.assertEqual((base / "profile" / "index.html").exists(), on)
+            self.assertEqual("Firebase" in privacy, on)
+            self.assertEqual("No accounts" in privacy, not on)
+            self.assertEqual("There are no accounts" in faq, not on)
+        prof = (out / "profile" / "index.html").read_text(encoding="utf-8")
+        self.assertIn('content="noindex', prof)
+        self.assertNotIn("adsbygoogle", prof)
+        self.assertNotIn("/profile/", (out / "sitemap.xml").read_text(encoding="utf-8"))
+
+    def test_clean_links_leave_games_alone(self):
+        import re
+        out = self.tmp / "clean"
+        ctx = build_static_site.build(out, data_dir=ROOT / "data", mp_server="")
+        build_static_site.clean_links(ctx)
+        home, game = (out / "index.html").read_text(encoding="utf-8"), (out / "games" / "chess" / "index.html").read_text(encoding="utf-8")
+        self.assertIsNone(re.search(r'href="[^":]*index\.html"', home))
+        self.assertIn('href="games/chess/"', home)
+        self.assertIn('data-src="../../play/chess/index.html"', game)
+        self.assertIn('href="../../"', game)
+
     def test_withheld_game_is_not_built(self):
         data = Path(tempfile.mkdtemp())
         try:

@@ -56,7 +56,8 @@
         "min": 1,
         "max": 2
       },
-      "multiplayer_model": "turn-based"
+      "multiplayer_model": "turn-based",
+      "search_title": "free online wall strategy game"
     },
     {
       "id": "gl-002",
@@ -106,7 +107,8 @@
         "min": 1,
         "max": 1
       },
-      "multiplayer_model": "score-competition"
+      "multiplayer_model": "score-competition",
+      "search_title": "free online dodge game"
     },
     {
       "id": "gl-003",
@@ -154,7 +156,8 @@
         "min": 1,
         "max": 1
       },
-      "multiplayer_model": "shared-challenge"
+      "multiplayer_model": "shared-challenge",
+      "search_title": "free online color puzzle game"
     },
     {
       "id": "gl-004",
@@ -204,7 +207,8 @@
       },
       "orientation": "portrait",
       "date_added": "2026-11-18",
-      "multiplayer_model": "competitive-real-time"
+      "multiplayer_model": "competitive-real-time",
+      "search_title": "free online traffic racing game"
     },
     {
       "id": "gl-005",
@@ -254,7 +258,8 @@
       },
       "orientation": "portrait",
       "date_added": "2026-11-18",
-      "multiplayer_model": "score-competition"
+      "multiplayer_model": "score-competition",
+      "search_title": "free online brick breaker game"
     },
     {
       "id": "gl-006",
@@ -303,7 +308,8 @@
       },
       "orientation": "landscape",
       "date_added": "2026-11-18",
-      "multiplayer_model": "score-competition"
+      "multiplayer_model": "score-competition",
+      "search_title": "free online fruit slicing game"
     },
     {
       "id": "gl-007",
@@ -355,7 +361,8 @@
       },
       "orientation": "portrait",
       "date_added": "2026-11-18",
-      "multiplayer_model": "cooperative"
+      "multiplayer_model": "cooperative",
+      "search_title": "free online space shooter game"
     },
     {
       "id": "gl-008",
@@ -405,7 +412,8 @@
       },
       "orientation": "square",
       "date_added": "2026-11-18",
-      "multiplayer_model": "turn-based"
+      "multiplayer_model": "turn-based",
+      "search_title": "free online memory match game"
     },
     {
       "id": "gl-009",
@@ -456,7 +464,8 @@
       },
       "orientation": "square",
       "date_added": "2026-11-18",
-      "multiplayer_model": "turn-based"
+      "multiplayer_model": "turn-based",
+      "search_title": "play tic tac toe online free"
     },
     {
       "id": "gl-010",
@@ -503,7 +512,8 @@
       },
       "orientation": "square",
       "date_added": "2026-11-18",
-      "multiplayer_model": "competitive-real-time"
+      "multiplayer_model": "competitive-real-time",
+      "search_title": "free online snake game"
     },
     {
       "id": "gl-011",
@@ -551,7 +561,8 @@
       },
       "orientation": "portrait",
       "date_added": "2026-11-18",
-      "multiplayer_model": "shared-challenge"
+      "multiplayer_model": "shared-challenge",
+      "search_title": "free online number merge puzzle"
     },
     {
       "id": "gl-012",
@@ -600,7 +611,8 @@
       },
       "orientation": "portrait",
       "date_added": "2026-11-18",
-      "multiplayer_model": "alternating-turns"
+      "multiplayer_model": "alternating-turns",
+      "search_title": "free online tower stacking game"
     },
     {
       "id": "gl-013",
@@ -650,7 +662,8 @@
       },
       "orientation": "portrait",
       "date_added": "2026-11-18",
-      "multiplayer_model": "score-competition"
+      "multiplayer_model": "score-competition",
+      "search_title": "free online bubble shooter game"
     },
     {
       "id": "gl-014",
@@ -700,7 +713,8 @@
       },
       "orientation": "portrait",
       "date_added": "2026-11-18",
-      "multiplayer_model": "shared-challenge"
+      "multiplayer_model": "shared-challenge",
+      "search_title": "free online car parking game"
     },
     {
       "id": "gl-015",
@@ -750,7 +764,8 @@
       },
       "orientation": "square",
       "date_added": "2026-11-18",
-      "multiplayer_model": "turn-based"
+      "multiplayer_model": "turn-based",
+      "search_title": "play chess online free"
     },
     {
       "id": "gl-016",
@@ -799,7 +814,8 @@
       },
       "orientation": "portrait",
       "date_added": "2026-12-22",
-      "multiplayer_model": "shared-challenge"
+      "multiplayer_model": "shared-challenge",
+      "search_title": "free online match 3 puzzle game"
     }
   ]
 }

@@ -1,0 +1,17 @@
+rules_version = '2';
+// Paste into Firebase console > Firestore Database > Rules, then Publish.
+// Every player can read, write and delete only their own profile. Everything else is closed.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /profiles/{uid} {
+      allow get, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['v', 'name', 'data', 'updated'])
+        && request.resource.data.keys().hasAll(['v', 'name', 'data', 'updated'])
+        && request.resource.data.v == 1
+        && request.resource.data.name is string && request.resource.data.name.size() <= 24
+        && request.resource.data.data is string && request.resource.data.data.size() <= 20000
+        && request.resource.data.updated == request.time;
+    }
+  }
+}
