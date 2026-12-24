@@ -1,5 +1,9 @@
 # Final readiness report
 
+## Live re-check - 2026-12-24
+
+**Verdict: still B. READY WITH IDENTIFIED RISKS.** Live site (main 31beb6c): 41/41 sitemap pages, ads.txt, robots.txt, 404 page and redirects correct; no site fault found. The games were not started on the live site today. Required and still open: the owner confirms the EEA/UK consent message (APPROVAL #5). Suggested submission: on or after 2026-12-29 (this replaces the 2026-12-23 date below, because of the 2026-12-22 deploys), deadline 2026-12-31. Approval is never guaranteed.
+
 ## Final live check - 2026-12-22
 
 **Verdict: B. READY WITH IDENTIFIED RISKS.** No site fault found. The one required open item is the owner's: confirm the EEA/UK consent message in AdSense (APPROVAL #5). Earliest suggested submission: 2026-12-23. Approval is never guaranteed.

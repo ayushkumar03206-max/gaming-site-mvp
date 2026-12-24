@@ -49,7 +49,9 @@ class Ctx:
         self.out = out
         self.preview = preview_pending
         self.site = load("site.json")
-        self.categories = load("categories.json")["categories"]
+        cat_data = load("categories.json")
+        self.categories = cat_data["categories"]
+        self.chooser = cat_data.get("chooser") or []
         self.cat_by_slug = {c["slug"]: c for c in self.categories}
         self.tracking = load("tracking.json")
         guides_path = DATA / "game_guides.json"
@@ -460,12 +462,37 @@ def build_all_games(ctx: Ctx) -> None:
     page(ctx, "games/index.html", "All games", f"Browse all {len(ctx.games)} original browser games on {ctx.site['name']}.", "games", body)
 
 
+GAME_REF = re.compile(r"\[\[([a-z0-9-]+)\]\]")
+
+
+def linked_text(ctx: Ctx, root: str, tag: str, text: str) -> str:
+    """One <p> or <li> of category text. [[slug]] becomes a link with the game's current title. Text that names a game
+    which is not published is left out."""
+    titles = {g["slug"]: g["title"] for g in ctx.games}
+    if any(s not in titles for s in GAME_REF.findall(text)):
+        return ""
+    return f"<{tag}>" + GAME_REF.sub(lambda m: f'<a href="{root}games/{m[1]}/index.html">{e(titles[m[1]])}</a>', e(text)) + f"</{tag}>"
+
+
+def chooser_html(ctx: Ctx, root: str) -> str:
+    """Help with picking a game, shown on /categories/ (data/categories.json "chooser")."""
+    out = []
+    for b in ctx.chooser:
+        if "ul" in b:
+            items = "".join(linked_text(ctx, root, "li", t) for t in b["ul"])
+            out.append(f"<ul>{items}</ul>" if items else "")
+        else:
+            out.append(f"<h2>{e(b['h'])}</h2>" if "h" in b else linked_text(ctx, root, "p", b["p"]))
+    return f'<section class="section tight"><div class="wrap prose">{"".join(out)}</div></section>' if out else ""
+
+
 def build_categories(ctx: Ctx) -> None:
     root = "../"
     body = f"""<div class="wrap page-head">{breadcrumb(root, [("Categories", None)])}
 <h1>Categories</h1><p class="lead">Pick a mood.</p>
 <p>Every game sits in one or more categories, so a game like Wayblocker appears under both Strategy and Puzzle. Each category page explains what its games have in common and which one to try first.</p></div>
-<section class="section tight"><div class="wrap">{cat_tiles(ctx, root)}</div></section>"""
+<section class="section tight"><div class="wrap">{cat_tiles(ctx, root)}</div></section>
+{chooser_html(ctx, root)}"""
     page(ctx, "categories/index.html", "Game categories", "Browse games by category: strategy, puzzle, arcade and more.", "categories", body)
     for c in ctx.categories:
         games = ctx.games_in(c["slug"])
@@ -478,7 +505,7 @@ def build_categories(ctx: Ctx) -> None:
         guide = c.get("guide") or []
         if guide:
             body += ('<section class="section tight"><div class="wrap prose"><h2>About these games</h2>'
-                     + "".join(f"<p>{e(t)}</p>" for t in guide) + "</div></section>")
+                     + "".join(linked_text(ctx, r2, "p", t) for t in guide) + "</div></section>")
         # A category with one game and no guide adds nothing a game page doesn't: keep it out of search.
         page(ctx, f"categories/{c['slug']}/index.html", f"{c['name']} games", c["description"], "categories", body,
              noindex=len(games) < 2 and not guide)
@@ -589,7 +616,7 @@ def build_search(ctx: Ctx) -> None:
 </form></div>
 <section class="section tight"><div class="wrap">
 <p class="muted" data-search-count role="status" aria-live="polite"></p>
-<div class="grid" data-search-results></div>
+<h2 class="sr">Results</h2><div class="grid" data-search-results></div>
 </div></section>"""
     page(ctx, "search/index.html", "Search", "Search all games by name, category or tag.", "", body, noindex=True)
 

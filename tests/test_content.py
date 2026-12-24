@@ -1,11 +1,18 @@
 """Content checks for game pages: every published game has its own guide and 'How it works' section,
 and the text is not copied between games."""
 import json
+import re
+import shutil
+import sys
+import tempfile
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import build_static_site  # noqa: E402
 
 
 def load(name):
@@ -33,6 +40,29 @@ class ContentTests(unittest.TestCase):
             for p in paras:
                 self.assertNotIn(p, seen, f"{slug} repeats text from {seen.get(p)}")
                 seen[p] = slug
+
+    def test_game_links_in_category_text_name_real_games(self):
+        data = load("categories.json")
+        slugs = {g["slug"] for g in self.games}
+        found = re.findall(r"\[\[(.*?)\]\]", json.dumps(data))
+        self.assertTrue(found)
+        for ref in found:
+            self.assertIn(ref, slugs)
+
+    def test_categories_page_helps_to_choose(self):
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            ctx = build_static_site.build(tmp / "dist", data_dir=DATA, mp_server="")
+            page = (tmp / "dist" / "categories" / "index.html").read_text(encoding="utf-8")
+            two = (tmp / "dist" / "categories" / "multiplayer" / "index.html").read_text(encoding="utf-8")
+        finally:
+            shutil.rmtree(tmp)
+        main = re.search(r"<main.*?</main>", page, re.S)[0]
+        self.assertGreaterEqual(len(re.sub(r"<[^>]+>", " ", main).split()), 250)
+        self.assertNotIn("[[", page + two)
+        chess = next(g["title"] for g in ctx.games if g["slug"] == "chess")
+        self.assertIn(f'<a href="../games/chess/index.html">{chess}</a>', page)
+        self.assertIn('href="../../games/tower-builder/index.html"', two)
 
 
 if __name__ == "__main__":

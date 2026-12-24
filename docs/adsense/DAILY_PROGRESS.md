@@ -148,3 +148,19 @@ Tests: 44 Python OK, 127/127 JS, build OK, `check_site: OK (49 pages)`, ads.txt 
 Not done: real phone, Firefox/Safari, official PageSpeed score.
 Waiting on owner: approval #13 (deploy now or after the submission), #5 EEA/UK consent message (required), #4 domain email.
 Next: final re-check on or after 2026-12-29, then submission by the owner if #5 is confirmed (deadline 2026-12-31).
+
+## 2026-12-23 (evening, commit 67bb6d1; entry added 2026-12-24 because the commit had none)
+Done, on the branch, not live: optional Google login with a player profile, switched OFF in data/account.json; search-friendly page titles for the 16 games; site links now use one address per page (/games/chess/ instead of /games/chess/index.html), the same as the canonical tag and the sitemap.
+
+## 2026-12-24 (scheduled run)
+Done:
+- Live check (main = 31beb6c): 41/41 sitemap pages 200 with the AdSense tag, one h1, correct canonical, no noindex, no duplicate titles or descriptions; ads.txt, robots.txt, 404 page and http/www redirects correct.
+- Reviewed 67bb6d1. With login off, the build contains no login page, no login script and no Firebase code. Login browser tests 6/6 with a stand-in for Google; a real Google login has not been tested.
+- Categories page (the shortest indexed page): 86 -> 384 words. New "Not sure where to start?" section that suggests games by time, players and mood, with links. Facts checked in the game code.
+- Two Player page: 243 -> 329 words. It left out the same-device modes of Vibe Tower, Bay Boss and Noodle Snek.
+- Search page: results no longer skip a heading level (bug #15). Updates entry added. 2 new tests.
+- No game code, AdSense code or ads.txt change.
+Tests: 48 Python OK, 135/135 JS, build OK, `check_site: OK (49 pages)`. Browser, local build: 24 pages at 360 and 1280 px with no overflow and 0 page errors; browser.e2e.js selected tests 12/13, including all games loading on 3 screen sizes and every internal link. The failed one needs a server that serves 404.html (the live 404 is correct). Other e2e files not run (no game code changed).
+Not done: real phone, Firefox/Safari, official PageSpeed score, starting each game on the live site today.
+Waiting on owner: approval #13 (now covers more, see APPROVAL_REQUESTS), #5 EEA/UK consent message (required), #4 domain email.
+Next: final re-check on or after 2026-12-29, then submission by the owner if #5 is confirmed (deadline 2026-12-31).

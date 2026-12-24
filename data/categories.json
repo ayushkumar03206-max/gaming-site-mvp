@@ -110,7 +110,46 @@
       "guide": [
         "These games can be played with other people, either taking turns on one device or, for some, in online rooms with an invite link.",
         "Checkmate Club, Tic Tac Glow and Wayblocker support online rooms as well as local two-player games. Flip Twins supports 2 to 4 players on the same device, which works well on a tablet passed around a table.",
+        "Three games from other categories have a mode for friends as well. In [[tower-builder]] everyone adds blocks to one shared tower, and the player who misses it loses. In [[car-parking]] each player parks on the same level and the fastest clean park wins. [[snake-arena]] puts two snakes in one arena: on a keyboard one player steers with W, A, S and D and the other with the arrow keys, and on a touch screen each player gets a pad in a bottom corner.",
         "No account is needed: create a room, share the invite, and play. Online play depends on our multiplayer server, which may take a short moment to wake up."
+      ]
+    }
+  ],
+  "chooser": [
+    {
+      "h": "Not sure where to start?"
+    },
+    {
+      "p": "The categories tell you what a game asks of you. If you would rather pick by the time you have, the people around you or how calm you want it to be, use these shortcuts instead."
+    },
+    {
+      "h": "By the time you have"
+    },
+    {
+      "ul": [
+        "About a minute: a round of [[fruit-slice]] never runs longer than 60 seconds, and a round of [[tic-tac-toe]] is over after nine marks at most.",
+        "A coffee break: the Easy board in [[memory-match]] hides only six pairs, and every level of [[car-parking]] has a par time of 30 seconds or less.",
+        "A longer sitting: [[chess]] and the 9 × 9 board in [[wayblocker]] leave room for a real plan. [[tile-fusion]] keeps your unfinished board on the device, so you can close the page and carry on later."
+      ]
+    },
+    {
+      "h": "By who is playing"
+    },
+    {
+      "ul": [
+        "You against the computer: [[chess]] and [[tic-tac-toe]] have three opponent levels each, and [[wayblocker]] has four.",
+        "Two people in different places: the same three games open private online rooms, which your friend joins with a code or an invite link.",
+        "Several people around one device: two to four players can take turns in [[memory-match]], [[tower-builder]] and [[car-parking]]. In [[snake-arena]], two snakes share the arena at the same time."
+      ]
+    },
+    {
+      "h": "By mood"
+    },
+    {
+      "ul": [
+        "Calm: [[chroma-shift]] and [[gummy-grid]] limit your moves, never your thinking time.",
+        "Tense: in [[rush-arena]] a single hit ends the run, and in [[highway-rush]] the traffic keeps getting faster until it reaches its top speed.",
+        "Stubborn: [[car-parking]], [[chroma-shift]] and [[gummy-grid]] give up to three stars per level and remember your best result, so there is a reason to go back to a level you have already beaten."
       ]
     }
   ]
