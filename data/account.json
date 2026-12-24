@@ -1,5 +1,10 @@
 {
   "_comment": "Optional player login (Google, through the owner's Firebase project). While enabled is false the site has no login, no Profile page and loads nothing from Firebase. The firebase values are public identifiers, not secrets: access is controlled by firebase/firestore.rules.",
-  "enabled": false,
-  "firebase": { "apiKey": "", "authDomain": "", "projectId": "", "appId": "" }
+  "enabled": true,
+  "firebase": {
+    "apiKey": "AIzaSyBviUEjRKwS2H8x4zLCGPQf0Fcm7reF-kc",
+    "authDomain": "gridlight-arcade.firebaseapp.com",
+    "projectId": "gridlight-arcade",
+    "appId": "1:83058254751:web:958814d62e43a7e80693aa"
+  }
 }
