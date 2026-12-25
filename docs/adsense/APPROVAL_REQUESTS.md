@@ -44,5 +44,5 @@ Timing: this changes titles and links on every page, so it is more than the smal
 ## #14 Bigger games, search titles, one address per page, optional login (switched off) — APPROVED & DEPLOYED 2026-12-25
 Owner approved in chat to put everything live with the login kept off. main = 121fefc. Live check: 42/42 pages with the AdSense tag, ads.txt unchanged, 16/16 games fill a phone screen, no links to index.html, 404 page OK, no trace of the login.
 
-## #15 Switch on the optional Google login — PENDING
+## #15 Switch on the optional Google login — POSTPONED by the owner 2026-12-25 (do not ask again; keep it off)
 Needs the owner's real login test on the practice site first, then a separate yes. To switch on: data/account.json enabled = true.
