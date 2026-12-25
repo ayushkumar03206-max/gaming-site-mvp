@@ -34,9 +34,15 @@ AdSense → Privacy & messaging → European regulations message. The Privacy pa
 
 ## #12 Add Gummy Grid and rename 13 games — APPROVED & DEPLOYED 2026-12-22 (owner asked in chat for the new game and new names to be put live; 31beb6c; live check: 41/41 pages with the AdSense tag, ads.txt unchanged, 16/16 games start at phone size)
 
-## #13 Deploy the Gummy Grid strategy guide and the corrected jelly tip — PENDING (2026-12-23)
+## #13 Deploy the Gummy Grid strategy guide and the corrected jelly tip — APPROVED & DEPLOYED 2026-12-25 (121fefc, see below)
 Changes: one new guide page, one corrected tip, one Updates entry. No game code, AdSense code or ads.txt change. Risk: low; can be reverted. It is a small text change, so it can go live now without moving the suggested submission date (on or after 2026-12-29); the new page itself may not be crawled by then.
 
-### #13 now covers more (2026-12-24) — PENDING
+### #13 now covers more (2026-12-24) — APPROVED & DEPLOYED 2026-12-25
 Deploying the branch would also put live: new page titles for the 16 games, one address per page in all site links, the longer Categories and Two Player pages, and a search page heading fix. The Google login code is in the repository but switched off: nothing of it is in the built site. Turning it on needs its own approval.
 Timing: this changes titles and links on every page, so it is more than the small text change described on 2026-12-23. Recommended: deploy on 2026-12-24, so Google has up to 7 days before the 2026-12-31 deadline; otherwise wait until after the AdSense submission. Risk: low; can be reverted. Google may not have recrawled everything by the submission date.
+
+## #14 Bigger games, search titles, one address per page, optional login (switched off) — APPROVED & DEPLOYED 2026-12-25
+Owner approved in chat to put everything live with the login kept off. main = 121fefc. Live check: 42/42 pages with the AdSense tag, ads.txt unchanged, 16/16 games fill a phone screen, no links to index.html, 404 page OK, no trace of the login.
+
+## #15 Switch on the optional Google login — PENDING
+Needs the owner's real login test on the practice site first, then a separate yes. To switch on: data/account.json enabled = true.
