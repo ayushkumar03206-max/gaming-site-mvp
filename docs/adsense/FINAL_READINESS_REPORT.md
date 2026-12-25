@@ -4,7 +4,7 @@
 
 **Verdict: B. READY WITH IDENTIFIED RISKS.** No blocking site fault found. Approval is never guaranteed.
 
-Checked on the live site: 42/42 sitemap pages (status, canonical, one h1, AdSense tag, structured data, no placeholder text, no phone number); 85 internal links and files, none broken; every page at 360 px and 1366 px without sideways scrolling, missing pictures or script errors (home page at 1366 px did not load in this run: not checked); 16/16 games open at phone size and start at computer size (Tic Tac Glow on a second try, its first page load timed out); 6/6 online tests (Tic Tac Glow, Checkmate Club, Wayblocker); http and www redirects, 404 page, robots.txt, ads.txt, certificate (to 2027-02-17); private files not served; no secrets found in the repository. Ads were blocked in all browser checks, so ad display and the consent message were not seen.
+Checked on the live site: 42/42 sitemap pages (status, canonical, one h1, AdSense tag, structured data, no placeholder text, no phone number); 85 internal links and files, none broken; every page at 360 px and 1366 px without sideways scrolling, missing pictures or script errors (home page at 1366 px on a second try); 16/16 games open at phone size and start at computer size (Tic Tac Glow on a second try, its first page load timed out); 6/6 online tests (Tic Tac Glow, Checkmate Club, Wayblocker); http and www redirects, 404 page, robots.txt, ads.txt, certificate (to 2027-02-17); private files not served; no secrets found in the repository. Ads were blocked in all browser checks, so ad display and the consent message were not seen.
 
 Found and fixed on the development branch, NOT live (APPROVAL #16):
 - Noodle Snek page said 20x20 arena; the game is 16x16 since the bigger-games release.
