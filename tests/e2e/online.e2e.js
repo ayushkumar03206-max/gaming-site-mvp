@@ -51,7 +51,8 @@ async function person(kind, url) {
   await page.goto(url || BASE + 'games/tic-tac-toe/index.html');
   await page.click('[data-play]');
   const frame = await (await page.waitForSelector('[data-player] iframe')).contentFrame();
-  await frame.waitForFunction(() => !!window.GLDebug);
+  // asked from the page: a wait inside the frame is lost when the iframe navigates to the game
+  await page.waitForFunction(() => { const w = document.querySelector('[data-player] iframe').contentWindow; return !!(w && w.GLDebug); });
   return { ctx, page, frame, problems };
 }
 const st = f => f.evaluate(() => GLDebug.state());
@@ -143,7 +144,8 @@ test('online: without a reachable server the online button is never usable and e
   await page.goto(BASE + 'games/tic-tac-toe/index.html');
   await page.click('[data-play]');
   const frame = await (await page.waitForSelector('[data-player] iframe')).contentFrame();
-  await frame.waitForFunction(() => !!window.GLDebug);
+  // asked from the page: a wait inside the frame is lost when the iframe navigates to the game
+  await page.waitForFunction(() => { const w = document.querySelector('[data-player] iframe').contentWindow; return !!(w && w.GLDebug); });
   // while it may still be waking: either hidden or disabled, never clickable
   for (let i = 0; i < 6; i++) {
     assert.ok(await frame.evaluate(() => { const b = document.getElementById('onlineBtn'); return b.hidden || b.disabled; }));

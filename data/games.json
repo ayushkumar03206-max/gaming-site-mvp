@@ -498,7 +498,7 @@
         "high score"
       ],
       "short_description": "Steer the snake, eat to grow and survive as it speeds up inside a walled arena.",
-      "description": "Noodle Snek is a take on the classic snake game. Guide your snake around a 20×20 walled arena, eat food to grow longer and pick up gold bonus food before it vanishes. The snake speeds up every four meals, so the arena gets crowded fast. Choose relaxed, classic or fast speed; each keeps its own best score.",
+      "description": "Noodle Snek is a take on the classic snake game. Guide your snake around a 16×16 walled arena, eat food to grow longer and pick up gold bonus food before it vanishes. The snake speeds up every four meals, so the arena gets crowded fast. Choose relaxed, classic or fast speed; each keeps its own best score.",
       "instructions": [
         "The snake moves on its own. Change its direction to reach the red food.",
         "Each meal is worth 10 points and makes the snake one segment longer.",

@@ -132,7 +132,7 @@ def inline_css() -> str:
 def head(ctx: Ctx, root: str, title: str, desc: str, rel_path: str, extra_head: str = "", og_image: str | None = None,
          ads_ok: bool = True) -> str:
     site = ctx.site
-    full_title = title if title == site["name"] else f"{title} | {site['name']}"
+    full_title = title if site["name"] in title else f"{title} | {site['name']}"
     canonical = ctx.url(rel_path)
     og = f'<meta property="og:image" content="{e(ctx.url(og_image or "assets/og-image.png"))}">'
     ads = ""
@@ -443,7 +443,7 @@ def build_home(ctx: Ctx) -> None:
     ld = {"@context": "https://schema.org", "@type": "WebSite", "name": ctx.site["name"], "url": ctx.url("index.html"),
           "potentialAction": {"@type": "SearchAction", "target": ctx.url("search/index.html") + "?q={search_term_string}",
                               "query-input": "required name=search_term_string"}}
-    page(ctx, "index.html", ctx.site["name"], ctx.site["tagline"] + " Strategy, arcade and puzzle games that run on any device.",
+    page(ctx, "index.html", ctx.site["name"] + ": free online browser games", ctx.site["tagline"] + " Strategy, arcade and puzzle games that run on any device.",
          "home", body, extra_head=f'<script type="application/ld+json">{json.dumps(ld)}</script>')
 
 
@@ -459,7 +459,7 @@ def build_all_games(ctx: Ctx) -> None:
 <div class="chips" role="toolbar" aria-label="Filter by category">{chips}</div></div>
 <section class="section tight"><div class="wrap"><h2 class="sr">Game list</h2><div class="grid" data-filter-grid>{cards}</div>
 <p class="muted" data-filter-empty hidden>No games in this category yet.</p></div></section>"""
-    page(ctx, "games/index.html", "All games", f"Browse all {len(ctx.games)} original browser games on {ctx.site['name']}.", "games", body)
+    page(ctx, "games/index.html", "All games", f"Browse all {len(ctx.games)} original browser games on {ctx.site['name']}: puzzle, arcade, action, board and more. Free, with no download or sign-up.", "games", body)
 
 
 GAME_REF = re.compile(r"\[\[([a-z0-9-]+)\]\]")
@@ -507,8 +507,15 @@ def build_categories(ctx: Ctx) -> None:
             body += ('<section class="section tight"><div class="wrap prose"><h2>About these games</h2>'
                      + "".join(linked_text(ctx, r2, "p", t) for t in guide) + "</div></section>")
         # A category with one game and no guide adds nothing a game page doesn't: keep it out of search.
-        page(ctx, f"categories/{c['slug']}/index.html", f"{c['name']} games", c["description"], "categories", body,
+        page(ctx, f"categories/{c['slug']}/index.html", f"{c['name']} games", category_meta(c, games), "categories", body,
              noindex=len(games) < 2 and not guide)
+
+
+def category_meta(c, games) -> str:
+    """Search description of a category page: its own line plus the first games in it."""
+    names = [g["title"] for g in games[:3]]
+    text = " and ".join([", ".join(names[:-1]), names[-1]]) if len(names) > 1 else "".join(names)
+    return f"{c['description']} Play {text} free in your browser."
 
 
 def related_for(ctx: Ctx, g, limit=4):
@@ -672,8 +679,8 @@ def build_info_pages(ctx: Ctx) -> None:
     s = ctx.site
     mail = contact_html(s)
     acc = bool(account_config(ctx))
-    updated = "2026-12-23" if acc else "2026-11-17"
-    text_page(ctx, "about", "About us", f"Who runs {s['name']} and how we build games.", f"""
+    updated = "2026-12-25"
+    text_page(ctx, "about", "About us", f"Who runs {s['name']}, how we design, code and test our original browser games, and what we promise players.", f"""
 <p class="lead">{e(s['name'])} is an independent home for original browser games.</p>
 <p>We design and code every game ourselves using open web technology (HTML5, CSS and JavaScript), so games start instantly and work on phones, tablets and computers without installs or plug-ins.</p>
 <h2>Who runs this site</h2>
@@ -696,7 +703,7 @@ def build_info_pages(ctx: Ctx) -> None:
 <p>Found a bug or have an idea for a game? <a href="../contact/index.html">Tell us</a>.</p>""", "about")
     build_updates(ctx)
 
-    text_page(ctx, "contact", "Contact us", f"How to reach the {s['name']} team.", f"""
+    text_page(ctx, "contact", "Contact us", f"How to reach {s['name']} about bugs, rights requests, privacy or partnerships, and what to include for a quick answer.", f"""
 <p>We read every message. For the fastest reply, choose the topic that fits:</p>
 <ul><li><strong>Bug reports:</strong> tell us the game, your device and browser, and what happened.</li>
 <li><strong>Rights or takedown requests:</strong> include the work concerned, proof of ownership, and the page URL. We act on these first.</li>
@@ -746,13 +753,14 @@ def build_info_pages(ctx: Ctx) -> None:
 <li>Learn <a href="https://policies.google.com/technologies/partner-sites" rel="noopener">how Google uses information from sites that use its services</a>.</li>
 <li>Visitors in the European Economic Area, the UK and Switzerland are asked for consent through Google's consent message before personalised ads are shown.</li></ul>
 """
-    text_page(ctx, "privacy", "Privacy policy", "What data this site stores and why.", f"""
+    text_page(ctx, "privacy", "Privacy policy", f"What {s['name']} stores on your device, how Google ads use cookies, what online play sends, and the choices you have.", f"""
 <p class="muted">Last updated {updated}.</p>
 <h2>Summary</h2><p>{"Login is optional. If you play as a guest, your game progress stays in your own browser. If you log in, it is also saved in your player profile." if acc else "No accounts. Game progress stays in your own browser."} {"The site is free because it shows ads from Google." if adsense_client(ctx) else "No advertising trackers."}</p>
 <h2>Data stored on your device</h2>
 <p>We use your browser's <code>localStorage</code> for strictly functional purposes:</p>
 <ul><li>Game progress and high scores (for example unlocked levels and best scores).</li>
 <li>A list of games you've played recently and how often, used {"for the “Popular with you” section and, if you log in, for your player level. For guests it never leaves the device." if acc else "only for the “Popular with you” section. It never leaves your device."}</li>
+<li>An optional name for your shared game videos, if you add one. Replays of your last game are made in your browser and are gone when you close or reload the page. A video leaves your device only if you choose to post it.</li>
 <li>Your privacy choices.</li></ul>
 <p>You can clear this at any time by clearing site data in your browser.</p>
 <h2>Optional analytics</h2>
@@ -765,7 +773,7 @@ def build_info_pages(ctx: Ctx) -> None:
     if acc:
         terms_login = """
 <h2>Player profile</h2><p>Logging in is optional. Use only your own Google account and a player name that does not insult or impersonate anyone. Scores and levels are for fun and have no money value. You can delete your profile at any time on the <a href="../profile/index.html">Profile page</a>.</p>"""
-    text_page(ctx, "terms", "Terms & conditions", "Rules for using this website.", f"""
+    text_page(ctx, "terms", "Terms & conditions", f"The rules for playing games on {s['name']}: allowed use, ownership, online rooms, advertising and liability.", f"""
 <p class="muted">Last updated 2026-12-16.</p>
 <h2>Use of the site</h2><p>You may play the games for personal, non-commercial entertainment. Please don't copy, rehost, scrape or modify the games or website without written permission.</p>
 <h2>Ownership</h2><p>All games, code, artwork and text on this site are owned by {e(s['operator'])} unless stated otherwise on the <a href="../licensing/index.html">licensing page</a>.</p>
@@ -784,7 +792,7 @@ def build_info_pages(ctx: Ctx) -> None:
         rows.append(f"""<tr id="{e(g['rights_id'])}"><th scope="row"><a href="../games/{g['slug']}/index.html">{e(g['title'])}</a></th>
 <td>{e(r.get('owner', ''))}</td><td>{e(r.get('origin', ''))}</td><td>{e(r.get('license', ''))}</td><td>{e(tp_txt)}</td>
 <td><span class="badge badge-play">{e(r.get('status', ''))}</span><br><span class="muted small">{e((r.get('reviewed_at') or '')[:10])}</span></td></tr>""")
-    text_page(ctx, "licensing", "Game licensing", "Rights and licence status of every game on the site.", f"""
+    text_page(ctx, "licensing", "Game licensing", f"Who owns each game on {s['name']}, its licence and rights status, and how to report a rights concern.", f"""
 <p>Every game passes our rights gate before it is published. A game only appears on this site when its rights record is <strong>approved</strong> and lists an owner, a licence and the evidence that was checked. Every approval and change is written to an append-only audit log.</p>
 <div class="table-scroll"><table><thead><tr><th>Game</th><th>Owner</th><th>Origin</th><th>Licence</th><th>Third-party parts</th><th>Status</th></tr></thead>
 <tbody>{''.join(rows)}</tbody></table></div>
