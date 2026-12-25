@@ -20,7 +20,9 @@
   var poster = el.querySelector('.player-poster');
   var loading = el.querySelector('[data-state="loading"]'), error = el.querySelector('[data-state="error"]');
   var notice = el.querySelector('[data-notice]');
-  var exitFs = el.querySelector('[data-exit-fs]');
+  var exitFs = el.querySelector('[data-exit-fs]'), bar = el.querySelector('[data-play-bar]'), barFs = el.querySelector('[data-bar-fs]');
+  /** Phones (upright or sideways): the game takes the whole screen as soon as Play is pressed. */
+  function isPhone() { return !!window.matchMedia && window.matchMedia('(max-width: 640px), (max-height: 500px) and (pointer: coarse)').matches; }
   var restartBtn = document.querySelector('[data-restart]'), fsBtn = document.querySelector('[data-fullscreen]');
   var shareBtn = document.querySelector('[data-share]'), shareMsg = document.querySelector('[data-share-msg]');
   var frame = null, timer = null, graceTimer = null, ready = false;
@@ -45,6 +47,7 @@
     clearTimers();
     if (frame) frame.remove();
     ready = false;
+    el.classList.add('is-on'); document.documentElement.classList.add('is-playing'); // full-height game box, header no longer sticky
     show('loading');
     if (restartBtn) restartBtn.disabled = true;
     frame = document.createElement('iframe');
@@ -59,20 +62,19 @@
     });
     frame.src = src;
     el.appendChild(frame);
-    revealPlayer();
+    if (isPhone()) setPseudo(true); else revealPlayer();
     timer = setTimeout(function () { if (!ready) fail('The game is taking too long to load. Check your connection and try again.'); }, TIMEOUT);
     if (window.GLRecordPlay) window.GLRecordPlay(slug);
   }
   // preventScroll: focusing the frame must not make the browser scroll the page by itself. That jump ignored the
   // sticky site header, which then covered the top of the game (score, Pause button): RUSH ARENA audit BUG-01.
   function focusGame() { try { if (frame) { frame.focus({ preventScroll: true }); frame.contentWindow.focus(); } } catch (e) { /* ignore */ } }
-  /** If the game box is not fully visible, scroll once so it sits just below the sticky header. */
+  /** If the game box is not fully visible, scroll once so it fills the window (the header scrolls away while playing). */
   function revealPlayer() {
-    var hdr = document.querySelector('.site-header'), top = hdr ? hdr.getBoundingClientRect().bottom : 0;
     var r = el.getBoundingClientRect();
-    if (r.top >= top + 4 && r.bottom <= window.innerHeight) return;            // already fully in view: don't move anything
+    if (r.top >= 0 && r.bottom <= window.innerHeight) return;            // already fully in view: don't move anything
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    window.scrollBy({ top: r.top - top - 12, behavior: reduce ? 'auto' : 'smooth' });
+    window.scrollBy({ top: r.top - 8, behavior: reduce ? 'auto' : 'smooth' });
   }
   function onReady() {
     ready = true; clearTimers(); show('none');
@@ -106,21 +108,29 @@
 
   // Fullscreen: real Fullscreen API where available; otherwise (e.g. iPhone Safari) a CSS "pseudo fullscreen".
   function inFs() { return !!(document.fullscreenElement || document.webkitFullscreenElement) || el.classList.contains('is-pseudo-fs'); }
+  var pushed = false; // the phone's Back button closes the game view instead of leaving the page
   function setPseudo(on) {
+    if (on === el.classList.contains('is-pseudo-fs')) return;
     el.classList.toggle('is-pseudo-fs', on);
     document.documentElement.classList.toggle('no-scroll', on);
-    if (exitFs) exitFs.hidden = !on;
+    if (bar) bar.hidden = !on;
+    if (on && !pushed) { try { history.pushState({ glPlay: 1 }, ''); pushed = true; } catch (e) { /* ignore */ } }
+    else if (!on && pushed) { pushed = false; history.back(); }
     syncFsBtn();
     focusGame();
   }
+  window.addEventListener('popstate', function () { if (pushed) { pushed = false; setPseudo(false); } });
   function syncFsBtn() { if (fsBtn) fsBtn.setAttribute('aria-pressed', String(inFs())); }
+  function realFs() { return document.fullscreenElement || document.webkitFullscreenElement; }
+  function leaveReal() { var ex = document.exitFullscreen || document.webkitExitFullscreen; if (ex) try { var p = ex.call(document); if (p && p.catch) p.catch(function () {}); } catch (e) { /* ignore */ } }
   function exitFullscreen() {
+    if (el.classList.contains('is-pseudo-fs') && realFs()) leaveReal();
     if (el.classList.contains('is-pseudo-fs')) { setPseudo(false); return; }
-    var ex = document.exitFullscreen || document.webkitExitFullscreen;
-    if (ex) { try { var p = ex.call(document); if (p && p.catch) p.catch(function () {}); } catch (e) { /* ignore */ } }
+    leaveReal();
   }
   function enterFullscreen() {
     if (!frame) start();
+    if (isPhone()) { setPseudo(true); return; }
     var req = el.requestFullscreen || el.webkitRequestFullscreen;
     if (!req) { setPseudo(true); return; }
     try {
@@ -131,10 +141,18 @@
   }
   if (fsBtn) fsBtn.addEventListener('click', function () { if (inFs()) exitFullscreen(); else enterFullscreen(); });
   if (exitFs) exitFs.addEventListener('click', exitFullscreen);
+  var barRestart = el.querySelector('[data-bar-restart]'); if (barRestart) barRestart.addEventListener('click', restart);
+  if (barFs) { // hides the browser's own bars too, where the browser allows it
+    var canFs = el.requestFullscreen || el.webkitRequestFullscreen; barFs.hidden = !canFs;
+    barFs.addEventListener('click', function () {
+      if (realFs()) leaveReal(); else try { var p = canFs.call(el); if (p && p.catch) p.catch(function () {}); } catch (e) { /* ignore */ }
+      focusGame();
+    });
+  }
   // leaving fullscreen (button or Esc) hands the keyboard back to the game, so arrow keys don't scroll the page
   document.addEventListener('fullscreenchange', function () { syncFsBtn(); focusGame(); });
   document.addEventListener('webkitfullscreenchange', function () { syncFsBtn(); focusGame(); });
-  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && el.classList.contains('is-pseudo-fs')) setPseudo(false); });
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !realFs() && el.classList.contains('is-pseudo-fs')) setPseudo(false); });
 
   if (shareBtn) shareBtn.addEventListener('click', function () {
     var url = location.href.split('#')[0];

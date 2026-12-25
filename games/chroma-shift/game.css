@@ -1,4 +1,5 @@
 * { box-sizing: border-box; }
+html { font-size: clamp(16px, min(10px + 1.8vmin, 4px + 2.3vh), 22px); } /* text, buttons and menus grow with the game box */
 html, body { margin: 0; height: 100%; }
 body { background: radial-gradient(circle at 50% -10%, #2a1c5a, #0c0b1d 65%); color: #f1efff; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow: hidden; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
 button { font: inherit; color: inherit; cursor: pointer; }
@@ -6,7 +7,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .app { height: 100%; display: grid; }
 .screen { grid-area: 1 / 1; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 12px; padding: 12px; min-height: 0; overflow-y: auto; }
 .screen[hidden], .overlay[hidden] { display: none; }
-.panel { width: min(420px, 100%); background: rgba(24, 20, 56, .92); border: 1px solid #3a3172; border-radius: 22px; padding: 22px 18px; display: grid; gap: 12px; text-align: center; box-shadow: 0 20px 60px rgba(0, 0, 0, .5); }
+.panel { width: min(26.25rem, 100%); background: rgba(24, 20, 56, .92); border: 1px solid #3a3172; border-radius: 22px; padding: 22px 18px; display: grid; gap: 12px; text-align: center; box-shadow: 0 20px 60px rgba(0, 0, 0, .5); }
 .logo { margin: 0; font-size: clamp(2rem, 10vw, 2.7rem); font-weight: 900; letter-spacing: .05em; background: linear-gradient(90deg, #29f0ff, #b6ff3b, #ffd23f, #ff3fb4, #9b7bff); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .muted { color: #b0a9e0; margin: 0; }
 .sub { margin: 6px 0 0; font-size: .8rem; letter-spacing: .14em; text-transform: uppercase; color: #b0a9e0; }

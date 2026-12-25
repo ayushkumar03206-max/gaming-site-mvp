@@ -9,7 +9,7 @@ const fs = require('fs');
 const { chromium } = require('playwright-core');
 const BASE = process.env.BASE_URL || 'http://localhost:8765/';
 let browser;
-test.before(async () => { browser = await chromium.launch({ channel: 'chrome' }); });
+test.before(async () => { browser = await chromium.launch({ channel: 'chrome', args: require('./no-ads').ARGS }); });
 test.after(async () => { await browser.close(); });
 
 async function openGame(slug) {

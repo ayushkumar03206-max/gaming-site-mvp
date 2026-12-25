@@ -90,7 +90,7 @@
     if (!g) return;
     var board = $('board'), r = board.getBoundingClientRect();
     var cw = (r.width - (g.cols - 1) * 8) / g.cols, ch = (r.height - (g.rows - 1) * 8) / g.rows;
-    var w = Math.max(30, Math.min(cw, ch * 0.75, 140));
+    var w = Math.max(30, Math.min(cw, ch * 0.75, 260));
     board.style.gridTemplateColumns = 'repeat(' + g.cols + ', ' + w + 'px)';
   }
 

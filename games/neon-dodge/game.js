@@ -395,7 +395,7 @@
   function tri(x, y, dx, dy) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + dx + dy * 0.8, y + dy + dx * 0.8); ctx.lineTo(x + dx - dy * 0.8, y + dy - dx * 0.8); ctx.closePath(); ctx.fill(); }
   function roundRect(x, y, w, h, r, b) { r = Math.max(0, Math.min(r, w / 2, h / 2)); b.beginPath(); b.moveTo(x + r, y); b.arcTo(x + w, y, x + w, y + h, r); b.arcTo(x + w, y + h, x, y + h, r); b.arcTo(x, y + h, x, y, r); b.arcTo(x, y, x + w, y, r); b.closePath(); }
   function drawPlayer(now) {
-    var p = run.player, px = X(p.x), py = X(p.y), r = X(p.r);
+    var p = run.player, px = X(p.x), py = X(p.y), r = X(p.r) * 1.35; // drawn larger than the hitbox: easier to see, and still forgiving
     // light trail
     for (var i = 0; i < trail.length; i++) {
       var a = (i + 1) / trail.length;

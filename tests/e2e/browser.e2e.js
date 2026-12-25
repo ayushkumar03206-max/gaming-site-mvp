@@ -25,7 +25,7 @@ const VIEWPORTS = {
 };
 
 let browser;
-test.before(async () => { browser = await chromium.launch({ channel: CHANNEL, headless: true }); });
+test.before(async () => { browser = await chromium.launch({ channel: CHANNEL, headless: true, args: require('./no-ads').ARGS }); });
 test.after(async () => { if (browser) await browser.close(); });
 
 /** New context + page that records console errors, page errors and failed requests. */
@@ -33,7 +33,7 @@ async function open(kind) {
   const ctx = await browser.newContext(VIEWPORTS[kind]);
   const page = await ctx.newPage();
   const problems = [];
-  page.on('console', m => { if (m.type() === 'error') problems.push('console: ' + m.text()); });
+  page.on('console', m => { if (m.type() === 'error' && !require('./no-ads').isAd(m.location().url)) problems.push('console: ' + m.text()); });
   page.on('pageerror', e => problems.push('pageerror: ' + e.message));
   page.on('requestfailed', r => { if (!AD_HOSTS.test(r.url())) problems.push('requestfailed: ' + r.url() + ' ' + (r.failure() || {}).errorText); });
   page.on('response', r => { if (r.status() >= 400 && r.url().startsWith(BASE)) problems.push('http ' + r.status() + ': ' + r.url()); });
@@ -175,13 +175,38 @@ test('fullscreen falls back to in-page fullscreen when the API is missing (iPhon
   const { ctx, page, problems } = await open('mobile');
   await page.addInitScript(() => { delete Element.prototype.requestFullscreen; delete Element.prototype.webkitRequestFullscreen; });
   await startGame(page, 'chroma-shift');
-  await page.tap('[data-fullscreen]');
-  await page.waitForSelector('[data-player].is-pseudo-fs');
+  await page.waitForSelector('[data-player].is-pseudo-fs'); // on phones Play itself opens the full-screen game view
   const box = await (await page.$('[data-player]')).boundingBox();
   assert.ok(box.width >= 374 && box.height >= 800, 'player covers the viewport ' + JSON.stringify(box));
   assert.ok(await page.isVisible('[data-exit-fs]'));
   await page.tap('[data-exit-fs]');
   assert.strictEqual(await page.$('[data-player].is-pseudo-fs'), null);
+  assert.deepStrictEqual(problems, []);
+  await ctx.close();
+});
+
+test('phone: Play fills the screen, Back closes the game view and stays on the page [mobile]', async () => {
+  const { ctx, page, problems } = await open('mobile');
+  await startGame(page, 'tic-tac-toe');
+  const fr = await (await page.$('[data-player] iframe')).boundingBox();
+  assert.ok(fr.x === 0 && fr.width >= 375 && fr.height >= 760, 'game box ' + JSON.stringify(fr));
+  assert.strictEqual(await page.textContent('.play-bar span'), 'Tic Tac Glow');
+  await page.goBack(); await page.waitForFunction(() => !document.querySelector('.is-pseudo-fs'));
+  assert.match(page.url(), /tic-tac-toe/); assert.ok(await page.isVisible('[data-restart]'), 'normal page is back, game kept');
+  await page.tap('[data-fullscreen]'); await page.waitForSelector('[data-player].is-pseudo-fs');
+  await page.tap('[data-exit-fs]'); await page.waitForTimeout(300); assert.match(page.url(), /tic-tac-toe/);
+  assert.deepStrictEqual(problems, []);
+  await ctx.close();
+});
+
+test('computer: the whole game box fits the window after Play, for every shape of game [desktop]', async () => {
+  const { ctx, page, problems } = await open('desktop');
+  await page.setViewportSize({ width: 1366, height: 680 });
+  for (const slug of ['brick-breaker', 'chess', 'rush-arena']) {
+    await startGame(page, slug); await page.waitForTimeout(900);
+    const b = await (await page.$('[data-player]')).boundingBox();
+    assert.ok(b.y >= -1 && b.y + b.height <= 681 && b.height > 640, slug + ' ' + JSON.stringify(b));
+  }
   assert.deepStrictEqual(problems, []);
   await ctx.close();
 });
@@ -210,7 +235,7 @@ test('pathforge: vs AI, move, forge, invalid block, undo, host restart [mobile]'
   await f.tap('#undo');
   assert.strictEqual(await f.textContent('#hud0 .stock'), stock0, 'undo restores the block');
   // host restart resets the board
-  await page.click('[data-restart]');
+  await page.click('[data-bar-restart]');
   await f.waitForFunction(() => GLDebug.state().walls === 0 && GLDebug.state().actions === 0);
   assert.deepStrictEqual(problems, []);
   await ctx.close();
@@ -311,7 +336,7 @@ test('rush arena (neon-dodge): touch drag moves the orb; host restart [mobile]',
   assert.ok(s1.x < s0.x - 5 && s1.y < s0.y - 5, `touch drag moved orb (arena units) ${JSON.stringify([s0.x, s0.y, s1.x, s1.y])}`);
   // host restart starts a fresh run
   await page.waitForTimeout(300);
-  await page.click('[data-restart]');
+  await page.click('[data-bar-restart]');
   await f.waitForFunction(() => NeonDodgeDebug.state().t < 0.3 && NeonDodgeDebug.state().mode === 'play');
   assert.deepStrictEqual(problems, []);
   await ctx.close();

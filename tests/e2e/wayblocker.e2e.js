@@ -13,7 +13,7 @@ const AD_HOSTS = /^https:\/\/([a-z0-9-]+\.)*(googlesyndication\.com|doubleclick\
 const AD_CONSOLE = /Framing 'https:\/\/www\.google\.com\/'|googlesyndication|adsbygoogle/; // messages from Google's ad frames, not from the site
 
 let browser;
-test.before(async () => { browser = await chromium.launch({ channel: CHANNEL }); });
+test.before(async () => { browser = await chromium.launch({ channel: CHANNEL, args: require('./no-ads').ARGS }); });
 test.after(async () => { if (browser) await browser.close(); });
 
 async function open(opts = {}) {
@@ -21,7 +21,7 @@ async function open(opts = {}) {
   const page = await ctx.newPage();
   const problems = [];
   page.on('pageerror', e => problems.push('pageerror: ' + e.message));
-  page.on('console', m => { if (m.type() === 'error' && !AD_CONSOLE.test(m.text())) problems.push('console: ' + m.text()); });
+  page.on('console', m => { if (m.type() === 'error' && !require('./no-ads').isAd(m.location().url) && !AD_CONSOLE.test(m.text())) problems.push('console: ' + m.text()); });
   page.on('requestfailed', r => { if (!AD_HOSTS.test(r.url())) problems.push('requestfailed: ' + r.url()); });
   await page.goto(BASE + 'games/wayblocker/index.html');
   await page.click('[data-play]');

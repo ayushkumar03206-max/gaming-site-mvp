@@ -13,9 +13,9 @@
     pulse: { every: 0.42, dmg: 4, speed: 105, pierce: true }
   };
   var ENEMY = {
-    drone: { hp: 2, r: 3.2, speed: 20, score: 10, fire: 0 },
-    zig: { hp: 3, r: 3.4, speed: 24, score: 20, fire: 2.8 },
-    tank: { hp: 8, r: 4.6, speed: 12, score: 40, fire: 2.0 }
+    drone: { hp: 2, r: 4.3, speed: 20, score: 10, fire: 0 },
+    zig: { hp: 3, r: 4.5, speed: 24, score: 20, fire: 2.8 },
+    tank: { hp: 8, r: 6, speed: 12, score: 40, fire: 2.0 }
   };
   var PICKUPS = ['blaster', 'spread', 'pulse', 'repair', 'shield'];
 
@@ -39,7 +39,7 @@
     var n = s.wave, rng = s.rng;
     if (isBossWave(n)) {
       var hp = 60 + n * 14;
-      s.boss = { x: W / 2, y: -14, ty: 26, hp: hp, maxHp: hp, r: 11, t: 0, fire: 0, phase: 0 };
+      s.boss = { x: W / 2, y: -14, ty: 26, hp: hp, maxHp: hp, r: 13.5, t: 0, fire: 0, phase: 0 };
       return;
     }
     var count = Math.min(6 + n * 2, 22), types = n < 2 ? ['drone'] : n < 4 ? ['drone', 'zig'] : ['drone', 'zig', 'tank'];
@@ -51,7 +51,7 @@
   }
 
   function fire(s) {
-    var w = WEAPONS[s.weapon], lv = s.wlevel, x = s.ship.x, y = s.ship.y - 4, out = [];
+    var w = WEAPONS[s.weapon], lv = s.wlevel, x = s.ship.x, y = s.ship.y - 5.4, out = [];
     function b(dx, vx) { out.push({ x: x + dx, y: y, vx: vx, vy: -w.speed, dmg: w.dmg, pierce: !!w.pierce, hit: [] }); }
     if (s.weapon === 'blaster') { if (lv === 1) b(0, 0); else if (lv === 2) { b(-1.6, 0); b(1.6, 0); } else { b(-2.4, 0); b(0, 0); b(2.4, 0); } }
     else if (s.weapon === 'spread') { var n = 1 + lv * 2, spread = 18 + lv * 6; for (var i = 0; i < n; i++) b(0, (i - (n - 1) / 2) * (spread / ((n - 1) / 2 || 1))); }
@@ -155,7 +155,7 @@
     // pickups
     for (var p = s.pickups.length - 1; p >= 0; p--) {
       var pk = s.pickups[p]; pk.y += 22 * dt;
-      if (hit(pk, sh, SHIP_R + 3)) { applyPickup(s, pk.type); s.pickups.splice(p, 1); ev.push({ type: 'pickup', kind: pk.type }); }
+      if (hit(pk, sh, SHIP_R + 4)) { applyPickup(s, pk.type); s.pickups.splice(p, 1); ev.push({ type: 'pickup', kind: pk.type }); }
       else if (pk.y > H + 4) s.pickups.splice(p, 1);
     }
     return ev;

@@ -1,7 +1,7 @@
 {
   "_comment": "'How it works' sections for game pages. Every number here was read from the game's own logic file (games/<dir>/*-logic.js etc.) on 2026-12-11. If you change a constant in a game, update the matching sentence here. Keyed by game slug.",
   "snake-arena": [
-    "The arena is a 20 × 20 grid and the snake starts three squares long. On classic speed it moves 8 squares a second and gains one more square per second for every four meals, up to 16. Relaxed runs from 6 to 12 squares a second and fast from 11 to 22, which is why each speed keeps its own best score.",
+    "The arena is a 16 × 16 grid and the snake starts three squares long. On classic speed it moves 8 squares a second and gains one more square per second for every four meals, up to 16. Relaxed runs from 6 to 12 squares a second and fast from 11 to 22, which is why each speed keeps its own best score.",
     "Turns are buffered: the game remembers up to two quick presses, so a fast up-then-left at a corner is not lost. A press that would reverse the snake into itself is ignored.",
     "You can safely steer into the square your tail is leaving on that same step, so tight tail-chasing loops are legal. The gold bonus food lasts 40 steps, about five seconds at the starting classic speed but only half that once the snake is at full speed.",
     "In the two-player mode both snakes share one arena and move on the same step. A snake is out if it hits a wall, either body, or meets the other head-on. The survivor wins the round, and if both crash on the same step it is a draw."

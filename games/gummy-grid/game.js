@@ -19,7 +19,7 @@
   function resize() {
     view = K.fitCanvas(canvas, ctx);
     var top = 58, goals = 58, pad = 14;
-    S = Math.max(20, Math.min((view.W - pad * 2) / N, (view.H - top - goals - pad - 6) / N, 84));
+    S = Math.max(20, Math.min((view.W - pad * 2) / N, (view.H - top - goals - pad - 6) / N, 150));
     OX = (view.W - S * N) / 2; OY = Math.max(top + goals, top + goals + (view.H - top - goals - pad - S * N) * 0.35); GY = OY - goals / 2 - 6;
     sprites = {}; back = null;
     if (g && !busy) snap();

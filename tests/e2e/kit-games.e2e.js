@@ -157,14 +157,14 @@ const INTERACT = {
 };
 
 let browser;
-test.before(async () => { browser = await chromium.launch({ channel: CHANNEL, headless: true }); });
+test.before(async () => { browser = await chromium.launch({ channel: CHANNEL, headless: true, args: require('./no-ads').ARGS }); });
 test.after(async () => { if (browser) await browser.close(); });
 
 async function open(kind) {
   const ctx = await browser.newContext(VIEWPORTS[kind]);
   const page = await ctx.newPage();
   const problems = [];
-  page.on('console', m => { if (m.type() === 'error') problems.push('console: ' + m.text()); });
+  page.on('console', m => { if (m.type() === 'error' && !require('./no-ads').isAd(m.location().url)) problems.push('console: ' + m.text()); });
   page.on('pageerror', e => problems.push('pageerror: ' + e.message));
   page.on('requestfailed', r => { if (!AD_HOSTS.test(r.url())) problems.push('requestfailed: ' + r.url()); });
   page.on('response', r => { if (r.status() >= 400 && r.url().startsWith(BASE)) problems.push('http ' + r.status() + ': ' + r.url()); });

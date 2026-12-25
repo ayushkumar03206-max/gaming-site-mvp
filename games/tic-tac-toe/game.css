@@ -3,20 +3,20 @@ body { overflow: auto; }
 .app { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; padding: 8px 12px 14px; gap: 10px; }
 .bar { display: flex; width: 100%; gap: 6px; }
 .bar .grow { flex: 1; }
-.score { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: min(420px, 100%); }
+.score { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: min(30rem, 100%); }
 .score div { border: 1px solid var(--line); border-radius: 14px; padding: 6px; display: grid; text-align: center; background: rgba(18, 22, 50, .7); }
 .score b { font-size: 1.5rem; }
 .score span { font-size: .78rem; color: var(--muted); font-weight: 700; }
 .score .sx b { color: var(--x); } .score .so b { color: var(--o); }
 .status { margin: 0; font-weight: 800; font-size: 1.1rem; min-height: 1.4em; text-align: center; }
-.board { --size: min(88vw, calc(100vh - 230px), 420px); width: var(--size); height: var(--size); display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: 8px; }
+.board { --size: min(88vw, calc(100vh - 13rem), 860px); width: var(--size); height: var(--size); display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: 8px; }
 /* board (2026-12-01): a raised panel with inset wells for the marks */
 .board { padding: 10px; border-radius: 22px; background: linear-gradient(160deg, #262d63, #171c42); box-shadow: 0 14px 32px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .12); box-sizing: content-box; }
 .cell { border: 0; border-radius: 14px; background: linear-gradient(180deg, #10142e, #161b3d); box-shadow: inset 0 3px 8px rgba(0, 0, 0, .55), inset 0 -1px 0 rgba(255, 255, 255, .06); font-size: calc(var(--size) / 4.2); font-weight: 900; line-height: 1; display: grid; place-items: center; transition: background .15s; }
 .cell:not([aria-disabled="true"]):hover { background: linear-gradient(180deg, #161b40, #1f2656); }
 .cell.x { color: var(--x); text-shadow: 0 0 16px rgba(41, 240, 255, .5); }
 .cell.o { color: var(--o); text-shadow: 0 0 16px rgba(255, 63, 180, .5); }
-.share-slot { width: min(88vw, 420px); }
+.share-slot { width: min(88vw, 26rem); }
 .share-slot:empty { display: none; }
 .cell.win { background: linear-gradient(180deg, #1f4a32, #2a5c3e); animation: pulse .8s ease-in-out 2; }
 @keyframes pulse { 50% { transform: scale(1.06); } }

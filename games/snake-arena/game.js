@@ -7,7 +7,7 @@
   var canvas = $('c'), ctx = canvas.getContext('2d');
   if (!ctx || !S) { K.fail('Your browser could not start the game canvas.'); return; }
 
-  var view = { W: 1, H: 1 }, cell = 10, ox = 0, oy = 0;
+  var view = { W: 1, H: 1 }, cell = 10, ox = 0, oy = 0, N = 16; // N x N lawn (was 20 x 20): bigger snake and apples
   var speed = K.load('gl_snake_speed', 'classic'), mode = 'title', g = null, acc = 0, prevBody = null, deadFlash = 0;
   var bests = {}; Object.keys(S.SPEEDS).forEach(function (k) { bests[k] = K.best('gl_snake_best_' + k); });
   var screens = K.screens(['title', 'paused', 'over']);
@@ -21,8 +21,8 @@
     if (K.isTouch && pad) { var wasHidden = pad.hidden; pad.hidden = false; padH = pad.getBoundingClientRect().height + 20; pad.hidden = wasHidden; }
     var top = 56, bottom = K.isTouch ? Math.max(padH, 72) : 12;
     var avail = Math.min(view.W - 16, view.H - top - bottom);
-    cell = Math.max(5, Math.floor(avail / 20));
-    ox = Math.floor((view.W - cell * 20) / 2); oy = top + Math.max(0, Math.floor((view.H - top - bottom - cell * 20) / 2));
+    cell = Math.max(5, Math.floor(avail / N));
+    ox = Math.floor((view.W - cell * N) / 2); oy = top + Math.max(0, Math.floor((view.H - top - bottom - cell * N) / 2));
   }
   function syncTitle() {
     Array.prototype.forEach.call(document.querySelectorAll('[data-speed]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-speed') === speed)); });
@@ -32,7 +32,7 @@
 
   function start() {
     vs = pick.get() === 2; K.party.hide();
-    g = vs ? S.createMatch({ speed: speed }) : S.createGame({ speed: speed }); acc = -1.2; prevBody = null; prevBodies = null; deadFlash = 0; // short "get ready" pause
+    g = vs ? S.createMatch({ speed: speed, cols: N, rows: N }) : S.createGame({ speed: speed, cols: N, rows: N }); acc = -1.2; prevBody = null; prevBodies = null; deadFlash = 0; // short "get ready" pause
     mode = 'play'; screens.show(null); $('hud').hidden = false;
     $('pad').hidden = vs; $('vpad1').hidden = $('vpad2').hidden = !vs; resize(); hud();
     last = performance.now(); try { canvas.focus(); } catch (e) { /* ignore */ }
@@ -129,14 +129,14 @@
 
   function draw() {
     ctx.fillStyle = '#081210'; ctx.fillRect(0, 0, view.W, view.H);
-    var size = cell * 20;
+    var size = cell * N;
     // board (2026-12-01): a two-tone lawn checkerboard inside a rounded hedge frame
     var fr = Math.max(4, cell * 0.45);
     ctx.fillStyle = deadFlash > 0 ? '#ff4d6d' : '#1f5a45'; ctx.beginPath(); roundRect(ox - fr, oy - fr, size + fr * 2, size + fr * 2, fr * 1.6); ctx.fill();
     ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); roundRect(ox - fr * 0.4, oy - fr * 0.4, size + fr * 0.8, size + fr * 0.8, fr); ctx.fill();
     ctx.fillStyle = '#153a2c'; ctx.fillRect(ox, oy, size, size);
     ctx.fillStyle = '#1a4535';
-    for (var y = 0; y < 20; y++) for (var x = (y % 2); x < 20; x += 2) ctx.fillRect(ox + x * cell, oy + y * cell, cell, cell);
+    for (var y = 0; y < N; y++) for (var x = (y % 2); x < N; x += 2) ctx.fillRect(ox + x * cell, oy + y * cell, cell, cell);
     var lv = ctx.createRadialGradient(ox + size / 2, oy + size / 2, size * 0.2, ox + size / 2, oy + size / 2, size * 0.75);
     lv.addColorStop(0, 'rgba(255,255,255,.03)'); lv.addColorStop(1, 'rgba(0,0,0,.25)'); ctx.fillStyle = lv; ctx.fillRect(ox, oy, size, size);
     if (!g) return;

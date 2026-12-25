@@ -6,8 +6,8 @@
   else root.BrickLogic = factory();
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
-  var W = 100, H = 150, COLS = 10, BW = 9, BH = 4, GAP = 1, TOP = 16;
-  var PADDLE_Y = 138, PADDLE_W = 18, PADDLE_H = 3, BALL_R = 1.6;
+  var W = 100, H = 150, COLS = 10, BW = 9, BH = 5.5, GAP = 1, TOP = 14;
+  var PADDLE_Y = 137, PADDLE_W = 20, PADDLE_H = 4, BALL_R = 2.1;
   var BASE_SPEED = 62, MAX_SPEED = 105, DROP_SPEED = 32, DROP_CHANCE = 0.12;
   var POWERS = ['wide', 'multi', 'slow', 'life'];
   var LEVELS = [

@@ -1,7 +1,8 @@
-:root { --accent: #ffd23f; --accent2: #29f0ff; --bg: #0b0d1a; --size: min(94vw, calc(100vh - 150px), 560px); }
+:root { --accent: #ffd23f; --accent2: #29f0ff; --bg: #0b0d1a; --size: min(90vw, calc(100vh - 9.5rem), 1000px); }
+@media (min-width: 800px) { :root { --size: min(calc(100vw - 21rem), calc(100vh - 7rem), 1000px); } } /* moves list sits beside the board */
 body { overflow: auto; }
 .app { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 8px 10px 12px; }
-.bar { width: 100%; max-width: 900px; display: flex; align-items: center; gap: 6px; }
+.bar { width: 100%; max-width: 1300px; display: flex; align-items: center; gap: 6px; }
 .status { flex: 1; margin: 0; font-weight: 800; }
 .layout { display: flex; gap: 12px; align-items: flex-start; flex-wrap: wrap; justify-content: center; }
 /* board (2026-12-01): classic wood squares in a dark frame, coordinates on the edges, drawn pieces with soft shadows */
@@ -44,9 +45,9 @@ body { overflow: auto; }
 .sq[data-file]::after { content: attr(data-file); right: 5%; bottom: 4%; }
 .sq.tgt[data-file]::after { content: ""; }
 .sq:focus-visible { outline: 3px solid #ffe066; outline-offset: -3px; }
-.side { width: min(94vw, 260px); display: grid; gap: 8px; }
+.side { width: min(94vw, 16.5rem); display: grid; gap: 8px; }
 .side .row { justify-content: flex-start; }
-.side .ghost { padding: 6px 12px; min-height: 36px; font-size: .88rem; }
+.side .ghost { padding: 6px 12px; min-height: 40px; font-size: .92rem; }
 .ghost:disabled { opacity: .4; cursor: default; }
 .moves { margin: 0; padding: 8px 10px; list-style: none; max-height: min(40vh, 420px); overflow-y: auto; background: #12162f; border: 1px solid var(--line); border-radius: 12px; font-variant-numeric: tabular-nums; font-size: .92rem; }
 .moves li span { color: var(--muted); display: inline-block; min-width: 2.2em; }

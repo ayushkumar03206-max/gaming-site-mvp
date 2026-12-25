@@ -10,7 +10,7 @@ const BASE = (process.env.BASE_URL || 'http://localhost:8765/').replace(/\/?$/, 
 const CHANNEL = process.env.PW_CHANNEL || 'chrome';
 
 let browser;
-test.before(async () => { browser = await chromium.launch({ channel: CHANNEL }); });
+test.before(async () => { browser = await chromium.launch({ channel: CHANNEL, args: require('./no-ads').ARGS }); });
 test.after(async () => { if (browser) await browser.close(); });
 
 async function openGame(slug, ctxOpts) {

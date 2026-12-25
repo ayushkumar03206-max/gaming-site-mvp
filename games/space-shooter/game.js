@@ -91,7 +91,7 @@
 
   function ship(x, y, inv) {
     if (inv > 0 && Math.floor(inv * 20) % 2) return;
-    ctx.save(); ctx.translate(x, y);
+    ctx.save(); ctx.translate(x, y); ctx.scale(1.35, 1.35); // drawn larger than the hitbox
     // premium look (2026-12-14, #13): engine glow, shaded hull, darker wings, glass cockpit. Same size as before.
     var flick = Math.random();
     var glow = ctx.createRadialGradient(0, 3.4, 0.2, 0, 3.4, 3.6); glow.addColorStop(0, 'rgba(255,190,80,.9)'); glow.addColorStop(1, 'rgba(255,90,40,0)');
@@ -155,12 +155,12 @@
       if (g.boss) bossDraw(g.boss);
       // shots with a soft glow halo and a white-hot core (2026-12-14, #13); hit sizes unchanged (they live in the logic)
       ctx.globalAlpha = 0.35; ctx.fillStyle = WCOL[g.weapon];
-      g.bullets.forEach(function (b) { if (b.pierce) { ctx.beginPath(); ctx.arc(b.x, b.y, 2.2, 0, 6.283); ctx.fill(); } else ctx.fillRect(b.x - 1, b.y - 2.4, 2, 4.8); });
+      g.bullets.forEach(function (b) { if (b.pierce) { ctx.beginPath(); ctx.arc(b.x, b.y, 2.2, 0, 6.283); ctx.fill(); } else ctx.fillRect(b.x - 1.3, b.y - 2.8, 2.6, 5.6); });
       ctx.globalAlpha = 1;
-      g.bullets.forEach(function (b) { if (b.pierce) { ctx.beginPath(); ctx.arc(b.x, b.y, 1.3, 0, 6.283); ctx.fill(); } else ctx.fillRect(b.x - 0.4, b.y - 1.8, 0.8, 3.6); });
+      g.bullets.forEach(function (b) { if (b.pierce) { ctx.beginPath(); ctx.arc(b.x, b.y, 1.3, 0, 6.283); ctx.fill(); } else ctx.fillRect(b.x - 0.65, b.y - 2.2, 1.3, 4.4); });
       ctx.fillStyle = '#ffffff'; g.bullets.forEach(function (b) { if (b.pierce) { ctx.beginPath(); ctx.arc(b.x, b.y, 0.55, 0, 6.283); ctx.fill(); } else ctx.fillRect(b.x - 0.15, b.y - 1.4, 0.3, 2.8); });
       g.ebullets.forEach(function (b) { ctx.fillStyle = 'rgba(255,77,109,.35)'; ctx.beginPath(); ctx.arc(b.x, b.y, b.r * 1.8, 0, 6.283); ctx.fill(); ctx.fillStyle = '#ff4d6d'; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 6.283); ctx.fill(); ctx.fillStyle = '#ffd0d8'; ctx.beginPath(); ctx.arc(b.x, b.y, b.r * 0.4, 0, 6.283); ctx.fill(); });
-      if (!g.over) { ship(g.ship.x, g.ship.y, g.ship.inv); if (g.ship.shield > 0) { ctx.strokeStyle = 'rgba(122,162,255,.8)'; ctx.lineWidth = 0.6; ctx.beginPath(); ctx.arc(g.ship.x, g.ship.y, 6, 0, 6.283); ctx.stroke(); } }
+      if (!g.over) { ship(g.ship.x, g.ship.y, g.ship.inv); if (g.ship.shield > 0) { ctx.strokeStyle = 'rgba(122,162,255,.8)'; ctx.lineWidth = 0.6; ctx.beginPath(); ctx.arc(g.ship.x, g.ship.y, 7.6, 0, 6.283); ctx.stroke(); } }
     }
     fx.forEach(function (q) { ctx.globalAlpha = Math.max(0, 1 - q.age / q.life); ctx.fillStyle = q.c; ctx.fillRect(q.x - 0.4, q.y - 0.4, 0.8, 0.8); });
     ctx.globalAlpha = 1;

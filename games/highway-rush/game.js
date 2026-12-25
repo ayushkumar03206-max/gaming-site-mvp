@@ -9,7 +9,7 @@
   var view = { W: 1, H: 1 }, LW = 60, CL = 80, roadX = 0, roadW = 240, playerY = 0;
   function resize() {
     view = K.fitCanvas(canvas, ctx);
-    roadW = Math.min(view.W * 0.92, view.H * 0.62, 460);
+    roadW = Math.min(view.W * 0.92, view.H * 0.7, 800);
     LW = roadW / R.LANES; CL = LW * 1.35;
     roadX = (view.W - roadW) / 2;
     playerY = view.H - CL * 1.5;

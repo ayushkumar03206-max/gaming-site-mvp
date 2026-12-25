@@ -12,7 +12,7 @@ const AD_CONSOLE = /Framing 'https:\/\/www\.google\.com\/'|googlesyndication|ads
 const SIZES = [[1920, 1080], [1366, 768], [1280, 720], [1142, 686], [1024, 768], [768, 1024], [390, 844], [360, 800]];
 
 let browser;
-test.before(async () => { browser = await chromium.launch({ channel: CHANNEL }); });
+test.before(async () => { browser = await chromium.launch({ channel: CHANNEL, args: require('./no-ads').ARGS }); });
 test.after(async () => { if (browser) await browser.close(); });
 
 async function open(opts = {}) {
@@ -22,12 +22,13 @@ async function open(opts = {}) {
   const page = await ctx.newPage();
   const problems = [];
   page.on('pageerror', e => problems.push('pageerror: ' + e.message));
-  page.on('console', m => { if (m.type() === 'error' && !AD_CONSOLE.test(m.text())) problems.push('console: ' + m.text()); });
+  page.on('console', m => { if (m.type() === 'error' && !require('./no-ads').isAd(m.location().url) && !AD_CONSOLE.test(m.text())) problems.push('console: ' + m.text()); });
   page.on('requestfailed', r => { if (!AD_HOSTS.test(r.url())) problems.push('requestfailed: ' + r.url()); });
   await page.goto(BASE + 'games/rush-arena/index.html');
   await page.click('[data-play]');
   const f = await (await page.waitForSelector('[data-player] iframe')).contentFrame();
-  await f.waitForFunction(() => !!window.RushDebug);
+  // asked from the page: a wait started inside the frame can get lost while the frame is still loading
+  await page.waitForFunction(() => { const i = document.querySelector('[data-player] iframe'); return !!(i && i.contentWindow.RushDebug); });
   return { ctx, page, f, problems };
 }
 const st = f => f.evaluate(() => RushDebug.state());
@@ -37,7 +38,7 @@ const layout = page => page.evaluate(() => {
   const fr = document.querySelector('[data-player] iframe').getBoundingClientRect(), hdr = document.querySelector('.site-header').getBoundingClientRect();
   const doc = document.querySelector('[data-player] iframe').contentDocument, pb = doc.getElementById('pauseBtn').getBoundingClientRect(), sc = doc.getElementById('hScore').getBoundingClientRect();
   const at = document.elementFromPoint(fr.left + pb.left + pb.width / 2, fr.top + pb.top + pb.height / 2);
-  return { frameTop: fr.top, frameBottom: fr.bottom, frameLeft: fr.left, frameRight: fr.right, headerBottom: hdr.bottom, vw: innerWidth, vh: innerHeight,
+  return { frameTop: fr.top, frameBottom: fr.bottom, frameLeft: fr.left, frameRight: fr.right, headerBottom: document.querySelector('.is-pseudo-fs') ? 0 : hdr.bottom, /* phones: the game view covers the page */ vw: innerWidth, vh: innerHeight,
     pauseVisible: pb.width > 0, scoreTop: fr.top + sc.top, atPause: at && at.tagName, overflowX: document.documentElement.scrollWidth - innerWidth };
 });
 
@@ -70,6 +71,8 @@ for (const size of SIZES) {
     await f.click('#resumeBtn');
     assert.strictEqual((await st(f)).mode, 'play');
     // website navigation still works and is not covered by the game
+    if (await page.isVisible('[data-exit-fs]')) await page.click('[data-exit-fs]');
+    await page.waitForTimeout(200); await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
     const navOk = await page.evaluate(() => { const a = document.querySelector('.site-header a'); const r = a.getBoundingClientRect(); const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return a.contains(top) || top === a; });
     assert.ok(navOk, 'site navigation stays on top and clickable');
     assert.deepStrictEqual(problems, []);

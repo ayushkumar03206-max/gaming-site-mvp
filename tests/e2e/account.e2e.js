@@ -7,7 +7,7 @@ const assert = require('node:assert');
 const { chromium } = require('playwright-core');
 const BASE = process.env.BASE_URL || 'http://127.0.0.1:8773/';
 let browser;
-test.before(async () => { browser = await chromium.launch({ channel: process.env.PW_CHANNEL || 'chrome' }); });
+test.before(async () => { browser = await chromium.launch({ channel: process.env.PW_CHANNEL || 'chrome', args: require('./no-ads').ARGS }); });
 test.after(async () => { if (browser) await browser.close(); });
 
 const APP = 'export const initializeApp = c => c;';

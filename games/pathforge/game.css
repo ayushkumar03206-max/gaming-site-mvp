@@ -21,7 +21,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .screen[hidden], .overlay[hidden] { display: none !important; }
 
 /* ---------- menu ---------- */
-.menu-card { width: min(460px, 100%); background: var(--panel); border: 1px solid var(--line); border-radius: 22px; padding: 22px 20px; display: grid; gap: 12px; text-align: center; box-shadow: 0 24px 60px rgba(0, 0, 0, .5), 0 0 0 1px rgba(122, 125, 255, .08) inset; }
+.menu-card { width: min(28.75rem, 100%); background: var(--panel); border: 1px solid var(--line); border-radius: 22px; padding: 22px 20px; display: grid; gap: 12px; text-align: center; box-shadow: 0 24px 60px rgba(0, 0, 0, .5), 0 0 0 1px rgba(122, 125, 255, .08) inset; }
 .logo { margin: 0; font-size: clamp(2rem, 10vw, 3rem); font-weight: 900; letter-spacing: .04em; line-height: 1; font-style: italic; }
 .logo .w1 { color: var(--c0); text-shadow: 0 0 22px rgba(41, 240, 255, .55); }
 .logo .w2 { color: #fff; text-shadow: 0 0 18px rgba(255, 63, 180, .65), 0 2px 0 var(--c1d); }

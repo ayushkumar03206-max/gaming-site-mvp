@@ -33,7 +33,7 @@ async function serveLocal(ctx) {
 }
 test.before(async () => {
   if (skip) return;
-  browser = await chromium.launch({ channel: CHANNEL, headless: true });
+  browser = await chromium.launch({ channel: CHANNEL, headless: true, args: require('./no-ads').ARGS });
   if (SERVE_DIR) {
     const orig = browser.newContext.bind(browser);
     browser.newContext = async (o) => { const c = await orig(o); await serveLocal(c); return c; };
@@ -47,7 +47,7 @@ async function person(kind, url) {
   const page = await ctx.newPage();
   const problems = [];
   page.on('pageerror', e => problems.push('pageerror: ' + e.message));
-  page.on('console', m => { if (m.type() === 'error') problems.push('console: ' + m.text()); });
+  page.on('console', m => { if (m.type() === 'error' && !require('./no-ads').isAd(m.location().url)) problems.push('console: ' + m.text()); });
   await page.goto(url || BASE + 'games/tic-tac-toe/index.html');
   await page.click('[data-play]');
   const frame = await (await page.waitForSelector('[data-player] iframe')).contentFrame();

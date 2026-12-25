@@ -170,7 +170,7 @@
   window.addEventListener('message', function (ev) { if (ev.data && ev.data.type === 'gl:restart') { if (!$('play').hidden || !$('result').hidden) startLevel(level); } });
 
   function resize() {
-    var bw = Math.max(220, Math.min(window.innerWidth - 24, window.innerHeight - 200, 520));
+    var bw = Math.max(220, Math.min(window.innerWidth - 24, window.innerHeight - 12.5 * parseFloat(getComputedStyle(document.documentElement).fontSize), 960));
     document.documentElement.style.setProperty('--bw', bw + 'px');
   }
   window.addEventListener('resize', resize);

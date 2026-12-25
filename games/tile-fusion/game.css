@@ -4,7 +4,7 @@ body { overflow: auto; }
 .top, .actions { width: var(--size); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .actions { justify-content: flex-start; flex-wrap: nowrap; }
 .actions .icon-btn { margin-left: auto; }
-:root { --size: max(200px, min(92vw, calc(100vh - 150px), 460px)); }
+:root { --size: max(200px, min(93vw, calc(100vh - 12rem), 960px)); }
 .actions .ghost { padding: 6px 14px; min-height: 38px; font-size: .9rem; }
 .actions .icon-btn { width: 38px; height: 38px; flex-shrink: 0; }
 @media (max-height: 420px) { .app { gap: 6px; padding-top: 6px; } .hint { display: none; } }

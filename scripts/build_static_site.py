@@ -562,7 +562,12 @@ def build_game_pages(ctx: Ctx) -> None:
     <div class="player-state" data-state="loading" hidden><div class="spinner" aria-hidden="true"></div><p role="status">Loading {e(g['title'])}…</p></div>
     <div class="player-state" data-state="error" hidden><p role="alert"><strong>The game didn't load.</strong><br><span data-error-msg>Check your connection and try again.</span></p><button type="button" class="btn btn-primary" data-retry>Try again</button></div>
     <div class="player-notice" data-notice hidden role="alert"><span data-notice-msg></span><button type="button" class="btn btn-primary btn-sm" data-notice-restart>Restart</button><button type="button" class="btn btn-ghost btn-sm" data-notice-close aria-label="Dismiss">✕</button></div>
-    <button type="button" class="exit-fs btn btn-ghost btn-sm" data-exit-fs hidden>✕ Exit fullscreen</button>
+    <div class="play-bar" data-play-bar hidden>
+      <button type="button" data-exit-fs aria-label="Close the game view">✕</button>
+      <span>{e(g['title'])}</span>
+      <button type="button" data-bar-fs aria-label="Fullscreen">⛶</button>
+      <button type="button" data-bar-restart aria-label="Restart">↻</button>
+    </div>
   </div>
   <div class="player-bar">
     <div class="pb-title"><img src="{root}play/{slug}/{g['thumbnail']}" alt="" width="40" height="40"><span><strong>{e(g['title'])}</strong><span class="muted small">{e(cat_name(ctx, g['categories'][0]))}</span></span></div>

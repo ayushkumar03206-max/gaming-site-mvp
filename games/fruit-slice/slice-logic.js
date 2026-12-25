@@ -44,8 +44,8 @@
       var kind = isBomb ? null : (s.rng() < 0.06 ? KINDS[5] : KINDS[Math.floor(s.rng() * 5)]);
       var x = s.W * (0.15 + s.rng() * 0.7), rise = s.H * (0.55 + s.rng() * 0.3);
       var targetX = s.W * (0.25 + s.rng() * 0.5), tUp = Math.sqrt(2 * rise / g);
-      s.items.push({ id: ++s.uid, bomb: isBomb, kind: kind, x: x, y: s.H + 6 * u, r: (isBomb ? 4.2 : 5.2 * kind.r) * u,
-        vx: (targetX - x) / tUp / 1.6, vy: launchVy(g, rise + 6 * u), rot: 0, vr: (s.rng() - 0.5) * 6, delay: i * 0.12, sliced: false });
+      s.items.push({ id: ++s.uid, bomb: isBomb, kind: kind, x: x, y: s.H + 8 * u, r: (isBomb ? 5.6 : 7 * kind.r) * u,
+        vx: (targetX - x) / tUp / 1.6, vy: launchVy(g, rise + 8 * u), rot: 0, vr: (s.rng() - 0.5) * 6, delay: i * 0.12, sliced: false });
     }
     s.nextWave = 1.4 - level * 0.55 + s.rng() * 0.5;
   }

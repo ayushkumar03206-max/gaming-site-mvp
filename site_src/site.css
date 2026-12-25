@@ -17,7 +17,7 @@
   --shadow: 0 10px 30px rgba(0, 0, 0, .35);
   --glow: 0 0 0 1px rgba(41, 240, 255, .35), 0 8px 28px rgba(41, 240, 255, .18);
   --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --wrap: 1180px;
+  --wrap: 1280px;
   color-scheme: dark;
 }
 *, *::before, *::after { box-sizing: border-box; }
@@ -120,15 +120,15 @@ code { background: var(--surface-2); padding: .1em .35em; border-radius: 6px; }
 .page-head { padding-top: 20px; padding-bottom: 8px; }
 
 /* Cards */
-.grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); }
+.grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); }
 .card { background: linear-gradient(180deg, var(--surface), var(--bg-2)); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; transition: transform .15s, border-color .15s, box-shadow .15s; }
 .card:hover { transform: translateY(-3px); border-color: rgba(41, 240, 255, .6); box-shadow: var(--glow); }
 .card-thumb img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; background: var(--surface-2); }
 .card-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
-.card-body h3 { margin: 0; }
+.card-body h3 { margin: 0; font-size: 1.35rem; }
 .card-body h3 a { color: var(--text); text-decoration: none; display: inline-block; min-height: 24px; padding: 2px 0; }
 .card-body h3 a::after { content: ""; }
-.card-body p { margin: 0; color: var(--muted); font-size: .92rem; flex: 1; }
+.card-body p { margin: 0; color: var(--muted); font-size: 1rem; flex: 1; }
 .card-body .btn { align-self: flex-start; margin-top: 4px; }
 .card-meta { display: flex; gap: 6px; }
 .chip { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); color: var(--text); font-size: .78rem; font-weight: 650; text-decoration: none; cursor: pointer; font-family: inherit; }
@@ -142,7 +142,7 @@ code { background: var(--surface-2); padding: .1em .35em; border-radius: 6px; }
 .badge-new { background: rgba(255, 63, 180, .18); color: #ff8ad1; }
 
 /* Categories */
-.cat-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 160px), 1fr)); }
+.cat-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); }
 .cat-tile { display: grid; gap: 4px; padding: 18px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); text-decoration: none; color: var(--text); transition: border-color .15s, transform .15s; }
 .cat-tile:hover { border-color: var(--pink); transform: translateY(-2px); color: var(--text); }
 .cat-icon { font-size: 1.6rem; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 12px; background: linear-gradient(135deg, rgba(41, 240, 255, .2), rgba(255, 63, 180, .2)); margin-bottom: 6px; }
@@ -191,8 +191,22 @@ code { background: var(--surface-2); padding: .1em .35em; border-radius: 6px; }
 /* Fallback for browsers without the Fullscreen API on elements (e.g. iPhone Safari) */
 .player.is-pseudo-fs { position: fixed; inset: 0; z-index: 200; width: 100vw; height: 100vh; height: 100dvh; max-width: none; aspect-ratio: auto; margin: 0; border-radius: 0; border: 0; }
 html.no-scroll, html.no-scroll body { overflow: hidden; }
-.exit-fs { position: absolute; top: 8px; left: 8px; z-index: 5; }
-.exit-fs[hidden], .player-notice[hidden] { display: none; }
+.play-bar { position: absolute; top: 0; left: 0; right: 0; height: 44px; z-index: 5; display: flex; align-items: center; gap: 4px; padding: 0 4px; background: var(--bg-2); border-bottom: 1px solid var(--line); }
+.play-bar span { flex: 1; min-width: 0; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.play-bar button { width: 44px; height: 44px; border: 0; background: none; color: var(--text); font: inherit; font-size: 1.25rem; cursor: pointer; }
+.player.is-pseudo-fs iframe { top: 44px; height: calc(100% - 44px); }
+.player.is-pseudo-fs .player-notice { bottom: 12px; }
+/* While a game is on, it gets the full window height and the header scrolls away with the page. */
+html.is-playing .site-header { position: static; }
+@media (min-width: 641px) {
+  html.is-playing .player-section > .wrap { max-width: 1500px; }
+  .player.is-on:not(.is-pseudo-fs):not(:fullscreen) { --ph: clamp(480px, calc(100vh - 16px), 1200px); --ph: clamp(480px, calc(100svh - 16px), 1200px); aspect-ratio: auto; height: var(--ph); margin: 0 auto; }
+  .player.is-on.orient-portrait:not(.is-pseudo-fs):not(:fullscreen) { max-width: calc(var(--ph) * .78); }
+  .player.is-on.orient-square:not(.is-pseudo-fs):not(:fullscreen) { max-width: calc(var(--ph) * 1.1); }
+  .player.is-on[data-slug="chess"]:not(.is-pseudo-fs):not(:fullscreen) { max-width: calc(var(--ph) * 1.6); }
+  .player.is-on.orient-landscape:not(.is-pseudo-fs):not(:fullscreen) { max-width: calc(var(--ph) * 1.6); height: auto; aspect-ratio: 16 / 10; }
+}
+.play-bar[hidden], .play-bar [hidden], .player-notice[hidden] { display: none; }
 .player-notice { position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 4; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 12px; background: rgba(40, 10, 30, .94); border: 1px solid var(--pink); font-size: .9rem; }
 .player-notice span { flex: 1 1 200px; }
 [data-fullscreen][aria-pressed="true"] { box-shadow: 0 0 0 2px var(--focus) inset; }
