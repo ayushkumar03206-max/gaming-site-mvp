@@ -164,3 +164,19 @@ Tests: 48 Python OK, 135/135 JS, build OK, `check_site: OK (49 pages)`. Browser,
 Not done: real phone, Firefox/Safari, official PageSpeed score, starting each game on the live site today.
 Waiting on owner: approval #13 (now covers more, see APPROVAL_REQUESTS), #5 EEA/UK consent message (required), #4 domain email.
 Next: final re-check on or after 2026-12-29, then submission by the owner if #5 is confirmed (deadline 2026-12-31).
+
+## 2026-12-25 (manual session; entry added 2026-12-26 from git and APPROVAL_REQUESTS)
+Two approved deploys: 121fefc (#13, #14: bigger games, Gummy Grid guide, titles, one address per page, longer Categories and Two Player pages) and 66edbe7 (#16: master-audit fixes). Login kept off (#15 postponed). Master audit: verdict B. The replay video fix was written but not committed.
+
+## 2026-12-26 (scheduled run)
+Done:
+- Finished the replay video fix left uncommitted on 2026-12-25 (bug #13). The recorder now films a fixed-size copy of the game, at most 1280 px on the long side. New browser test: fails on the old code, passes on the new.
+- Old and new compared with tools/replay-check.js (one run each): resize and rotation gave an encoder error before, none now; 1920x1080 with 2x pixels gave no replay before, now a 3.3 s clip.
+- Frame times at phone size, CPU 4x slower, single runs of Tower Builder, Noodle Snek and Highway Rush: median 16.7 ms before and after, p95 no worse. A real phone was not tested.
+- New low bug #16: a first run of about 3 s right after opening the browser can end without a replay. The slow encoder start was there before the fix too.
+- Party test helper fixed (bug #17). It failed on the old kit too; the game itself had loaded each time. The live Noodle Snek page opened 12/12 times at phone size.
+- Live check (main = 66edbe7): 42/42 sitemap pages 200 with the AdSense tag, one h1, correct canonical, no noindex, no duplicate titles or descriptions; ads.txt, robots.txt and 404 correct. The other games were not opened on the live site today.
+Tests: 48 Python OK, 135/135 JS, build OK, `check_site: OK (49 pages)`, ads.txt and ca-pub ID unchanged. Browser, local build: replay 5/5, kit-games 39/39, share 5/5, party 5/6 in two of the first three full runs, then 6/6 four times after the helper fix (bug #17). The browser, Wayblocker, Rush Arena and online suites were not run.
+Not done: real phone, Firefox/Safari, official PageSpeed score. No new content or visual change on purpose, this close to the submission.
+Waiting on owner: #5 EEA/UK consent message (required), #17 replay fix (suggested after the submission), #4 domain email.
+Next: final re-check 2026-12-29 or 30, then submission by the owner if #5 is confirmed (deadline 2026-12-31).
