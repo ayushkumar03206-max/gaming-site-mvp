@@ -21,6 +21,7 @@ async function openGame(slug, ctxOpts) {
   await page.goto(BASE + 'games/' + slug + '/index.html');
   await page.click('[data-play]');
   const frame = await (await page.waitForSelector('[data-player] iframe')).contentFrame();
+  await frame.waitForURL(/\/play\//); // the iframe starts blank; a check started before it navigates can hang
   await frame.waitForFunction(() => !!(window.GLKit && window.GLDebug));
   return { ctx, page, frame, errors };
 }

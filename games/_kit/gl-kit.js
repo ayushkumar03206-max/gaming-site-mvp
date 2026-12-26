@@ -194,7 +194,7 @@
    * localStorage/IndexedDB, and it is gone when the page is closed or reloaded.
    * Long runs keep only the last SEG_KEEP segments of SEG_MS each, so memory stays bounded
    * (about 1 Mbit/s, i.e. at most ~25 MB for a 3-minute tail). */
-  var R = { SEG_MS: 60000, SEG_KEEP: 3, BITRATE: 1000000, FPS: 30, END_SCREENS: ['over', 'result', 'gl-party', 'gl-party-res'] };
+  var R = { SEG_MS: 60000, SEG_KEEP: 3, BITRATE: 1000000, FPS: 30, MAX_SIDE: 1280, END_SCREENS: ['over', 'result', 'gl-party', 'gl-party-res'] };
   var rs = { run: null, last: [], ui: null, player: null };
   function pickMime() {
     var M = window.MediaRecorder;
@@ -221,12 +221,36 @@
     seg.activeMs = 0; seg.since = Date.now();
     return seg;
   }
+  /** The recorder films a copy of the game canvas that keeps one size for the whole run. Filming the game canvas itself
+   * broke the MP4 when the phone was rotated or the window resized, and very large canvases were too slow to encode. */
+  function filmCanvas(src) {
+    var k = Math.min(1, R.MAX_SIDE / Math.max(src.width, src.height)), f = document.createElement('canvas');
+    f.width = Math.max(2, Math.round(src.width * k / 2) * 2); f.height = Math.max(2, Math.round(src.height * k / 2) * 2);
+    return f;
+  }
+  function film(run) {
+    var s = run.src, f = run.film, g = run.filmCtx;
+    if (!s.width || !s.height) return;
+    var k = Math.min(f.width / s.width, f.height / s.height), w = s.width * k, h = s.height * k;
+    if (f.width - w < 3) w = f.width;                         // rounding to even sizes must not leave a hairline
+    if (f.height - h < 3) h = f.height;
+    g.fillStyle = '#05060e'; g.fillRect(0, 0, f.width, f.height);
+    g.drawImage(s, (f.width - w) / 2, (f.height - h) / 2, w, h); // after a rotation the picture is fitted with borders
+  }
   function beginRun() {
-    var c = findCanvas(), mime = pickMime(), stream;
-    try { stream = c.captureStream(R.FPS); } catch (e) { return; }
-    var run = { stream: stream, mime: mime, segs: [], paused: false, timer: null };
+    var c = findCanvas(), mime = pickMime(), f = filmCanvas(c), g = f.getContext('2d', { alpha: false }), stream;
+    if (!g) return;
+    try { stream = f.captureStream(R.FPS); } catch (e) { return; }
+    var run = { stream: stream, mime: mime, segs: [], paused: false, timer: null, src: c, film: f, filmCtx: g, raf: 0 };
+    film(run);
     var seg = newSegment(run);
     if (!seg) { stopTracks(run); return; }
+    var lastFilm = 0, gap = 1000 / R.FPS - 4;                 // -4 ms: a 60 Hz screen then films every second frame
+    run.raf = requestAnimationFrame(function loop(t) {
+      run.raf = requestAnimationFrame(loop);
+      if (run.paused || t - lastFilm < gap) return;
+      lastFilm = t; film(run);
+    });
     run.segs.push(seg);
     run.timer = setInterval(function () { rotate(run); }, 1000);
     rs.run = run;
@@ -246,7 +270,7 @@
   function endRun(keep, screenId) {
     var run = rs.run; rs.run = null;
     if (!run) return;
-    clearInterval(run.timer);
+    clearInterval(run.timer); cancelAnimationFrame(run.raf);
     var s = cur(run);
     if (run.paused && s.rec.state === 'paused') try { s.rec.resume(); } catch (e) { /* ignore */ }
     try { if (s.rec.state !== 'inactive') s.rec.stop(); } catch (e) { /* ignore */ }

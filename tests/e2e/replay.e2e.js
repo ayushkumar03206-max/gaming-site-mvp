@@ -85,3 +85,21 @@ test('replay: DOM-based games (no canvas) never show a replay button', async () 
   assert.strictEqual(await frame.locator('[data-replay]').count(), 0);
   await page.close();
 });
+
+test('replay: rotating the phone during a run does not break the video', async () => {
+  const context = await browser.newContext({ viewport: { width: 412, height: 860 }, deviceScaleFactor: 2 });
+  const page = await context.newPage(), codec = [];
+  page.on('console', m => { if (/avc1/.test(m.text())) codec.push(m.text()); }); // Chrome's "resolution changed while recording" error
+  await page.goto(BASE + 'play/snake-arena/index.html');
+  await page.waitForFunction(() => !!(window.GLKit && window.GLDebug));
+  await page.click('[data-start]');
+  await page.waitForTimeout(700);
+  await page.setViewportSize({ width: 860, height: 412 });
+  await page.waitForSelector('#over:not([hidden])', { timeout: 60000 });
+  await page.click('#over [data-replay]:not([hidden])', { timeout: 15000 });
+  await page.waitForFunction(() => document.querySelector('.replay-ov video').videoWidth > 0, null, { timeout: 10000 });
+  const v = await page.evaluate(() => { const e = document.querySelector('.replay-ov video'); return { w: e.videoWidth, h: e.videoHeight, err: e.error }; });
+  assert.ok(v.h > v.w && Math.max(v.w, v.h) <= 1280 && !v.err, 'keeps the starting shape, at most 1280 px: ' + JSON.stringify(v));
+  assert.deepStrictEqual(codec, []);
+  await context.close();
+});
