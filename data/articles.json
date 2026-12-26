@@ -146,7 +146,7 @@
             "Collect coins that sit in the gap you are already using or the one next to it. A coin is never a trap by itself, but swerving for it after a row has passed breaks the one-lane promise described above.",
             "Near misses happen naturally when you drive through a single-lane gap on Normal or Hard, because the cars on either side are in the next lane. You do not need to take extra risks to earn them.",
             "Steering is smooth, not snapped to lanes: the car keeps moving while you hold a key and stops where you let go. Hold for about a third of a second to cross one lane, and check that the car sits in the middle of the new lane. On touch screens the car follows your finger, so lift or hold your finger over the centre of a lane, not over a lane line.",
-            "Each difficulty keeps its own best score on your device, so a long Easy run will not hide your Hard record."
+            "Each difficulty keeps its own best score during your visit, so a long Easy run will not hide your Hard record."
           ]
         },
         {
@@ -292,7 +292,7 @@
           "h": "Reaching 2048 and beyond"
         },
         {
-          "p": "None of our simple test players reached 1024 or 2048 in 200 games each, which shows how much careful play the target needs. It takes many fusions in a row without letting the grid fill up. When you do get there, the game congratulates you and lets you keep playing for a higher score. Your unfinished game is saved on your device, so you can stop between sessions and pick it up later without losing the board."
+          "p": "None of our simple test players reached 1024 or 2048 in 200 games each, which shows how much careful play the target needs. It takes many fusions in a row without letting the grid fill up. When you do get there, the game congratulates you and lets you keep playing for a higher score. Your unfinished game survives a page refresh, but closing the tab ends it, so set aside enough time for a serious attempt."
         },
         {
           "ul": [
@@ -379,7 +379,7 @@
           ]
         },
         {
-          "p": "Your best star result for each level is saved on your device, so a worse run never takes stars away. In a round for two to four players everyone gets a single attempt at the level and any crash ranks below every clean park. There, a slow clean park beats a fast crash."
+          "p": "Your best star result for each level is kept for your visit, so a worse run never takes stars away. In a round for two to four players everyone gets a single attempt at the level and any crash ranks below every clean park. There, a slow clean park beats a fast crash."
         }
       ]
     },

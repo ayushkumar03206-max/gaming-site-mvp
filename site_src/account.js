@@ -1,4 +1,5 @@
-/* Optional player login. Guests play exactly as before: scores stay on the device. After "Continue with Google" the
+/* Optional player login. Guests start from zero on every visit: their scores live in
+ * sessionStorage until the tab closes. After "Continue with Google" the
  * same scores, stars and level follow the player to every device. Merging rules: account-core.js. Storage: cloud.js. */
 (function () {
   'use strict';
@@ -11,6 +12,15 @@
   function get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
   function set(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage blocked */ } }
   function owner() { var o = get(OWNER); return o && typeof o.uid === 'string' ? o.uid : null; }
+  function store() { return owner() ? localStorage : sessionStorage; }
+  /** At login: what the guest did in this visit moves to the kept storage, where sync() finds it. */
+  function adopt() {
+    try {
+      A.write(localStorage, A.merge(A.read(localStorage), A.read(sessionStorage)));
+      var half = sessionStorage.getItem('gl_fusion_save'); if (half && !localStorage.getItem('gl_fusion_save')) localStorage.setItem('gl_fusion_save', half);
+      A.clear(sessionStorage);
+    } catch (e) { /* storage blocked */ }
+  }
   function name() { var p = get(NAME); return A.cleanName(p && p.name); }
   function connect() {
     if (!cloud) { cloud = import(base + 'assets/cloud.js').then(function (m) { return m.connect(CFG); }); cloud.catch(function () { cloud = null; }); }
@@ -65,7 +75,7 @@
     var link = document.querySelector('[data-profile-link]'), inn = !!owner();
     if (link) link.textContent = inn ? (name() || 'Profile') : 'Log in';
     if (!page) return;
-    var s = A.summary(A.read(localStorage)), titles = {};
+    var s = A.summary(A.read(store())), titles = {};
     (window.GL_GAMES || []).forEach(function (g) { titles[g.slug] = g.title; });
     el('[data-guest]').hidden = inn; el('[data-member]').hidden = !inn;
     if (inn) {
@@ -109,7 +119,7 @@
         return connect().then(function (c) { return c.signIn(); }).then(function (uid) {
           var before = owner();
           if (before && before !== uid) forget();                  // scores of another profile never mix into this one
-          set(OWNER, { uid: uid }); say('Loading your profile…');
+          set(OWNER, { uid: uid }); adopt(); say('Loading your profile…');
           return sync().then(function () { say('You are logged in. Your scores now follow you to every device.'); el('[data-hello]').focus(); });
         });
       });

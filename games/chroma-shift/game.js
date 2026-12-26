@@ -11,9 +11,8 @@
   if (!C) { post({ type: 'gl:error', message: 'Game files are missing.' }); return; }
 
   // ---------------- progress ----------------
-  function load() { try { return JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (e) { return null; } }
-  var prog = load() || { unlocked: 1, levels: {} };
-  function save() { try { localStorage.setItem(STORE, JSON.stringify(prog)); } catch (e) { /* ignore */ } }
+  var prog = GLKit.load(STORE, null) || { unlocked: 1, levels: {} };
+  function save() { GLKit.save(STORE, prog); }
   function totalScore() { var s = 0, st = 0; Object.keys(prog.levels).forEach(function (k) { s += prog.levels[k].score; st += prog.levels[k].stars; }); return { score: s, stars: st }; }
 
   // ---------------- state ----------------
@@ -38,7 +37,7 @@
   $('levels').addEventListener('click', function (e) { var b = e.target.closest('.lv'); if (b && !b.disabled) startLevel(+b.dataset.level); });
   $('continueBtn').addEventListener('click', function () { startLevel(Math.min(prog.unlocked, C.MAX_LEVEL)); });
   $('resetProgress').addEventListener('click', function () {
-    if (window.confirm('Reset all Mood Tiles progress on this device? This cannot be undone.')) { prog = { unlocked: 1, levels: {} }; save(); home(); }
+    if (window.confirm('Reset all Mood Tiles progress? This cannot be undone.')) { prog = { unlocked: 1, levels: {} }; save(); home(); }
   });
 
   // video of the level for "Post on social media" / download (GLKit.clip), 2026-12-01

@@ -4,6 +4,15 @@
   var root = document.body.getAttribute('data-root') || '';
   var GAMES = window.GL_GAMES || [];
   var PLAYS_KEY = 'gl_plays_v1';
+  // Guests start from zero on every visit: their progress lives in sessionStorage (rules: games/_kit/gl-kit.js).
+  // Only a logged-in player's progress stays in localStorage. Progress an older version left there for a guest is removed.
+  function member() { try { var o = JSON.parse(localStorage.getItem('gl_account')); return !!(o && o.uid); } catch (e) { return false; } }
+  function progressStore() { return member() ? localStorage : sessionStorage; }
+  try {
+    if (!member()) Object.keys(localStorage).forEach(function (k) {
+      if (/^gl_.*_best(_|$)|^gl_(parking_stars|gummy_progress|fusion_save|chroma_shift_v1|pathforge_v1|plays_v1)$/.test(k)) localStorage.removeItem(k);
+    });
+  } catch (e) { /* storage blocked */ }
 
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
@@ -30,7 +39,7 @@
   function card(g) {
     var href = root + 'games/' + g.slug + '/';
     var c = g.cats[0] || { slug: '', name: '' };
-    var b = '<span class="badge badge-play">Playable now</span>' + (g.isNew ? '<span class="badge badge-new">New</span>' : '') + (g.saves ? '<span class="badge">Saves progress</span>' : '');
+    var b = '<span class="badge badge-play">Playable now</span>' + (g.isNew ? '<span class="badge badge-new">New</span>' : '') + (g.saves ? '<span class="badge">Saves with login</span>' : '');
     return '<article class="card"><a class="card-thumb" href="' + href + '" tabindex="-1" aria-hidden="true"><img src="' + root + g.thumb + '" alt="" width="320" height="200" loading="lazy"></a>' +
       '<div class="card-body"><div class="card-meta"><a class="chip" href="' + root + 'categories/' + c.slug + '/">' + esc(c.name) + '</a></div>' +
       '<h3><a href="' + href + '">' + esc(g.title) + '</a></h3><p>' + esc(g.desc) + '</p><div class="badges">' + b + '</div>' +
@@ -93,13 +102,13 @@
   // Popular with you (local only)
   var RENAMED = { pathforge: 'wayblocker', 'neon-dodge': 'rush-arena' }; // games renamed 2026-12-01: keep their play counts
   function plays() {
-    var p; try { p = JSON.parse(localStorage.getItem(PLAYS_KEY) || '{}'); } catch (e) { return {}; }
+    var p; try { p = JSON.parse(progressStore().getItem(PLAYS_KEY) || '{}'); } catch (e) { return {}; }
     Object.keys(RENAMED).forEach(function (o) { if (p[o]) { var n = RENAMED[o], a = p[o], b = p[n] || { n: 0, last: 0 }; p[n] = { n: a.n + b.n, last: Math.max(a.last, b.last) }; delete p[o]; } });
     return p;
   }
   window.GLRecordPlay = function (slug) {
     var p = plays(); var r = p[slug] || { n: 0, last: 0 }; r.n++; r.last = Date.now(); p[slug] = r;
-    try { localStorage.setItem(PLAYS_KEY, JSON.stringify(p)); } catch (e) { /* ignore */ }
+    try { progressStore().setItem(PLAYS_KEY, JSON.stringify(p)); } catch (e) { /* ignore */ }
     if (window.GLAccountChanged) window.GLAccountChanged();
   };
   var pop = document.querySelector('[data-popular]');

@@ -302,8 +302,8 @@ def badges(ctx: Ctx, g) -> str:
         out.append('<span class="badge badge-new">Online</span>')
     if ctx.is_new(g):
         out.append('<span class="badge badge-new">New</span>')
-    if g.get("saves_progress"):
-        out.append('<span class="badge">Saves progress</span>')
+    if g.get("saves_progress") and account_config(ctx):
+        out.append('<span class="badge">Saves with login</span>')
     return "".join(out)
 
 
@@ -412,7 +412,7 @@ def build_home(ctx: Ctx) -> None:
     <p class="lead">Hand-built games that load in seconds on phone, tablet or desktop. {"No downloads, no login needed" if account_config(ctx) else "No downloads, no accounts"}, no fake hype.</p>
     <div class="hero-cta"><a class="btn btn-primary" href="games/{hg['slug']}/index.html">Play {e(hg['title'])}</a>
     <a class="btn btn-ghost" href="games/index.html">Browse all games</a></div>
-    <ul class="hero-points"><li>Runs in your browser</li><li>Touch &amp; keyboard</li><li>Progress saved on your device</li></ul>
+    <ul class="hero-points"><li>Runs in your browser</li><li>Touch &amp; keyboard</li><li>No download or sign-up</li></ul>
   </div>
   <a class="hero-card" href="games/{hg['slug']}/index.html">
     <img src="play/{hg['slug']}/{hg['thumbnail']}" alt="{e(hg['title'])} artwork" width="640" height="400" fetchpriority="high" decoding="async">
@@ -435,8 +435,8 @@ def build_home(ctx: Ctx) -> None:
                     f"Added in the last {ctx.site.get('new_game_window_days', 60)} days.", "", "new")
     body += section("Game categories", cat_tiles(ctx, root), "", "categories/index.html", "categories")
     body += section("Popular with you",
-                    '<div class="grid" data-popular data-empty="Play a few games and your most-played will show up here. This list lives only on your device."></div>',
-                    "Based only on games you've played on this device.", "", "popular")
+                    '<div class="grid" data-popular data-empty="Play a few games and your most-played will show up here. This list lasts for your current visit."></div>',
+                    "Based only on games you've played during this visit.", "", "popular")
     if recent:
         body += section("Recently added", grid(ctx, recent, root), "", "games/index.html", "recent")
     body += about
@@ -602,7 +602,7 @@ def build_game_pages(ctx: Ctx) -> None:
       <dt>Categories</dt><dd class="chips">{cats}</dd>
       <dt>Platform</dt><dd>Desktop, tablet &amp; mobile browsers</dd>
       <dt>Modes</dt><dd>{e(mode_text(ctx, g))}</dd>
-      <dt>Progress</dt><dd>{'Saved on this device' if g.get('saves_progress') else 'Not saved'}</dd>
+      <dt>Progress</dt><dd>{('Saved if you log in; guests start fresh each visit' if account_config(ctx) else 'Kept until you close the tab') if g.get('saves_progress') else 'Not saved'}</dd>
       <dt>Added</dt><dd><time datetime="{e(g.get('date_added', ''))}">{e(g.get('date_added', ''))}</time></dd>
       <dt>Made by</dt><dd>{e(rec.get('owner', ctx.site['operator']))}</dd>
       <dt>Rights</dt><dd><a href="{root}licensing/index.html#{e(g['rights_id'])}">Rights record ({e(rec.get('status', 'unknown'))})</a></dd>
@@ -645,10 +645,10 @@ def build_profile(ctx: Ctx) -> None:
 <p class="lead">Logging in is optional. Every game works without it.</p>
 <div class="table-scroll"><table><thead><tr><th scope="col">What you get</th><th scope="col">Guest</th><th scope="col">Logged in</th></tr></thead><tbody>
 <tr><th scope="row">All games</th><td>Yes</td><td>Yes</td></tr>
-<tr><th scope="row">Scores and stars</th><td>On this device only</td><td>On every device you log in to</td></tr>
+<tr><th scope="row">Scores and stars</th><td>Until you close the tab</td><td>On every device you log in to</td></tr>
 <tr><th scope="row">Player level</th><td>No</td><td>Yes, it grows as you play</td></tr></tbody></table></div>
 <p><button type="button" class="btn btn-primary btn-lg" data-login>Continue with Google</button></p>
-<p class="muted small">Scores already on this device are added to your profile. We never see your Google password. Under 18? Ask a parent or guardian first. See what is stored in our <a href="../privacy/index.html">Privacy policy</a>.</p>
+<p class="muted small">Scores from this visit are added to your profile. We never see your Google password. Under 18? Ask a parent or guardian first. See what is stored in our <a href="../privacy/index.html">Privacy policy</a>.</p>
 </div>
 <div data-member hidden>
 <h2 data-hello tabindex="-1">Player</h2>
@@ -679,7 +679,7 @@ def build_info_pages(ctx: Ctx) -> None:
     s = ctx.site
     mail = contact_html(s)
     acc = bool(account_config(ctx))
-    updated = "2026-12-25"
+    updated = "2026-12-26"
     text_page(ctx, "about", "About us", f"Who runs {s['name']}, how we design, code and test our original browser games, and what we promise players.", f"""
 <p class="lead">{e(s['name'])} is an independent home for original browser games.</p>
 <p>We design and code every game ourselves using open web technology (HTML5, CSS and JavaScript), so games start instantly and work on phones, tablets and computers without installs or plug-ins.</p>
@@ -717,7 +717,7 @@ def build_info_pages(ctx: Ctx) -> None:
 <li>What you did just before it went wrong, and whether it happens every time.</li>
 <li>A screenshot, if you can take one.</li></ul>
 <h2>Before you write</h2>
-<ul><li><strong>Lost progress or best scores:</strong> {"if you were logged in, log in again on the Profile page to get them back. Without a login they are stored only in your own browser, so we have no copy to restore if its data was cleared." if acc else "these are stored only in your own browser. If the browser data was cleared, we have no copy to restore."}</li>
+<ul><li><strong>Lost progress or best scores:</strong> {"if you were logged in, log in again on the Profile page to get them back. Without a login they last only until you close the tab, so we have no copy to restore." if acc else "these last only until you close the tab, and every new visit starts from zero. We have no copy to restore."}</li>
 <li><strong>An online room that is slow to open:</strong> the multiplayer server may need a short moment to wake up. Wait a little and try again.</li>
 <li><strong>How a game works:</strong> every game page has instructions, tips and a short FAQ, and the <a href="../faq/index.html">site FAQ</a> covers general questions.</li></ul>""")
 
@@ -755,11 +755,12 @@ def build_info_pages(ctx: Ctx) -> None:
 """
     text_page(ctx, "privacy", "Privacy policy", f"What {s['name']} stores on your device, how Google ads use cookies, what online play sends, and the choices you have.", f"""
 <p class="muted">Last updated {updated}.</p>
-<h2>Summary</h2><p>{"Login is optional. If you play as a guest, your game progress stays in your own browser. If you log in, it is also saved in your player profile." if acc else "No accounts. Game progress stays in your own browser."} {"The site is free because it shows ads from Google." if adsense_client(ctx) else "No advertising trackers."}</p>
+<h2>Summary</h2><p>{"Login is optional. If you play as a guest, your game progress stays in your own browser until you close the tab. If you log in, it is saved in your player profile." if acc else "No accounts. Game progress stays in your own browser and is gone when you close the tab."} {"The site is free because it shows ads from Google." if adsense_client(ctx) else "No advertising trackers."}</p>
 <h2>Data stored on your device</h2>
-<p>We use your browser's <code>localStorage</code> for strictly functional purposes:</p>
-<ul><li>Game progress and high scores (for example unlocked levels and best scores).</li>
-<li>A list of games you've played recently and how often, used {"for the “Popular with you” section and, if you log in, for your player level. For guests it never leaves the device." if acc else "only for the “Popular with you” section. It never leaves your device."}</li>
+<p>We use your browser's own storage (<code>sessionStorage</code>, which empties when you close the tab, and <code>localStorage</code>) for strictly functional purposes:</p>
+<ul><li>Game progress and high scores (for example unlocked levels and best scores). {"For guests these last until you close the tab; if you log in, they are kept." if acc else "These last until you close the tab."}</li>
+<li>Game settings such as sound, speed and difficulty.</li>
+<li>A list of games you've played recently and how often, used {"for the “Popular with you” section and, if you log in, for your player level. For guests it is cleared when you close the tab and never leaves the device." if acc else "only for the “Popular with you” section. It is cleared when you close the tab and never leaves your device."}</li>
 <li>An optional name for your shared game videos, if you add one. Replays of your last game are made in your browser and are gone when you close or reload the page. A video leaves your device only if you choose to post it.</li>
 <li>Your privacy choices.</li></ul>
 <p>You can clear this at any time by clearing site data in your browser.</p>
@@ -779,7 +780,7 @@ def build_info_pages(ctx: Ctx) -> None:
 <h2>Ownership</h2><p>All games, code, artwork and text on this site are owned by {e(s['operator'])} unless stated otherwise on the <a href="../licensing/index.html">licensing page</a>.</p>
 <h2>Playing with other people</h2><p>Online rooms are private and opened with a code or invite link. Please choose a display name that doesn't insult or impersonate anyone, and don't try to cheat, overload or break into the multiplayer server.</p>{terms_login}
 <h2>Advertising and other websites</h2><p>This site is free to use and may show ads from Google AdSense. Ads and links can lead to websites we don't control, and those sites have their own terms. How ads use cookies is explained in our <a href="../privacy/index.html">Privacy policy</a>.</p>
-<h2>No warranty</h2><p>Games are provided “as is”. We work hard to keep them bug-free but can't guarantee uninterrupted availability. Progress saved only on your device can be lost if you clear your browser data.</p>
+<h2>No warranty</h2><p>Games are provided “as is”. We work hard to keep them bug-free but can't guarantee uninterrupted availability. {"Unless you log in, progress" if acc else "Progress"} lasts only until you close the tab.</p>
 <h2>Limitation of liability</h2><p>To the extent permitted by law, we are not liable for indirect losses arising from use of the site.</p>
 <h2>Changes</h2><p>We may update these terms. The date above shows the latest version.</p>
 <h2>Contact</h2><p>{mail}</p>""")
@@ -804,8 +805,8 @@ def build_info_pages(ctx: Ctx) -> None:
         ("Do I need to download or sign up?", ("No. Games run directly in the browser. Logging in is optional and only keeps your scores the same on every device."
          if acc else "No. Games run directly in the browser. There are no accounts.")),
         ("Does it work on my phone?", "Yes. Every game supports touch controls and adapts to small screens. Use Fullscreen for the best experience."),
-        ("Where is my progress saved?", ("As a guest, in your browser on this device: clearing site data or switching device starts fresh. If you log in on the Profile page, your best scores, stars and levels follow you to every device. A half-finished game stays on the device you played it on."
-         if acc else "In your browser's local storage on this device. Clearing site data, or switching device or browser, starts fresh.")),
+        ("Where is my progress saved?", ("As a guest, only until you close the tab: every new visit starts from zero. If you log in on the Profile page, your best scores, stars and levels follow you to every device. A half-finished game stays on the device you played it on."
+         if acc else "Your scores, stars and levels are kept while the tab is open, even if you refresh the page. When you close it they are cleared, so every new visit starts from zero. Settings such as sound stay.")),
         ("Why don't you show play counts or ratings?", "We won't display numbers we can't verify. Sections like “Trending” are picked by our team and labelled that way."),
         ("A game won't load. What can I do?", "Press “Try again”, then reload the page. If it still fails, tell us your browser and device via the Contact page."),
         ("Can I put your games on my website?", "Not without permission. Contact us about licensing."),
@@ -926,7 +927,7 @@ def copy_assets(ctx: Ctx) -> None:
     # site-data.js: search index + tracking config, as a script so it works on file:// too
     index = [{"slug": g["slug"], "title": g["title"], "desc": g["short_description"], "tags": g.get("tags", []),
               "cats": [{"slug": c, "name": cat_name(ctx, c)} for c in g["categories"]],
-              "thumb": f"play/{g['slug']}/{g['thumbnail']}", "saves": bool(g.get("saves_progress")),
+              "thumb": f"play/{g['slug']}/{g['thumbnail']}", "saves": bool(g.get("saves_progress") and account_config(ctx)),
               "isNew": ctx.is_new(g)} for g in ctx.games]
     trackers = [t for t in ctx.tracking.get("trackers", [])]
     (dest / "site-data.js").write_text(

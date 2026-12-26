@@ -77,7 +77,7 @@
         "high score"
       ],
       "short_description": "Survive a neon arena of falling bars, spinning shards and laser sweeps. How long can you last?",
-      "description": "Rush Arena is an endless survival arcade game. Steer your glowing orb around the arena while pink bars rain down, orange shards spin across the field from level 2 and laser lines fire after a flashing warning from level 3. Every 15 seconds the pace picks up. Grab energy cores for +50 and chase your personal best, which is saved on your device.",
+      "description": "Rush Arena is an endless survival arcade game. Steer your glowing orb around the arena while pink bars rain down, orange shards spin across the field from level 2 and laser lines fire after a flashing warning from level 3. Every 15 seconds the pace picks up. Grab energy cores for +50 and chase your personal best for this visit.",
       "instructions": [
         "Move your orb to avoid every obstacle. One hit ends the run.",
         "You earn 10 points for every second you survive. Each energy core gives +50.",
@@ -126,13 +126,13 @@
         "color puzzle"
       ],
       "short_description": "Tap a tile to shift its color and its neighbors'. Turn the whole board one color before you run out of moves.",
-      "description": "Mood Tiles is a color-matching logic puzzle. Tapping a tile shifts it and the four tiles touching it one step along the color wheel. Your goal is to make every tile the same color within the move limit. Boards grow larger and use more colors as you progress through 30 levels. Your unlocked levels and stars are saved on your device. Every color also has its own symbol, so you can play without telling colors apart.",
+      "description": "Mood Tiles is a color-matching logic puzzle. Tapping a tile shifts it and the four tiles touching it one step along the color wheel. Your goal is to make every tile the same color within the move limit. Boards grow larger and use more colors as you progress through 30 levels. Unlocked levels and stars last for your visit, and a new visit starts again at level 1. Every color also has its own symbol, so you can play without telling colors apart.",
       "instructions": [
         "Tap a tile: it and its up/down/left/right neighbors move one step along the color wheel shown above the board.",
         "Make every tile the same color. Any color counts.",
         "Finish within the move limit to clear the level. Fewer moves earn more stars.",
         "Stuck? Use a hint. It highlights a useful tile but caps the level at 2 stars.",
-        "Your progress is saved automatically on this device."
+        "Your levels and stars stay while the page is open, even if you refresh it."
       ],
       "controls": {
         "desktop": "Click a tile. Arrow keys move the focus and Enter/Space taps. R restarts the level.",
@@ -299,7 +299,7 @@
         "Swipe across fruit to slice it. Each fruit is worth 1 point; star fruit is worth 3.",
         "Slice fruit in quick succession for a combo: the second piece scores x2, the third x3, up to x5.",
         "Bombs (dark circles marked ✕) cost 5 seconds and reset your combo.",
-        "The round lasts 60 seconds. Your best score is saved on this device.",
+        "The round lasts 60 seconds. Your best score stays on screen for your whole visit.",
         "Press P or Esc to pause."
       ],
       "controls": {
@@ -547,7 +547,7 @@
         "2048 tile"
       ],
       "short_description": "Slide numbered tiles, fuse equal pairs and build your way up to the 2048 tile.",
-      "description": "Number Melt is a sliding-merge number puzzle on a 4×4 grid. Every swipe moves all the tiles at once; when two tiles with the same number collide they fuse into one tile worth double. A new 2 or 4 appears after every move, so plan ahead to keep space free. Reach the 2048 tile to win, then keep going for a higher score. You get three undos per game, and an unfinished game is saved on your device.",
+      "description": "Number Melt is a sliding-merge number puzzle on a 4×4 grid. Every swipe moves all the tiles at once; when two tiles with the same number collide they fuse into one tile worth double. A new 2 or 4 appears after every move, so plan ahead to keep space free. Reach the 2048 tile to win, then keep going for a higher score. You get three undos per game, and an unfinished game survives a page refresh.",
       "instructions": [
         "Swipe or press an arrow key: every tile slides as far as it can in that direction.",
         "Two tiles with the same number that collide fuse into one tile with their sum. Each fusion adds that value to your score.",
@@ -704,7 +704,7 @@
         "Drive into the green bay marked P, line the car up with it and stop. Hold still for a moment to finish.",
         "The car turns with its front wheels, like a real car. Use reverse to straighten up.",
         "Touching a wall, a barrier or another car fails the level. Retry instantly with R or the Retry button.",
-        "Finish at or under the par time for 3 stars. Your best stars on each level are saved on this device.",
+        "Finish at or under the par time for 3 stars. Your best stars on each level are kept for your visit.",
         "Levels are grouped into Easy, Medium and Hard. You can play any level."
       ],
       "controls": {
@@ -800,7 +800,7 @@
         "levels"
       ],
       "short_description": "Swap squishy gummies, line up three or more and beat 30 match-three levels before your moves run out.",
-      "description": "Gummy Grid is a match-three puzzle on an 8×8 board. Swap two neighbouring gummies to line up three or more of a kind; they pop, the gummies above drop down and new ones fall in, which can set off a chain. Lines of four, lines of five and crossings make special gummies that clear a row, a column, a small area or a whole kind at once. Each of the 30 levels has its own goal and a move limit. Every gummy has its own shape as well as its own colour, there is no timer, and your unlocked levels and stars are saved on your device.",
+      "description": "Gummy Grid is a match-three puzzle on an 8×8 board. Swap two neighbouring gummies to line up three or more of a kind; they pop, the gummies above drop down and new ones fall in, which can set off a chain. Lines of four, lines of five and crossings make special gummies that clear a row, a column, a small area or a whole kind at once. Each of the 30 levels has its own goal and a move limit. Every gummy has its own shape as well as its own colour, and there is no timer. Unlocked levels and stars last for your visit.",
       "instructions": [
         "Swipe a gummy towards a neighbour to swap them. A swap counts only if it makes a line of three or more, or uses special gummies.",
         "Reach the goal shown above the board: score points, collect certain gummies or clear the pink jelly squares.",

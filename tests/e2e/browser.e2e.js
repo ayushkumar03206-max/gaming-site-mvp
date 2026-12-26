@@ -308,7 +308,7 @@ test('rush arena (neon-dodge): start, keyboard move, pause/resume, crash, best s
   await f.evaluate(() => NeonDodgeDebug.crash());
   await f.waitForSelector('#over:not([hidden])', { timeout: 3000 });
   const score = +(await f.textContent('#finalScore'));
-  const best = await f.evaluate(() => +localStorage.getItem('gl_neon_dodge_best'));
+  const best = await f.evaluate(() => +sessionStorage.getItem('gl_neon_dodge_best'));
   assert.ok(best >= score && best > 0, 'best saved');
   await page.keyboard.press('Enter');
   assert.ok(await f.isHidden('#over'));
@@ -372,8 +372,8 @@ test('chroma shift: play, hint, win, stars, progression, save, lose, restart [mo
     await f.tap('#restartBtn');
     assert.match(await f.textContent('#moves'), /^0 \//);
   }
-  // progress persists across reloads
-  const saved = await f.evaluate(() => JSON.parse(localStorage.getItem('gl_chroma_shift_v1')));
+  // progress lasts for the visit (new visits: tests/e2e/visit.e2e.js)
+  const saved = await f.evaluate(() => JSON.parse(sessionStorage.getItem('gl_chroma_shift_v1')));
   assert.ok(saved.unlocked >= 2 && saved.levels['1'].stars === 2);
   f = await startGame(page, 'chroma-shift');
   assert.match(await f.textContent('#continueBtn'), /level 2/);

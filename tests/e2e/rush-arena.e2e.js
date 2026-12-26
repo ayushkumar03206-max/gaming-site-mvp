@@ -18,7 +18,7 @@ test.after(async () => { if (browser) await browser.close(); });
 async function open(opts = {}) {
   const [w, h] = opts.size || [1366, 768], touch = w < 700;
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: touch, isMobile: touch, deviceScaleFactor: touch ? 2 : 1 });
-  if (opts.best != null) await ctx.addInitScript(b => { try { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('gl_neon_dodge_best', String(b)); sessionStorage.setItem('seeded', '1'); } } catch (e) { /* ignore */ } }, opts.best);
+  if (opts.best != null) await ctx.addInitScript(b => { try { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('gl_neon_dodge_best', String(b)); sessionStorage.setItem('seeded', '1'); } } catch (e) { /* ignore */ } }, opts.best);
   const page = await ctx.newPage();
   const problems = [];
   page.on('pageerror', e => problems.push('pageerror: ' + e.message));
@@ -137,7 +137,7 @@ test('score + best: existing best 798 is kept; game over shows score, best, time
   assert.strictEqual(await f.textContent('#oBest'), '798');
   assert.match(await f.textContent('#oTime'), /^0:0[1-3]$/);
   assert.strictEqual(await f.textContent('#oLevel'), '1');
-  assert.strictEqual(await f.evaluate(() => localStorage.getItem('gl_neon_dodge_best')), '798', 'best score not overwritten');
+  assert.strictEqual(await f.evaluate(() => sessionStorage.getItem('gl_neon_dodge_best')), '798', 'best score not overwritten');
   await page.keyboard.press('Enter');
   assert.strictEqual((await st(f)).mode, 'play', 'Enter plays again');
   await f.evaluate(() => RushDebug.crash()); await f.waitForSelector('#over:not([hidden])');
@@ -157,7 +157,7 @@ test('score + best: a higher score replaces the best and says so', async () => {
   await f.evaluate(() => RushDebug.crash()); await f.waitForSelector('#over:not([hidden])');
   const s = await st(f);
   assert.match(await f.textContent('#overTitle'), /New best/);
-  assert.strictEqual(await f.evaluate(() => localStorage.getItem('gl_neon_dodge_best')), String(s.score));
+  assert.strictEqual(await f.evaluate(() => sessionStorage.getItem('gl_neon_dodge_best')), String(s.score));
   assert.deepStrictEqual(problems, []);
   await ctx.close();
 });

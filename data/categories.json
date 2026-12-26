@@ -17,7 +17,7 @@
       "icon": "◆",
       "description": "Logic and pattern games you can solve at your own pace.",
       "guide": [
-        "These are games you can think through at your own pace. Mood Tiles has 30 generated levels that are checked to be solvable, with hints and colour-blind symbols. Number Melt is a sliding-merge number puzzle with undo and a saved game, and Bubble Besties rewards planning bank shots off the walls. Gummy Grid is a match-three puzzle: swap neighbouring gummies to make lines, with a goal and a move limit on each of its 30 levels.",
+        "These are games you can think through at your own pace. Mood Tiles has 30 generated levels that are checked to be solvable, with hints and colour-blind symbols. Number Melt is a sliding-merge number puzzle with undo, and Bubble Besties rewards planning bank shots off the walls. Gummy Grid is a match-three puzzle: swap neighbouring gummies to make lines, with a goal and a move limit on each of its 30 levels.",
         "Flip Twins tests recall on three board sizes, and Wayblocker adds a puzzle layer to a two-player race: every wall you place changes both players' shortest routes.",
         "A good first pick is Mood Tiles for short sessions, or Number Melt if you like longer games you can leave and resume later."
       ]
@@ -55,7 +55,7 @@
         "Brain games are short challenges for focus, memory and planning. Flip Twins trains recall with three board sizes and a two-player mode, Mood Tiles is about colour logic, Number Melt is about planning merges several moves ahead, and Gummy Grid asks you to spot the best swap with a limited number of moves.",
         "None of them has a countdown, so they suit a calm break as much as a challenge. Flip Twins does give a higher score for a faster finish. Mood Tiles adds symbols to every colour, so it can be played without relying on colour vision.",
         "Each game has its own way to get better. In Flip Twins, flip cards in a fixed order and name what you see, for example \"star, top left\". In Number Melt, keep your highest tile in one corner and avoid the direction that pulls it out. In Mood Tiles, every tap changes the tile you touch and its neighbours, so corner taps are useful for small repairs.",
-        "Flip Twins is the shortest, from 6 pairs on Easy to 15 pairs on Hard. Number Melt can last much longer, and an unfinished game is saved on your device so you can come back to it."
+        "Flip Twins is the shortest, from 6 pairs on Easy to 15 pairs on Hard. Number Melt can last much longer, so pick it when you have time to finish: closing the tab ends the game."
       ]
     },
     {

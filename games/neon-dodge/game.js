@@ -10,8 +10,7 @@
   if (!ctx || !L || !K) { post({ type: 'gl:error', message: 'Your browser could not start the game.' }); return; }
 
   var BEST_KEY = 'gl_neon_dodge_best'; // unchanged on purpose: keeps every player's existing best score
-  var best = 0;
-  try { best = Math.max(0, Math.floor(+localStorage.getItem(BEST_KEY) || 0)); } catch (e) { best = 0; }
+  var best = Math.max(0, Math.floor(+K.load(BEST_KEY, 0) || 0));
 
   // ------------------------------------------------------------------ screen <-> world (u units)
   var W = 0, H = 0, DPR = 1, S = 1; // S = pixels per u
@@ -149,7 +148,7 @@
   function gameOver() {
     mode = 'over'; musicStop();
     var s = L.score(run.t, run.bonus), isBest = s > best;
-    if (isBest) { best = s; try { localStorage.setItem(BEST_KEY, String(best)); } catch (e) { /* ignore */ } }
+    if (isBest) { best = s; K.save(BEST_KEY, best); }
     if (isBest && s > 0) K.markBest();
     $('finalScore').textContent = s; $('oBest').textContent = best; $('oTime').textContent = fmt(run.t);
     $('oLevel').textContent = run.level; $('oCores').textContent = run.cores;

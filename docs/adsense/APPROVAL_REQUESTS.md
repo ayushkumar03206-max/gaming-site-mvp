@@ -55,3 +55,6 @@ Noodle Snek arena size, privacy details about shared videos, home page title, fu
 
 ## #18 Deploy the party effects in all 16 games — APPROVED & DEPLOYED 2026-12-26 (b33ef8a; live check: 42/42 pages with the AdSense tag, ads.txt unchanged, 16/16 games start and celebrate at phone size)
 Owner asked for it in chat. Fireworks, confetti, win banner with a short stop, combo words and new synthesised sounds (no audio files, nothing downloaded). Changes games/_kit/gl-kit.js and every game's own moments; no game rule, page text (except one Updates entry), AdSense code or ads.txt change. Would go live together with #17.
+
+## #19 Deploy: guests start from zero on every visit — PENDING (2026-12-26)
+Owner asked for it in chat. Scores, stars, levels, unfinished games and play counts of a guest last until the tab is closed (sessionStorage); settings stay; a logged-in player keeps everything. Login is still off, so for now this applies to every player. On the first visit after the deploy, progress stored by older versions is removed from the player's device and cannot be brought back. Page texts, privacy, terms and FAQ updated to match. No AdSense code or ads.txt change.

@@ -28,13 +28,13 @@ async function device(cloud, saves, vp) {
   await ctx.exposeFunction('__pick', () => cloud.pick);
   await ctx.exposeFunction('__db', (op, ref, d) => { if (cloud.down) throw new Error('offline'); if (op === 'get') return cloud.docs[ref] || null; if (op === 'del') delete cloud.docs[ref]; else { cloud.docs[ref] = d; cloud.writes = (cloud.writes || 0) + 1; } });
   const page = await ctx.newPage(); page.on('pageerror', e => errors.push(e.message)); page.on('dialog', d => d.accept());
-  await page.goto(BASE + 'faq/'); await page.evaluate(s => Object.keys(s).forEach(k => localStorage.setItem(k, JSON.stringify(s[k]))), saves || {});
+  await page.goto(BASE + 'faq/'); await page.evaluate(s => Object.keys(s).forEach(k => (k === 'gl_sound_muted' ? localStorage : sessionStorage).setItem(k, JSON.stringify(s[k]))), saves || {});
   return { ctx, page, errors, ls: k => page.evaluate(x => JSON.parse(localStorage.getItem(x)), k), login: async () => { await page.goto(BASE + 'profile/'); await page.click('[data-login]:not([disabled])'); } };
 }
 const status = (p, re) => p.waitForFunction(s => new RegExp(s).test(document.querySelector('[data-status]').textContent), re.source, { timeout: 20000 });
 const stored = (cloud, uid) => JSON.parse(cloud.docs['profiles/' + uid].data);
 
-test('guest: nothing is loaded from Google outside the Profile page, scores stay on the device', async () => {
+test('guest: nothing is loaded from Google outside the Profile page, scores stay in this visit', async () => {
   const cloud = { docs: {}, pick: {} }, d = await device(cloud, { gl_brick_best: 700 });
   await d.page.goto(BASE); assert.strictEqual(await d.page.textContent('[data-profile-link]'), 'Log in');
   await d.page.waitForTimeout(1800); assert.strictEqual(cloud.loads || 0, 0);
@@ -94,4 +94,18 @@ test('delete my profile erases the stored copy and this device', async () => {
   await d.login(); await status(d.page, /You are logged in/); await d.page.click('[data-delete]'); await status(d.page, /has been deleted/);
   assert.deepStrictEqual(cloud.docs, {}); assert.strictEqual(await d.ls('gl_brick_best'), null); assert.ok(await d.page.isVisible('[data-login]')); assert.deepStrictEqual(d.errors, []);
   await d.ctx.close();
+});
+
+test('closing the site: a logged-in player keeps everything, and after log out the next visit starts from zero', async () => {
+  const cloud = { docs: {}, pick: { uid: 'asha' } }, d = await device(cloud, { gl_snake_best_classic: 88, gl_gummy_progress: { unlocked: 4, stars: { 1: 3 } } });
+  const visit = async () => {
+    const p = await d.ctx.newPage(); await p.goto(BASE + 'games/snake-arena/'); await p.click('[data-play]');
+    const f = await (await p.waitForSelector('[data-player] iframe')).contentFrame(); await f.waitForFunction(() => !!window.GLKit);
+    const v = await f.evaluate(() => [GLKit.load('gl_snake_best_classic', null), GLKit.load('gl_gummy_progress', null)]); await p.close(); return v;
+  };
+  assert.deepStrictEqual(await visit(), [null, null]);                    // another visit of a guest sees nothing
+  await d.login(); await status(d.page, /You are logged in/);
+  assert.deepStrictEqual(await visit(), [88, { unlocked: 4, stars: { 1: 3 } }]);
+  await d.page.click('[data-logout]'); await status(d.page, /logged out/); assert.deepStrictEqual(await visit(), [null, null]);
+  assert.strictEqual(stored(cloud, 'asha').gl_snake_best_classic, 88); assert.deepStrictEqual(d.errors, []); await d.ctx.close();
 });

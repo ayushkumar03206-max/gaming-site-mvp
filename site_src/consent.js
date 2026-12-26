@@ -3,7 +3,7 @@
  * - Nothing optional loads before an explicit opt-in. Default = rejected.
  * - The banner only appears automatically when at least one tracker is enabled.
  * - "Privacy settings" buttons ([data-consent-open]) reopen the panel at any time.
- * - Game progress in localStorage is strictly functional and is not gated here.
+ * - Game progress in browser storage is strictly functional and is not gated here.
  */
 (function () {
   'use strict';
@@ -55,7 +55,7 @@
       : '<p>No optional scripts are enabled on this site right now. Only strictly necessary storage (your game progress and this choice) is used.</p>';
     panel.innerHTML =
       '<h2 id="consent-title">Privacy settings</h2>' +
-      '<p>Games save progress on your device. That is required for them to work. Anything optional stays off unless you turn it on.</p>' +
+      '<p>Games keep your progress in your browser while you play. That is required for them to work. Anything optional stays off unless you turn it on.</p>' +
       '<label><input type="checkbox" checked disabled><span><strong>Strictly necessary</strong><br>Game progress, high scores and this setting. Stored only in your browser.</span></label>' +
       rows +
       '<div class="consent-actions">' +

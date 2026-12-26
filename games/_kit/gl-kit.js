@@ -36,10 +36,16 @@
   };
 
   // ---- storage (never throws: private mode / blocked storage just means no saving)
+  // Progress (best scores, stars, levels, unfinished games) of a guest lives in sessionStorage: it survives a page
+  // refresh and is gone when the tab is closed, so every new visit starts from zero. Only a logged-in player's
+  // progress is kept (localStorage + profile, see site_src/account.js). Sound, speed and similar settings always stay.
+  var PROGRESS = /_best(_|$)|^gl_(parking_stars|gummy_progress|fusion_save|chroma_shift_v1|pathforge_v1)$/;
+  function member() { try { var o = JSON.parse(localStorage.getItem('gl_account')); return !!(o && o.uid); } catch (e) { return false; } }
+  function storeFor(key) { return PROGRESS.test(key) && !member() ? sessionStorage : localStorage; }
   K.load = function (key, def) {
-    try { var v = localStorage.getItem(key); return v == null ? def : JSON.parse(v); } catch (e) { return def; }
+    try { var v = storeFor(key).getItem(key); return v == null ? def : JSON.parse(v); } catch (e) { return def; }
   };
-  K.save = function (key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) { /* ignore */ } };
+  K.save = function (key, val) { try { storeFor(key).setItem(key, JSON.stringify(val)); } catch (e) { /* ignore */ } };
   /** Best score helper. better(a,b) defaults to "higher is better". Returns {get, submit(score)->isNewBest}. */
   K.best = function (key, better) {
     better = better || function (a, b) { return a > b; };
