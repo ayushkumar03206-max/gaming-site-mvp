@@ -47,11 +47,11 @@ Owner approved in chat to put everything live with the login kept off. main = 12
 ## #15 Switch on the optional Google login — POSTPONED by the owner 2026-12-25 (do not ask again; keep it off)
 Needs the owner's real login test on the practice site first, then a separate yes. To switch on: data/account.json enabled = true.
 
-## #17 Deploy the replay video fix (bug #13) - PENDING
+## #17 Deploy the replay video fix (bug #13) - APPROVED & DEPLOYED 2026-12-26 (b33ef8a; live check: 42/42 pages with the AdSense tag, ads.txt unchanged, 16/16 games start and celebrate at phone size)
 Changes: the shared replay recorder in games/_kit/gl-kit.js and one Updates entry. No game rule, page text, AdSense code or ads.txt change. Risk: low, but the file is used by all games; can be reverted. Recommendation: put it live after the AdSense submission, because it does not affect the review.
 
 ## #16 Deploy the master-audit fixes — APPROVED & DEPLOYED 2026-12-25 (66edbe7; live check: 42/42 pages with the AdSense tag, ads.txt unchanged)
 Noodle Snek arena size, privacy details about shared videos, home page title, fuller search descriptions. No game or AdSense change.
 
-## #18 Deploy the party effects in all 16 games — PENDING (2026-12-26)
+## #18 Deploy the party effects in all 16 games — APPROVED & DEPLOYED 2026-12-26 (b33ef8a; live check: 42/42 pages with the AdSense tag, ads.txt unchanged, 16/16 games start and celebrate at phone size)
 Owner asked for it in chat. Fireworks, confetti, win banner with a short stop, combo words and new synthesised sounds (no audio files, nothing downloaded). Changes games/_kit/gl-kit.js and every game's own moments; no game rule, page text (except one Updates entry), AdSense code or ads.txt change. Would go live together with #17.
