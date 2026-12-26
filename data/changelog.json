@@ -1,6 +1,7 @@
 {
   "_comment": "Public update log shown on /updates/. Add a dated entry whenever a game or the site changes in a way players notice. Newest first.",
   "entries": [
+    ["2026-12-26", "Every game celebrates with you", "Wins, cleared levels and new best scores now get fireworks, confetti, a big banner and a fanfare before the result appears; tap to skip it. Matches, merges, slices, captures and perfect drops have sparks, combo words and richer sounds that climb as your combo grows. Mood Tiles now has sound too. The 🔊 button turns the sound off, and there are no flying pieces if your device is set to reduce motion."],
     ["2026-12-26", "Replay videos survive turning the phone", "Turning the phone or resizing the window during a game could spoil the replay and the video you share. The recording now keeps one size from start to finish, and it also works on very large screens."],
     ["2026-12-24", "Bigger games on every screen", "On phones a game now fills the whole screen as soon as you press Play; the ✕ button or Back returns to the page. On computers the game uses the full height of the window. Boards, cards, menus and buttons are larger, and so are the snake, fruit, ship, bricks and orb. Noodle Snek now uses a 16 × 16 lawn."],
     [

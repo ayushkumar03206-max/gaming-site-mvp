@@ -103,6 +103,7 @@
     taps[i] = (taps[i] + 1) % lv.params.colors;
     moves++;
     render(C.neighbours(lv.params.size, i));
+    if (K) { K.sound.play('pop'); var at = K.fx.at(tiles[i]); K.fx.burst(at.x, at.y, { n: 12, color: HEX[grid[i]] }); }
     if (K) K.clip.snap({ n: lv.params.size, grid: grid.slice(), tap: i });
     if (C.isSolved(grid)) return win();
     if (moves >= lv.params.limit) return lose();
@@ -116,6 +117,7 @@
     if (!prev || sc > prev.score) prog.levels[level] = { stars: Math.max(st, prev ? prev.stars : 0), score: sc };
     if (level >= prog.unlocked) prog.unlocked = Math.min(C.MAX_LEVEL + 1, level + 1);
     save();
+    if (K) { tiles.forEach(function (t, k) { if (k % 2) return; var q = K.fx.at(t); K.fx.burst(q.x, q.y, { n: 7, color: HEX[grid[k]] }); }); K.sound.play('win'); }
     var last = level >= C.MAX_LEVEL;
     showResult(last ? 'All levels cleared!' : 'Level clear!', st,
       'Solved in ' + moves + ' move' + (moves === 1 ? '' : 's') + ' · +' + sc + ' points' + (usedHint ? ' · hint used' : ''),
@@ -123,7 +125,7 @@
       'Replay', function () { startLevel(level); });
   }
   function lose() {
-    over = true;
+    over = true; if (K) K.sound.play('lose');
     showResult('Out of moves', 0, 'Every level can be solved in ' + lv.params.k + ' moves or fewer. Try again?',
       'Retry', function () { startLevel(level); }, 'Levels', home);
   }
@@ -135,7 +137,10 @@
     $('resText').textContent = text;
     $('resPrimary').textContent = a; $('resSecondary').textContent = b;
     resA = fa; resB = fb;
-    setTimeout(function () { $('result').hidden = false; if (K) K.clip.end($('result')); $('resPrimary').focus(); }, 350);
+    setTimeout(function () {
+      function open() { if (!over || $('play').hidden) return; $('result').hidden = false; $('result').classList.add('gl-pop'); if (K) K.clip.end($('result')); $('resPrimary').focus(); }
+      if (K) K.endScreen(open); else open();
+    }, 350);
   }
   $('resPrimary').addEventListener('click', function () { resA && resA(); });
   $('resSecondary').addEventListener('click', function () { resB && resB(); });
@@ -174,6 +179,6 @@
     document.documentElement.style.setProperty('--bw', bw + 'px');
   }
   window.addEventListener('resize', resize);
-  resize(); home();
+  resize(); home(); if (K) K.muteButton();
   if (K) K.ready(); else post({ type: 'gl:ready' }); // K.ready() tells the site player the game loaded
 })();

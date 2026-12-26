@@ -66,17 +66,21 @@
   function update(dt) {
     if (keys.l) angle = Math.max(-1.4, angle - 1.6 * dt);
     if (keys.r) angle = Math.min(1.4, angle + 1.6 * dt);
-    var ev = B.step(g, dt), pops = 0;
+    var ev = B.step(g, dt), pops = 0, drops = 0, px = 0, py = 0;
     ev.forEach(function (e) {
-      if (e.type === 'pop') { pops++; burst(e.x, e.y, COLORS[e.v] ? COLORS[e.v][0] : '#fff'); }
-      else if (e.type === 'drop') fx.push({ x: e.x, y: e.y, vy: 0, v: e.v, age: 0, drop: true });
+      if (e.type === 'pop') { pops++; px += e.x; py += e.y; burst(e.x, e.y, COLORS[e.v] ? COLORS[e.v][0] : '#fff'); }
+      else if (e.type === 'drop') { drops++; fx.push({ x: e.x, y: e.y, vy: 0, v: e.v, age: 0, drop: true }); }
       else if (e.type === 'bounce') K.sound.play('blip');
       else if (e.type === 'land' && !pops) K.sound.play('place');
-      else if (e.type === 'ceiling') { K.sound.play('hit'); K.announce('The ceiling moved down.'); }
+      else if (e.type === 'ceiling') { K.sound.play('hit'); K.fx.shake(0.8); K.announce('The ceiling moved down.'); }
       else if (e.type === 'levelClear') { mode = 'clear'; K.sound.play('win'); $('clearTitle').textContent = 'Level ' + g.level + ' cleared!'; $('clearMsg').textContent = 'Score ' + g.score; setTimeout(function () { screens.show('clear'); }, 400); }
       else if (e.type === 'gameOver') finish();
     });
-    if (pops) K.sound.play('pop');
+    if (pops) {
+      K.sound.play('pop', Math.min(10, pops + drops - 3)); px = OX + px / pops * S; py = OY + py / pops * S;
+      if (pops + drops >= 8) { K.sound.play('power'); K.fx.confetti(24); K.fx.shake(0.7); }
+      if (pops + drops > 3) K.fx.combo(pops + drops, px, py); else K.fx.burst(px, py, { n: 10 });
+    }
     hud();
   }
   function burst(x, y, c) { fx.push({ x: x, y: y, vx: 0, vy: 0, age: 0, life: 0.3, c: c, ring: true }); for (var i = 0; i < (K.reduceMotion ? 3 : 8); i++) { var a = Math.random() * 6.28, sp = K.rand(10, 40); fx.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, age: 0, life: 0.45, c: c }); } }

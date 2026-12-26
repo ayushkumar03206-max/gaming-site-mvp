@@ -77,6 +77,8 @@
     }, ok ? 300 : 700);
   }
   function result(ok) {
+    var cx = OX + g.car.x * S, cy = OY + g.car.y * S;
+    if (ok) K.fx.burst(cx, cy, { n: 24, color: '#5cf09c', size: 1.6 }); else { K.fx.burst(cx, cy, { n: 26, color: '#ff8a3d', size: 1.5 }); K.fx.text(cx, cy, 'CRASH!', { size: 40, color: '#ff8fa5' }); K.fx.shake(1.8); }
     if (players > 1) return partyResult(ok);
     mode = 'result'; $('pad').hidden = true;
     if (ok) {

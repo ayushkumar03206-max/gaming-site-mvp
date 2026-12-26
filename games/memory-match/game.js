@@ -95,7 +95,7 @@
   }
 
   function deal() {
-    clearTimeout(settleTimer);
+    clearTimeout(settleTimer); hits = 0;
     g = M.createGame(level, { players: players });
     mode = 'play'; t0 = 0; elapsed = 0; focusIdx = 0;
     $('app').hidden = false; screens.show(null);
@@ -127,6 +127,7 @@
     $('turn').textContent = 'Player ' + (g.turn + 1) + "'s turn"; $('turn').style.color = PCOL[g.turn];
   }
 
+  var hits = 0; // pairs found in a row
   function tap(i) {
     if (mode !== 'play') return;
     if (!t0) t0 = performance.now();
@@ -135,10 +136,12 @@
     K.sound.play('blip');
     render(); clipSnap();
     if (r.result === 'match') {
+      hits++;
+      g.cards.forEach(function (c, k) { if (c.pair === r.pair) { var p = K.fx.at($('board').children[k]); K.fx.burst(p.x, p.y, { n: 14 }); if (k === i) { if (hits > 1) K.fx.combo(hits, p.x, p.y); else K.fx.text(p.x, p.y, 'Match!', { color: '#c6ff3d' }); } } });
       K.sound.play('coin'); K.announce('Match! ' + SHAPES[r.pair % SHAPES.length][1] + (players > 1 ? '. Player ' + (g.turn + 1) + ' goes again.' : ''));
       if (r.over) setTimeout(finish, 450);
     } else if (r.result === 'miss') {
-      K.announce('No match.');
+      hits = 0; K.sound.play('hit'); K.announce('No match.');
       settleTimer = setTimeout(function () { M.settle(g); render(); clipSnap(); if (players > 1) K.announce('Player ' + (g.turn + 1) + "'s turn"); }, K.reduceMotion ? 700 : 900);
     }
   }

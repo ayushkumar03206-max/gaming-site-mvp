@@ -40,7 +40,7 @@
   function resume() { if (mode !== 'paused') return; mode = 'play'; screens.show(null); last = performance.now(); }
   function toMenu() { mode = 'title'; run = null; $('hud').hidden = true; $('pad').hidden = true; setDiff(diff); screens.show('title'); }
   function gameOver() {
-    mode = 'over'; shake = K.reduceMotion ? 0 : 0.4; K.sound.play('boom');
+    mode = 'over'; shake = K.reduceMotion ? 0 : 0.4; K.sound.play('boom'); K.fx.burst(laneX(run.x), playerY, { n: 30, color: '#ff8a3d', size: 1.8 });
     var s = R.score(run), isBest = bests[diff].submit(s);
     $('finalScore').textContent = s; $('oMeters').textContent = R.meters(run); $('oCoins').textContent = run.coins; $('oNear').textContent = run.nearMisses;
     $('overTitle').textContent = isBest && s > 0 ? 'New best!' : 'Crashed!';
@@ -80,10 +80,12 @@
     var ev = R.step(run, dt, input);
     scroll = (scroll + run.speed * dt * CL) % (CL * 2);
     for (var i = 0; i < ev.length; i++) {
-      if (ev[i].type === 'coin') { K.sound.play('coin'); floats.push({ t: '+25', x: laneX(run.x), y: playerY - CL * 0.6, age: 0 }); }
-      else if (ev[i].type === 'near') { floats.push({ t: 'close! +5', x: laneX(run.x), y: playerY - CL, age: 0 }); }
+      if (ev[i].type === 'coin') { K.sound.play('coin'); floats.push({ t: '+25', x: laneX(run.x), y: playerY - CL * 0.6, age: 0 }); K.fx.burst(laneX(run.x), playerY - CL * 0.4, { n: 9, color: '#ffd93b', size: 0.8 }); }
+      else if (ev[i].type === 'near') { K.sound.play('whoosh'); floats.push({ t: 'close! +5', x: laneX(run.x), y: playerY - CL, age: 0 }); }
       else if (ev[i].type === 'crash') { gameOver(); }
     }
+    var mark = Math.floor(R.meters(run) / 500);
+    if (mark > (run.mark || 0) && mode === 'play') { run.mark = mark; K.cheer(mark * 500 + ' m!'); K.sound.play('power'); }
     $('hMeters').textContent = R.meters(run); $('hCoins').textContent = run.coins; $('hSpeed').textContent = Math.round(run.speed * 4.5 * 3.6);
   }
 

@@ -137,11 +137,6 @@ html:not(.has-touch) .touch-pad, html:not(.has-touch) .touch { display: none !im
 .touch-pad button.is-down { background: #ff8fc4; transform: translateY(3px); box-shadow: 0 1px 0 #1b1030; }
 .party-rank li, .mp-seat { border-width: 3px; background: rgba(27, 16, 48, .55); }
 
-.gz-hype { position: fixed; z-index: 60; left: 50%; top: 64px; pointer-events: none; opacity: 0; transform: translateX(-50%) rotate(-4deg); padding: 5px 16px; border-radius: 14px; border: 3px solid #1b1030; background: #c6ff3d; color: #1b1030; font: 900 1.25rem/1.2 system-ui, sans-serif; white-space: nowrap; box-shadow: 4px 4px 0 #1b1030; }
-.gz-hype.win { background: #ffd93b; } .gz-hype.lose { background: #ff8fc4; }
-.gz-hype.on { animation: gz-hype 1.1s cubic-bezier(.2, 1.5, .4, 1); }
-@keyframes gz-hype { 0% { opacity: 0; transform: translateX(-50%) rotate(-14deg) scale(.4); } 22%, 72% { opacity: 1; transform: translateX(-50%) rotate(-4deg) scale(1); } 100% { opacity: 0; transform: translateX(-50%) translateY(-14px) rotate(2deg); } }
-@media (prefers-reduced-motion: reduce) { .gz-hype.on { animation: gz-hype-still 1.1s linear; } @keyframes gz-hype-still { 0%, 80% { opacity: 1; } 100% { opacity: 0; } } }
 /* narrow game boxes: the score pills give way, never the buttons */
 @media (max-width: 560px) { .hud { gap: 7px; } .hud .pill { font-size: .8rem; padding: 3px 9px; } }
 @media (max-width: 430px) { .hud { gap: 5px; padding: 8px 6px; } .hud .pill { font-size: .76rem; padding: 3px 7px; } }

@@ -25,7 +25,7 @@
     $('finalScore').textContent = g.score; $('oSliced').textContent = g.sliced; $('oCombo').textContent = g.bestCombo; $('oBombs').textContent = g.bombs;
     $('overTitle').textContent = isBest && g.score > 0 ? 'New best!' : "Time's up!";
     $('bestOver').textContent = 'Best: ' + best.get(); syncBest();
-    K.sound.play('win'); K.announce("Time's up. Score " + g.score + '.');
+    K.sound.play(isBest && g.score > 0 ? 'win' : 'done'); if (!isBest) K.fx.confetti(40); K.announce("Time's up. Score " + g.score + '.');
     setTimeout(function () { if (mode === 'over') screens.show('over'); }, 400);
   }
   $('playBtn').addEventListener('click', start);
@@ -55,9 +55,10 @@
       if (e.type === 'slice') {
         K.sound.play('slice');
         splash(e);
+        if (e.combo > 2) K.fx.combo(e.combo, e.x, e.y - 50);
         pops.push({ x: e.x, y: e.y, t: e.combo > 1 ? '+' + e.pts + '  x' + e.combo : '+' + e.pts, age: 0 });
       } else if (e.type === 'bomb') {
-        K.sound.play('boom'); flash = K.reduceMotion ? 0.15 : 0.35;
+        K.sound.play('boom'); K.fx.burst(e.x, e.y, { n: 28, color: '#ff8a3d', size: 1.8 }); K.fx.shake(2); flash = K.reduceMotion ? 0.15 : 0.35;
         pops.push({ x: e.x, y: e.y, t: '-' + F.BOMB_PENALTY + 's', age: 0, bad: true });
         K.announce('Bomb! Minus ' + F.BOMB_PENALTY + ' seconds');
       } else if (e.type === 'timeUp') finish();

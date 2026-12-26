@@ -25,7 +25,7 @@
   $('autoBtn').addEventListener('click', function () { autoFire = !autoFire; K.save('gl_shooter_autofire', autoFire); syncAuto(); });
 
   function start() {
-    g = L.createGame(); keys = {}; drag = null; fx = []; banner = null;
+    g = L.createGame(); chain = 0; freeze = 0; keys = {}; drag = null; fx = []; banner = null;
     mode = 'play'; screens.show(null); $('hud').hidden = false; last = performance.now();
     try { canvas.focus(); } catch (e) { /* ignore */ }
   }
@@ -67,21 +67,25 @@
 
   function boom(x, y, c, n) { n = K.reduceMotion ? Math.ceil(n / 3) : n; for (var i = 0; i < n; i++) { var a = Math.random() * 6.28, sp = K.rand(8, 40); fx.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, age: 0, life: K.rand(0.3, 0.7), c: c }); } }
 
+  var chain = 0, chainAt = 0, freeze = 0; // quick kills in a row; short stop when a boss falls
+  function sx(x) { return OX + x * S; }
+  function sy(y) { return OY + y * S; }
   function update(dt) {
+    if (freeze > 0) { freeze -= dt; return; }
     var input = { firing: autoFire || keys.fire };
     if (drag && drag.tx != null) { input.targetX = drag.tx; input.targetY = drag.ty; }
     else { input.dx = (keys.r ? 1 : 0) - (keys.l ? 1 : 0); input.dy = (keys.d ? 1 : 0) - (keys.u ? 1 : 0); }
     var ev = L.step(g, dt, input), shot = false;
     ev.forEach(function (e) {
       if (e.type === 'shoot') shot = true;
-      else if (e.type === 'kill') { boom(e.x, e.y, ECOL[e.enemy], 12); K.sound.play('pop'); }
+      else if (e.type === 'kill') { boom(e.x, e.y, ECOL[e.enemy], 12); K.sound.play('pop'); var t = performance.now(); chain = t - chainAt < 1100 ? chain + 1 : 1; chainAt = t; if (chain > 2) K.fx.combo(chain, sx(e.x), sy(e.y)); }
       else if (e.type === 'boom') { boom(e.x, e.y, '#ff7a3d', 16); K.sound.play('boom'); }
-      else if (e.type === 'hurt') { K.sound.play('hit'); }
+      else if (e.type === 'hurt') { K.sound.play('hit'); K.fx.shake(0.9); }
       else if (e.type === 'shieldBreak') K.sound.play('blip');
       else if (e.type === 'pickup') { K.sound.play('power'); banner = { t: e.kind === 'repair' ? 'Repair +35' : e.kind === 'shield' ? 'Shield up' : e.kind.toUpperCase() + ' Lv ' + g.wlevel, age: 0 }; }
-      else if (e.type === 'wave') { banner = { t: e.boss ? 'WAVE ' + e.wave + ' — BOSS' : 'WAVE ' + e.wave, age: 0 }; K.announce(banner.t); if (e.boss) K.sound.play('lose'); }
-      else if (e.type === 'bossDown') { boom(e.x, e.y, '#ffd23f', 60); boom(e.x, e.y, '#ff3fb4', 40); K.sound.play('win'); }
-      else if (e.type === 'dead') { boom(g.ship.x, g.ship.y, '#29f0ff', 50); K.sound.play('boom'); finish(); }
+      else if (e.type === 'wave') { banner = { t: e.boss ? 'WAVE ' + e.wave + ' — BOSS' : 'WAVE ' + e.wave, age: 0 }; K.announce(banner.t); if (e.boss) { K.sound.play('boom'); K.fx.shake(1.5); } else if (e.wave > 1) { K.cheer('Wave ' + (e.wave - 1) + ' clear!'); K.sound.play('power'); } }
+      else if (e.type === 'bossDown') { boom(e.x, e.y, '#ffd23f', 60); boom(e.x, e.y, '#ff3fb4', 40); K.sound.play('boom'); K.celebrate({ title: 'Boss down!' }); K.fx.shake(2); freeze = 0.9; }
+      else if (e.type === 'dead') { boom(g.ship.x, g.ship.y, '#29f0ff', 50); K.sound.play('boom'); K.fx.shake(2); finish(); }
     });
     if (shot && Math.random() < 0.5) K.sound.play('shoot');
     $('hScore').textContent = g.score; $('hWave').textContent = g.wave;

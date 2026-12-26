@@ -352,8 +352,8 @@ test('chroma shift: play, hint, win, stars, progression, save, lose, restart [mo
   for (let i = 0; i < 6; i++) {
     await f.tap('#hintBtn');
     await f.tap('.tile.hint');
-    await page.waitForTimeout(500); // result overlay appears after a short celebration delay
-    if (await f.isVisible('#result')) break;
+    await page.waitForTimeout(500);
+    if (await f.isVisible('#result') || await f.isVisible('.gl-win')) break; // solved: the party comes before the result
   }
   await f.waitForSelector('#result:not([hidden])');
   assert.match(await f.textContent('#resTitle'), /Level clear/);

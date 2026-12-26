@@ -129,11 +129,14 @@
   function apply(i) {
     var mover = g.turn, r = T.play(g, i);
     if (!r.ok) return;
-    K.sound.play(mover === 'X' ? 'place' : 'blip');
+    K.sound.play('place'); K.sound.play(mover === 'X' ? 'pop' : 'coin', 0);
+    var spot = K.fx.at(cells[i]); K.fx.burst(spot.x, spot.y, { n: 10, color: mover === 'X' ? '#3ec9ff' : '#ff5fa8', size: 0.9 });
     render(); clipSnap();
     if (g.winner) {
       K.clip.end($('shareSlot'));
       if (g.winner === 'draw') scores.D++; else scores[g.winner]++;
+      if (g.winner === 'draw') K.cheer('Draw!');
+      (g.line || []).forEach(function (k, n) { setTimeout(function () { var p = K.fx.at(cells[k]); K.fx.burst(p.x, p.y, { n: 18, color: '#ffd93b' }); K.sound.play('star', n); }, n * 130); });
       render();
       K.sound.play(g.winner === 'draw' ? 'pop' : (opp === 'ai' && g.winner !== human ? 'lose' : 'win'));
       K.announce($('status').textContent + ' Score: X ' + scores.X + ', O ' + scores.O + ', draws ' + scores.D + '.');

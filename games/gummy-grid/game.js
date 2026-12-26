@@ -92,9 +92,12 @@
     busy = true; queue = res.steps.slice(); wait = 0.16; endShuffle = res.shuffled;
   }
   var endShuffle = false;
+  var YUM = ['', '', 'Sweet!', 'Juicy!', 'Yummy!', 'Sugar rush!', 'Gummy storm!'];
   function runStep() {
     var st = queue.shift();
     if (st) {
+      if (st.chain > 1) { K.cheer(YUM[Math.min(st.chain, YUM.length - 1)], { quiet: st.chain < 3 }); }
+      if (st.blasts.length) { K.fx.shake(1.2); st.blasts.forEach(function (b) { K.fx.burst(OX + (b.i % N + 0.5) * S, OY + (Math.floor(b.i / N) + 0.5) * S, { n: 18, size: 1.5 }); }); }
       st.gone.forEach(function (o) {
         var c = o.i % N + 0.5, r = Math.floor(o.i / N) + 0.5, col = o.cell.c >= 0 ? KIND[o.cell.c].c[1] : '#ffffff';
         fx.push({ ring: true, x: c, y: r, c: col, age: 0, life: 0.3 });
@@ -110,7 +113,7 @@
         if (q.type === 'jelly') shown.have[n] = q.need - st.jelly.reduce(function (s, v) { return s + v; }, 0);
       });
       applyGrid(st.grid); hud();
-      K.sound.play(st.blasts.length ? 'boom' : st.chain >= 4 ? 'power' : st.chain > 1 ? 'coin' : 'pop');
+      K.sound.play(st.blasts.length ? 'boom' : st.chain >= 4 ? 'power' : st.chain > 1 ? 'coin' : 'pop', st.blasts.length || st.chain >= 4 ? 0 : st.chain * 2 - 2);
       wait = K.reduceMotion ? 0.2 : 0.42; return;
     }
     busy = false;

@@ -71,16 +71,17 @@
 
   function burst(x, y, c) { for (var i = 0; i < (K.reduceMotion ? 4 : 10); i++) { var a = Math.random() * 6.28, sp = K.rand(10, 40); particles.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, age: 0, life: K.rand(0.3, 0.6), s: K.rand(0.6, 1.5), c: i % 3 ? c : '#fff3d0' }); } }
 
+  var inRow = 0; // bricks since the ball last touched the paddle
   function update(dt) {
     var dir = (keys.r ? 1 : 0) - (keys.l ? 1 : 0);
     var ev = B.step(g, dt, dir ? { dir: dir } : { targetX: pointerX });
     for (var i = 0; i < ev.length; i++) {
       var e = ev[i];
-      if (e.type === 'break') { burst(e.x, e.y, '#ffb020'); K.sound.play('pop'); }
+      if (e.type === 'break') { burst(e.x, e.y, '#ffb020'); K.sound.play('pop'); inRow++; if (inRow > 2) K.fx.combo(inRow, OX + e.x * S, OY + e.y * S); }
       else if (e.type === 'hit' || e.type === 'steel') K.sound.play('blip');
-      else if (e.type === 'paddle') K.sound.play('place');
+      else if (e.type === 'paddle') { inRow = 0; K.sound.play('place'); }
       else if (e.type === 'power') { K.sound.play('power'); K.announce('Power-up: ' + e.power); }
-      else if (e.type === 'lifeLost' && !g.over) { K.sound.play('hit'); K.announce(g.lives + ' lives left'); }
+      else if (e.type === 'lifeLost' && !g.over) { inRow = 0; K.sound.play('boom'); K.fx.shake(1.3); K.announce(g.lives + ' lives left'); }
       else if (e.type === 'gameOver') { finish(); }
       else if (e.type === 'levelClear') {
         if (e.won) finish();

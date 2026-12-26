@@ -219,10 +219,10 @@
       var xy = cellXY(a.to, after.size), fx = document.createElement('span');
       fx.className = 'burst plus'; fx.style.transform = 'translate(' + xy[0] + 'px,' + xy[1] + 'px)';
       $('fx').appendChild(fx); setTimeout(function () { fx.remove(); }, 900);
-      K.sound.play('coin');
+      K.sound.play('coin'); var sp = K.fx.at(fx); K.fx.burst(sp.x, sp.y, { n: 16, color: '#ffd93b' });
     } else if (a.type === 'block') { var fk = a.o + a.at; freshWall = fk; K.sound.play('place'); setTimeout(function () { if (freshWall === fk) freshWall = ''; }, 600); }
-    else if (a.type === 'erase') K.sound.play('pop');
-    else if (a.type === 'move') K.sound.play('blip');
+    else if (a.type === 'erase') { K.sound.play('boom'); K.fx.shake(0.7); }
+    else if (a.type === 'move') K.sound.play('pop', 0);
   }
 
   // ------------------------------------------------------------------ game flow
@@ -380,10 +380,10 @@
     $('again').textContent = isOnline() ? 'Back to the room' : 'Play again';
     $('result-menu').textContent = isOnline() ? 'Leave online play' : 'Back to menu';
     render();
-    setTimeout(function () { if (mode === 'over') showResult(); }, 650);
+    setTimeout(function () { if (mode === 'over') K.endScreen(function () { if (mode === 'over') showResult(); }); }, 650);
   }
   function showResult() {
-    $('result').hidden = false; $('dlStatus').textContent = '';
+    $('result').hidden = false; $('result').classList.add('gl-pop'); $('dlStatus').textContent = '';
     // Post on social media + ⬇ download: the same buttons as every other game (GLKit.share), with this game's own video
     if (lastReplay) {
       K.share.setSource(function () { return new Promise(function (res) { makeVideo(function (blob, ext) { res({ blob: blob, ext: ext }); }, res); }); });

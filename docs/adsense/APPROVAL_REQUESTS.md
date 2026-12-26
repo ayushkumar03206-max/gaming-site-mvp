@@ -52,3 +52,6 @@ Changes: the shared replay recorder in games/_kit/gl-kit.js and one Updates entr
 
 ## #16 Deploy the master-audit fixes — APPROVED & DEPLOYED 2026-12-25 (66edbe7; live check: 42/42 pages with the AdSense tag, ads.txt unchanged)
 Noodle Snek arena size, privacy details about shared videos, home page title, fuller search descriptions. No game or AdSense change.
+
+## #18 Deploy the party effects in all 16 games — PENDING (2026-12-26)
+Owner asked for it in chat. Fireworks, confetti, win banner with a short stop, combo words and new synthesised sounds (no audio files, nothing downloaded). Changes games/_kit/gl-kit.js and every game's own moments; no game rule, page text (except one Updates entry), AdSense code or ads.txt change. Would go live together with #17.

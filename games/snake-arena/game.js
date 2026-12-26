@@ -96,6 +96,8 @@
     b.addEventListener('pointerdown', function (e) { e.preventDefault(); if (mode === 'play') S.turn(g, b.getAttribute('data-dir')); });
   });
 
+  /** Sparks and points where the head just ate. */
+  function yum(c, t, col) { var x = ox + (c.x + 0.5) * cell, y = oy + (c.y + 0.5) * cell; K.fx.burst(x, y, { n: 12, color: col, size: 0.9 }); K.fx.text(x, y - cell, t, { color: '#ffe978' }); }
   function updateVs(dt) {
     acc += dt;
     var step = 1 / S.tickRateMatch(g);
@@ -103,8 +105,8 @@
       acc -= step; prevBodies = g.snakes.map(function (s) { return s.body.map(function (c) { return { x: c.x, y: c.y }; }); });
       var ev = S.tickMatch(g);
       for (var i = 0; i < ev.length; i++) {
-        if (ev[i].type === 'eat') K.sound.play('coin');
-        else if (ev[i].type === 'crash') K.sound.play('hit');
+        if (ev[i].type === 'eat') { K.sound.play('coin'); yum(g.snakes[ev[i].player].body[0], '+1', PC[ev[i].player]); }
+        else if (ev[i].type === 'crash') { K.sound.play('boom'); K.fx.shake(1.2); }
         else if (ev[i].type === 'over') finishVs();
       }
       hud();
@@ -118,9 +120,9 @@
       acc -= step; prevBody = g.body.map(function (c) { return { x: c.x, y: c.y }; });
       var ev = S.tick(g);
       for (var i = 0; i < ev.length; i++) {
-        if (ev[i].type === 'eat') K.sound.play('coin');
-        else if (ev[i].type === 'bonus') { K.sound.play('power'); K.announce('Bonus! Plus 50.'); }
-        else if (ev[i].type === 'crash') { K.sound.play('hit'); finish(false); }
+        if (ev[i].type === 'eat') { K.sound.play('coin'); yum(g.body[0], '+10', '#ff6b6b'); if (g.eaten % 10 === 0) { K.cheer(g.eaten + ' apples!'); K.sound.play('power'); } }
+        else if (ev[i].type === 'bonus') { K.sound.play('power'); yum(g.body[0], '+50', '#ffd93b'); K.cheer('Golden bite!'); K.announce('Bonus! Plus 50.'); }
+        else if (ev[i].type === 'crash') { K.sound.play('boom'); K.fx.shake(1.4); finish(false); }
         else if (ev[i].type === 'win') finish(true);
       }
       hud();

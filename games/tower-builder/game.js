@@ -55,9 +55,10 @@
     if (mode !== 'play') return;
     var before = g.score, r = T.drop(g), top = T.height(g);
     if (players > 1) pts[turn] += g.score - before;
-    if (r.result === 'perfect') { K.sound.play('coin'); flashes.push({ floor: top, age: 0 }); puff(r.kept, top, true); K.announce('Perfect! Streak ' + r.streak); }
+    if (r.result === 'perfect') { K.sound.play('coin'); if (r.streak > 1) K.fx.combo(r.streak, OX + (r.kept.x + r.kept.w / 2) * S, blockY(top) - FH * 1.6); else K.fx.text(OX + (r.kept.x + r.kept.w / 2) * S, blockY(top) - FH * 1.6, 'Perfect!', { size: 32, color: '#c6ff3d' }); flashes.push({ floor: top, age: 0 }); puff(r.kept, top, true); K.announce('Perfect! Streak ' + r.streak); }
     else if (r.result === 'cut') { K.sound.play('place'); puff(r.kept, top, false); falling.push({ x: r.cut.x, w: r.cut.w, floor: top, y: 0, vy: 0, vr: (r.cut.x > r.kept.x ? 1 : -1) * 1.5, rot: 0, h: hue(top) }); }
-    else if (r.result === 'miss') { falling.push({ x: r.cut.x, w: r.cut.w, floor: top + 1, y: 0, vy: 0, vr: 0.8, rot: 0, h: hue(top + 1) }); finish(); }
+    else if (r.result === 'miss') { falling.push({ x: r.cut.x, w: r.cut.w, floor: top + 1, y: 0, vy: 0, vr: 0.8, rot: 0, h: hue(top + 1) }); K.sound.play('boom'); K.fx.shake(1.4); finish(); }
+    if (r.result !== 'miss' && r.result !== 'none' && top % 10 === 0) { K.cheer(top + ' floors!'); K.sound.play('power'); }
     if (players > 1 && r.result !== 'miss' && r.result !== 'none') { turn = (turn + 1) % players; K.announce('Player ' + (turn + 1) + ' next.'); }
     hud();
   }

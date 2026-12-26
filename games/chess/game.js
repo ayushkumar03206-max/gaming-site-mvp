@@ -186,12 +186,13 @@
     var r = C.move(g, m);
     if (!r.ok) { K.announce('Illegal move.'); return; }
     sel = null; targets = []; lastMove = { from: r.move.from, to: r.move.to };
-    K.sound.play(r.move.captured ? 'pop' : 'place');
+    K.sound.play('place');
+    if (r.move.captured) { K.sound.play('hit'); var q = document.querySelector('[data-sq="' + r.move.to + '"]'); if (q) { var p = K.fx.at(q); K.fx.burst(p.x, p.y, { n: 16, color: '#ff8a3d' }); K.fx.shake(0.5); } }
     render(); clipSnap();
     var st = C.status(g);
     K.announce(r.move.san.replace('#', ' checkmate').replace('+', ' check') + '.');
     if (st.over) return endGame();
-    if (st.check) K.sound.play('hit');
+    if (st.check) { K.sound.play('power'); K.cheer('Check!', { quiet: true }); }
     if (aiTurn()) scheduleAI();
   }
   function endGame() {

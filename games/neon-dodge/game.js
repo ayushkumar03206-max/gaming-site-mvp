@@ -150,6 +150,7 @@
     mode = 'over'; musicStop();
     var s = L.score(run.t, run.bonus), isBest = s > best;
     if (isBest) { best = s; try { localStorage.setItem(BEST_KEY, String(best)); } catch (e) { /* ignore */ } }
+    if (isBest && s > 0) K.markBest();
     $('finalScore').textContent = s; $('oBest').textContent = best; $('oTime').textContent = fmt(run.t);
     $('oLevel').textContent = run.level; $('oCores').textContent = run.cores;
     $('overTitle').textContent = isBest && s > 0 ? 'New best!' : 'Game over';
@@ -157,7 +158,7 @@
     syncBest();
     K.sound.play('boom'); setTimeout(function () { K.sound.play('lose'); }, 250);
     say('Game over. Score ' + s + '. Best ' + best + '.');
-    setTimeout(function () { if (mode === 'over') { show('over'); try { $('againBtn').focus({ preventScroll: true }); } catch (e) { /* ignore */ } } }, 650);
+    setTimeout(function () { if (mode === 'over') K.endScreen(function () { if (mode !== 'over') return; show('over'); $('over').classList.add('gl-pop'); try { $('againBtn').focus({ preventScroll: true }); } catch (e) { /* ignore */ } }); }, 650);
   }
   function say(t) { var lv = $('live'); if (lv) lv.textContent = t; }
   $('playBtn').addEventListener('click', start);
@@ -176,8 +177,8 @@
     var ev = L.step(run, dt, currentInput());
     for (var i = 0; i < ev.length; i++) {
       var e = ev[i];
-      if (e.type === 'core') { burst(e.x, e.y, '#ffd23f', 16); floats.push({ t: '+' + L.CORE_BONUS, x: e.x, y: e.y, age: 0 }); K.sound.play('coin'); }
-      else if (e.type === 'level') { floats.push({ t: 'LEVEL ' + e.level, x: run.w / 2, y: run.h * 0.32, age: 0, big: true }); K.sound.play('power'); say('Level ' + e.level); var lc = $('hLevel').parentNode; lc.classList.remove('up'); void lc.offsetWidth; lc.classList.add('up'); }
+      if (e.type === 'core') { burst(e.x, e.y, '#ffd23f', 16); floats.push({ t: '+' + L.CORE_BONUS, x: e.x, y: e.y, age: 0 }); K.sound.play('coin'); K.fx.burst(X(e.x), X(e.y), { n: 8, color: '#ffd93b', size: 0.8 }); }
+      else if (e.type === 'level') { K.cheer('Level ' + e.level + '!'); floats.push({ t: 'LEVEL ' + e.level, x: run.w / 2, y: run.h * 0.32, age: 0, big: true }); K.sound.play('power'); say('Level ' + e.level); var lc = $('hLevel').parentNode; lc.classList.remove('up'); void lc.offsetWidth; lc.classList.add('up'); }
       else if (e.type === 'laserWarn') K.sound.play('blip');
       else if (e.type === 'crash') { burst(run.player.x, run.player.y, '#29f0ff', reduce ? 12 : 40); burst(run.player.x, run.player.y, '#ff3fb4', reduce ? 8 : 30); shake = reduce ? 0 : 0.35; flash = 0.25; K.sound.play('hit'); gameOver(); }
     }

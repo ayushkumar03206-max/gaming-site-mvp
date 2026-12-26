@@ -60,10 +60,10 @@
 
   function slide(dir) {
     if (mode !== 'play') return;
-    var r = F.move(g, dir);
+    var was = F.maxTile(g), r = F.move(g, dir);
     if (!r.moved) { K.sound.play('blip'); return; }
-    K.sound.play(r.gained ? 'pop' : 'place');
-    render(r); best.submit(g.score); persist(); clipSnap();
+    K.sound.play(r.gained ? 'pop' : 'place', r.gained ? Math.min(10, Math.log2(r.gained) - 2) : 0);
+    render(r); juice(r, was); best.submit(g.score); persist(); clipSnap();
     if (r.gained) K.announce('Fused for ' + r.gained + '. Score ' + g.score + '.');
     if (g.won && !g.keepPlaying) { mode = 'won'; K.sound.play('win'); screens.show('won'); K.clip.end($('won')); K.announce('2048 reached!'); }
     else if (g.over) {
@@ -71,6 +71,16 @@
       $('finalScore').textContent = g.score; $('overMax').textContent = 'Biggest tile: ' + F.maxTile(g);
       $('bestOver').textContent = 'Best: ' + best.get(); screens.show('over'); K.announce('No moves left. Score ' + g.score + '.');
     }
+  }
+  /** Sparks on every merge; the first 128, 256, 512 and 1024 get a cheer. */
+  function juice(r, was) {
+    var big = Math.max.apply(null, (r.merged || []).map(function (i) { return g.grid[i]; }).concat(0)); // one number per move: the best merge
+    (r.merged || []).forEach(function (i) {
+      var p = K.fx.at(cells[i]), v = g.grid[i];
+      if (v >= 16) K.fx.burst(p.x, p.y, { color: colour(v), n: Math.min(22, 4 + Math.log2(v) * 2) });
+      if (v >= 8 && v === big) K.fx.text(p.x, p.y, '+' + v, { size: Math.min(40, 18 + Math.log2(v) * 2), color: '#ffe978' });
+    });
+    var top = F.maxTile(g); if (top > was && top >= 128 && top < 2048) { K.cheer(top + ' tile!'); K.sound.play('power'); K.fx.shake(0.6); }
   }
   function undo() {
     if (!F.undo(g)) return;
