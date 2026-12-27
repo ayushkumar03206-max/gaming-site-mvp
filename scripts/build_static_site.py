@@ -679,7 +679,7 @@ def build_info_pages(ctx: Ctx) -> None:
     s = ctx.site
     mail = contact_html(s)
     acc = bool(account_config(ctx))
-    updated = "2026-12-25"
+    updated = "2026-12-27"
     text_page(ctx, "about", "About us", f"Who runs {s['name']}, how we design, code and test our original browser games, and what we promise players.", f"""
 <p class="lead">{e(s['name'])} is an independent home for original browser games.</p>
 <p>We design and code every game ourselves using open web technology (HTML5, CSS and JavaScript), so games start instantly and work on phones, tablets and computers without installs or plug-ins.</p>
