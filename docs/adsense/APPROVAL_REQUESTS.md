@@ -58,3 +58,7 @@ Owner asked for it in chat. Fireworks, confetti, win banner with a short stop, c
 
 ## #19 Deploy: guests start from zero on every visit — PENDING (2026-12-26)
 Owner asked for it in chat. Scores, stars, levels, unfinished games and play counts of a guest last until the tab is closed (sessionStorage); settings stay; a logged-in player keeps everything. Login is still off, so for now this applies to every player. On the first visit after the deploy, progress stored by older versions is removed from the player's device and cannot be brought back. Page texts, privacy, terms and FAQ updated to match. No AdSense code or ads.txt change.
+
+### #19 now covers more (2026-12-27) - PENDING
+Checked before the deploy and corrected: Wayblocker's chosen opponent and board size now really stay between visits (bug #18), and two sentences on the Puzzle and Categories pages that still promised saved progress (bug #19). The permanent removal of players' old progress on their first visit is unchanged.
+Recommendation: deploy after the AdSense submission. It does not help the review, and it changes texts on many pages.

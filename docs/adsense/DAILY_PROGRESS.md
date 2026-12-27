@@ -180,3 +180,18 @@ Tests: 48 Python OK, 135/135 JS, build OK, `check_site: OK (49 pages)`, ads.txt 
 Not done: real phone, Firefox/Safari, official PageSpeed score. No new content or visual change on purpose, this close to the submission.
 Waiting on owner: #5 EEA/UK consent message (required), #17 replay fix (suggested after the submission), #4 domain email.
 Next: final re-check 2026-12-29 or 30, then submission by the owner if #5 is confirmed (deadline 2026-12-31).
+
+## 2026-12-26 (manual session; entry added 2026-12-27 from git and APPROVAL_REQUESTS)
+Approved deploy b33ef8a: replay video fix (#17) and party effects in all 16 games (#18). After it, on the branch only: b955119, guests start from zero on every visit (#19, pending).
+
+## 2026-12-27 (scheduled run)
+Done:
+- Reviewed #19 (b955119) before any deploy. Found and fixed: Wayblocker forgot the chosen opponent and board size on every visit, although the site says settings stay (bug #18). Two new browser tests fail on the old code and pass now.
+- Two sentences on the Puzzle and Categories pages still promised saved progress; corrected (bug #19).
+- Wayblocker two-player test fixed (bug #20, a timing fault in the test).
+- Ran the suites with no recorded run since the party effects and #19 (below).
+- Live check (main = b33ef8a): 42/42 sitemap pages 200 with the AdSense tag, one h1, correct canonical, no noindex, no duplicate titles or descriptions; ads.txt, robots.txt, 404 page and http/www redirects correct. The games were not opened on the live site today.
+Tests: 48 Python OK, 135/135 JS, build OK, `check_site: OK (49 pages)`, ads.txt and ca-pub ID unchanged. Browser, local build: guest visits 5/5, login 7/7 (stand-in for Google), browser 24/24, Rush Arena 20/20, effects 3/3, party 6/6, replay 5/5, kit-games 39/39, Wayblocker 13/14, then 14/14 after the test fix. Online: only the Wayblocker test, 1/1, against the real multiplayer server. In 3 of 6 runs of the fixed test on its own, the runner also reported a second failure that was not captured; it did not repeat in 3 more runs or in the full file (perhaps bug #7). Not run: share.e2e.js, the other online tests.
+Not done: real phone, Firefox/Safari, official PageSpeed score. No new content or visual change on purpose, this close to the submission.
+Waiting on owner: #5 EEA/UK consent message (required), #19 (suggested after the submission), #4 domain email.
+Next: final re-check 2026-12-29 or 30, then submission by the owner if #5 is confirmed (deadline 2026-12-31).
