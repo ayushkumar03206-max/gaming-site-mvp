@@ -56,9 +56,12 @@ Noodle Snek arena size, privacy details about shared videos, home page title, fu
 ## #18 Deploy the party effects in all 16 games — APPROVED & DEPLOYED 2026-12-26 (b33ef8a; live check: 42/42 pages with the AdSense tag, ads.txt unchanged, 16/16 games start and celebrate at phone size)
 Owner asked for it in chat. Fireworks, confetti, win banner with a short stop, combo words and new synthesised sounds (no audio files, nothing downloaded). Changes games/_kit/gl-kit.js and every game's own moments; no game rule, page text (except one Updates entry), AdSense code or ads.txt change. Would go live together with #17.
 
-## #19 Deploy: guests start from zero on every visit — PENDING (2026-12-26)
+## #19 Deploy: guests start from zero on every visit — WITHDRAWN by the owner 2026-12-27 (code reverted, never live; do not deploy or ask again)
 Owner asked for it in chat. Scores, stars, levels, unfinished games and play counts of a guest last until the tab is closed (sessionStorage); settings stay; a logged-in player keeps everything. Login is still off, so for now this applies to every player. On the first visit after the deploy, progress stored by older versions is removed from the player's device and cannot be brought back. Page texts, privacy, terms and FAQ updated to match. No AdSense code or ads.txt change.
 
-### #19 now covers more (2026-12-27) - PENDING
+### #19 now covers more (2026-12-27) - WITHDRAWN 2026-12-27
 Checked before the deploy and corrected: Wayblocker's chosen opponent and board size now really stay between visits (bug #18), and two sentences on the Puzzle and Categories pages that still promised saved progress (bug #19). The permanent removal of players' old progress on their first visit is unchanged.
 Recommendation: deploy after the AdSense submission. It does not help the review, and it changes texts on many pages.
+
+### Owner's rule for scores (2026-12-27)
+Every device keeps its own scores, stars and levels; nobody sees another person's. Login stays optional; a player who logs in sees the same progress on all their devices. Checked on the live site: a device at level 4 and a brand-new device do not share anything (Mood Tiles, Gummy Grid; new device: only level 1 open). Bay Boss has no locked levels, so all 9 can be opened on any device, with empty stars.

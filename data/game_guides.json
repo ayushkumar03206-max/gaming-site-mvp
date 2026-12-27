@@ -62,7 +62,7 @@
       ],
       [
         "Is my best score saved?",
-        "For your current visit, yes. It survives a page refresh and starts from zero after you close the tab."
+        "Yes. Your personal best is stored in your browser on this device."
       ]
     ]
   },
@@ -154,7 +154,7 @@
       ],
       [
         "Is my best score saved?",
-        "For your current visit, yes. Refreshing the page keeps it; closing the tab clears it."
+        "Yes. Your best score is stored in your browser on this device."
       ]
     ]
   },
@@ -246,7 +246,7 @@
       ],
       [
         "Are scores saved for each speed?",
-        "Yes, for your current visit. Relaxed, classic and fast each keep their own best score until you close the tab."
+        "Yes. Relaxed, classic and fast each keep their own best score on your device."
       ]
     ]
   },
@@ -269,7 +269,7 @@
       ],
       [
         "Will I lose my game if I close the page?",
-        "No, a page refresh keeps your unfinished game. Closing the tab ends it."
+        "No. An unfinished game is saved on your device so you can continue later."
       ]
     ]
   },
