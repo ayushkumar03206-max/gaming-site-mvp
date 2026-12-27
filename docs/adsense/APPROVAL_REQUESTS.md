@@ -44,7 +44,7 @@ Timing: this changes titles and links on every page, so it is more than the smal
 ## #14 Bigger games, search titles, one address per page, optional login (switched off) — APPROVED & DEPLOYED 2026-12-25
 Owner approved in chat to put everything live with the login kept off. main = 121fefc. Live check: 42/42 pages with the AdSense tag, ads.txt unchanged, 16/16 games fill a phone screen, no links to index.html, 404 page OK, no trace of the login.
 
-## #15 Switch on the optional Google login — PENDING (owner raised it again 2026-12-27; their real Google login test on the practice site passed: score shown on the Profile page; the site address is an authorised domain; outside reads of profiles are refused)
+## #15 Switch on the optional Google login — APPROVED & DEPLOYED 2026-12-27 (8ece5d2; owner's real login test passed on the practice site; live check: 42/42 pages with the AdSense tag, ads.txt unchanged, login opens Google, 16/16 games start as a guest)
 Needs the owner's real login test on the practice site first, then a separate yes. To switch on: data/account.json enabled = true.
 
 ## #17 Deploy the replay video fix (bug #13) - APPROVED & DEPLOYED 2026-12-26 (b33ef8a; live check: 42/42 pages with the AdSense tag, ads.txt unchanged, 16/16 games start and celebrate at phone size)
