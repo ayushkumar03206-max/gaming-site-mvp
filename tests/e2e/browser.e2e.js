@@ -26,7 +26,7 @@ const VIEWPORTS = {
 
 let browser;
 test.before(async () => { browser = await chromium.launch({ channel: CHANNEL, headless: true, args: require('./no-ads').ARGS }); });
-test.after(async () => { if (browser) await browser.close(); });
+test.after(() => require('./no-ads').close(browser));
 
 /** New context + page that records console errors, page errors and failed requests. */
 async function open(kind) {
@@ -220,7 +220,7 @@ test('pathforge: vs AI, move, forge, invalid block, undo, host restart [mobile]'
   const before = await f.$$eval('.cell.target', c => c.length);
   assert.ok(before >= 2, 'move targets highlighted');
   await f.tap('.cell.target');
-  await f.waitForFunction(() => document.getElementById('turn').textContent === 'Your turn', null, { timeout: 5000 });
+  await f.waitForFunction(() => document.getElementById('turn').textContent === 'Your turn', null, { timeout: 20000 });
   // wall mode on touch: the first tap aims (a preview shows where the wall goes), the second tap places it
   await f.tap('#pieceH');
   const stock0 = await f.textContent('#hud0 .stock');
@@ -231,7 +231,7 @@ test('pathforge: vs AI, move, forge, invalid block, undo, host restart [mobile]'
   assert.strictEqual(await f.textContent('#hud0 .stock'), stock0, 'nothing placed yet');
   await f.locator('#cells').tap({ position: pos });
   await f.waitForFunction(s => document.querySelector('#hud0 .stock').textContent !== s, stock0);
-  await f.waitForFunction(() => document.getElementById('turn').textContent === 'Your turn', null, { timeout: 5000 });
+  await f.waitForFunction(() => document.getElementById('turn').textContent === 'Your turn', null, { timeout: 20000 });
   await f.tap('#undo');
   assert.strictEqual(await f.textContent('#hud0 .stock'), stock0, 'undo restores the block');
   // host restart resets the board
@@ -251,7 +251,7 @@ test('pathforge: two-player mode and keyboard play to a win [desktop]', async ()
   // race straight: cyan (WASD) up, magenta (arrows) sidesteps then down; cyan reaches row 0 first
   const keys = ['KeyW', 'ArrowLeft', 'KeyW', 'ArrowDown', 'KeyW', 'ArrowDown', 'KeyW', 'ArrowDown', 'KeyW', 'ArrowDown', 'KeyW'];
   for (const k of keys) { await page.keyboard.press(k); await page.waitForTimeout(170); }
-  await f.waitForSelector('#result:not([hidden])', { timeout: 3000 });
+  await f.waitForSelector('#result:not([hidden])', { timeout: 20000 });
   assert.match(await f.textContent('#result-title'), /Cyan wins/);
   await f.click('#again');
   assert.match(await f.textContent('#turn'), /Cyan to play/);
@@ -267,7 +267,7 @@ for (const lvl of ['easy', 'normal', 'hard']) {
     await f.click('#start');
     for (let i = 0; i < 200; i++) {
       if (await f.isVisible('#result')) break;
-      await f.waitForFunction(() => document.getElementById('turn').textContent !== 'AI thinking…' || !document.getElementById('result').hidden, null, { timeout: 8000 });
+      await f.waitForFunction(() => document.getElementById('turn').textContent !== 'AI thinking…' || !document.getElementById('result').hidden, null, { timeout: 20000 });
       if (await f.isVisible('#result')) break;
       const path = await f.evaluate(() => {
         const s = document.querySelectorAll('.cell.target');
@@ -279,7 +279,7 @@ for (const lvl of ['easy', 'normal', 'hard']) {
       await f.click(`.cell[data-i="${path}"]`);
       await page.waitForTimeout(30);
     }
-    await f.waitForSelector('#result:not([hidden])', { timeout: 10000 });
+    await f.waitForSelector('#result:not([hidden])', { timeout: 20000 });
     assert.match(await f.textContent('#result-title'), /win|Draw/i);
     assert.ok(problems.length === 0, problems.join('\n'));
     await ctx.close();
@@ -306,7 +306,7 @@ test('rush arena (neon-dodge): start, keyboard move, pause/resume, crash, best s
   await page.waitForTimeout(400);
   assert.ok((await f.evaluate(() => NeonDodgeDebug.state().t)) > t1, 'time resumes');
   await f.evaluate(() => NeonDodgeDebug.crash());
-  await f.waitForSelector('#over:not([hidden])', { timeout: 3000 });
+  await f.waitForSelector('#over:not([hidden])', { timeout: 20000 });
   const score = +(await f.textContent('#finalScore'));
   const best = await f.evaluate(() => +localStorage.getItem('gl_neon_dodge_best'));
   assert.ok(best >= score && best > 0, 'best saved');

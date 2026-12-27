@@ -56,7 +56,7 @@
     panel.innerHTML =
       '<h2 id="consent-title">Privacy settings</h2>' +
       '<p>Games save progress on your device. That is required for them to work. Anything optional stays off unless you turn it on.</p>' +
-      '<label><input type="checkbox" checked disabled><span><strong>Strictly necessary</strong><br>Game progress, high scores and this setting. Stored only in your browser.</span></label>' +
+      '<label><input type="checkbox" checked disabled><span><strong>Strictly necessary</strong><br>Game progress, high scores, game settings and this choice. Stored in your browser' + (window.GL_ACCOUNT ? ', and your scores also in your profile if you log in' : '') + '.</span></label>' +
       rows +
       '<div class="consent-actions">' +
       (trackers.length ? '<button type="button" class="btn btn-ghost btn-sm" data-c="reject">Reject optional</button>' +

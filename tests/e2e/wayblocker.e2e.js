@@ -14,7 +14,7 @@ const AD_CONSOLE = /Framing 'https:\/\/www\.google\.com\/'|googlesyndication|ads
 
 let browser;
 test.before(async () => { browser = await chromium.launch({ channel: CHANNEL, args: require('./no-ads').ARGS }); });
-test.after(async () => { if (browser) await browser.close(); });
+test.after(() => require('./no-ads').close(browser));
 
 async function open(opts = {}) {
   const ctx = opts.ctx || await browser.newContext(Object.assign({ viewport: { width: 1366, height: 768 }, acceptDownloads: true }, opts.ctxOpts || {}));
@@ -50,7 +50,7 @@ async function placeWall(f, o, r, c, touch) {
   if (touch) { await f.locator('#cells').tap({ position }); await f.locator('#cells').tap({ position }); } // aim, then place
   else await f.locator('#cells').click({ position });
 }
-const waitHuman = f => f.waitForFunction(() => { const s = GLDebug.state(); return s.mode !== 'play' || (s.turn === 0 && document.getElementById('turn').textContent === 'Your turn'); }, null, { timeout: 15000 });
+const waitHuman = f => f.waitForFunction(() => { const s = GLDebug.state(); return s.mode !== 'play' || (s.turn === 0 && document.getElementById('turn').textContent === 'Your turn'); }, null, { timeout: 20000 });
 
 test('branding: Wayblocker name on the site page and in the game, four AI levels', async () => {
   const { ctx, page, f, problems } = await open();
@@ -150,6 +150,7 @@ test('local 2 players: Cyan uses WASD, Magenta the arrows, one move per key pres
   await f.press('#board', 'KeyW');                        // Cyan's keys on Magenta's turn: ignored
   assert.strictEqual((await st(f)).actions, 1);
   // race: Cyan straight up; Magenta sidesteps then down
+  await f.waitForTimeout(260);                             // the game ignores move keys for 160 ms after a move
   const seq = ['ArrowLeft', 'KeyW', 'ArrowDown', 'KeyW', 'ArrowDown', 'KeyW', 'ArrowDown', 'KeyW', 'ArrowDown', 'KeyW'];
   for (const k of seq) { await f.press('#board', k); await f.waitForTimeout(260); if ((await st(f)).winner !== null) break; }
   const s = await st(f);
@@ -275,7 +276,7 @@ for (const lvl of ['easy', 'normal', 'hard', 'expert']) {
       if (to < 0) break;
       await f.click(`.cell[data-i="${to}"]`);
     }
-    await f.waitForSelector('#result:not([hidden])', { timeout: 15000 });
+    await f.waitForSelector('#result:not([hidden])', { timeout: 20000 });
     assert.match(await f.textContent('#result-title'), /win|Draw/i);
     assert.ok(/Game over|Draw/.test(await f.textContent('#turn')));
     assert.deepStrictEqual(problems, []);

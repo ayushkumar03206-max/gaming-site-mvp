@@ -133,6 +133,8 @@ def head(ctx: Ctx, root: str, title: str, desc: str, rel_path: str, extra_head: 
          ads_ok: bool = True) -> str:
     site = ctx.site
     full_title = title if site["name"] in title else f"{title} | {site['name']}"
+    if len(full_title) > 65:   # search engines cut longer titles
+        full_title = title
     canonical = ctx.url(rel_path)
     og = f'<meta property="og:image" content="{e(ctx.url(og_image or "assets/og-image.png"))}">'
     ads = ""
@@ -493,7 +495,7 @@ def build_categories(ctx: Ctx) -> None:
 <p>Every game sits in one or more categories, so a game like Wayblocker appears under both Strategy and Puzzle. Each category page explains what its games have in common and which one to try first.</p></div>
 <section class="section tight"><div class="wrap">{cat_tiles(ctx, root)}</div></section>
 {chooser_html(ctx, root)}"""
-    page(ctx, "categories/index.html", "Game categories", "Browse games by category: strategy, puzzle, arcade and more.", "categories", body)
+    page(ctx, "categories/index.html", "Game categories", "Browse free browser games by category: strategy, puzzle, arcade, board, skill and two-player games, with tips on which one to pick.", "categories", body)
     for c in ctx.categories:
         games = ctx.games_in(c["slug"])
         if not games:
@@ -664,7 +666,7 @@ def build_profile(ctx: Ctx) -> None:
 <p class="muted" data-empty>No scores yet. <a href="../games/index.html">Pick a game</a> and come back.</p>
 <div class="table-scroll" data-table hidden><table><thead><tr><th scope="col">Game</th><th scope="col">What</th><th scope="col">Score</th></tr></thead><tbody data-scores></tbody></table></div>
 </div></section>"""
-    page(ctx, "profile/index.html", "Your player profile", "Log in to keep your scores, stars and level on every device.", "profile", body,
+    page(ctx, "profile/index.html", "Your player profile", "Log in with Google if you like, and see the same best scores, stars and player level on every device. Every game also works without it.", "profile", body,
          noindex=True, ads_ok=False)
 
 
@@ -757,11 +759,12 @@ def build_info_pages(ctx: Ctx) -> None:
 <p class="muted">Last updated {updated}.</p>
 <h2>Summary</h2><p>{"Login is optional. If you play as a guest, your game progress stays in your own browser. If you log in, it is also saved in your player profile." if acc else "No accounts. Game progress stays in your own browser."} {"The site is free because it shows ads from Google." if adsense_client(ctx) else "No advertising trackers."}</p>
 <h2>Data stored on your device</h2>
-<p>We use your browser's <code>localStorage</code> for strictly functional purposes:</p>
+<p>We use your browser's own storage (such as <code>localStorage</code>) for strictly functional purposes:</p>
 <ul><li>Game progress and high scores (for example unlocked levels and best scores).</li>
 <li>A list of games you've played recently and how often, used {"for the “Popular with you” section and, if you log in, for your player level. For guests it never leaves the device." if acc else "only for the “Popular with you” section. It never leaves your device."}</li>
 <li>An optional name for your shared game videos, if you add one. Replays of your last game are made in your browser and are gone when you close or reload the page. A video leaves your device only if you choose to post it.</li>
-<li>Your privacy choices.</li></ul>
+<li>Game settings such as sound, speed and difficulty.</li>
+{'<li>If you log in: that you are logged in, and your player name.</li>' if acc else ''}<li>Your privacy choices.</li></ul>
 <p>You can clear this at any time by clearing site data in your browser.</p>
 <h2>Optional analytics</h2>
 <p>Optional analytics scripts are only loaded if you opt in through <button type="button" class="linklike" data-consent-open>Privacy settings</button>. At the moment no optional scripts are enabled.</p>
@@ -774,7 +777,7 @@ def build_info_pages(ctx: Ctx) -> None:
         terms_login = """
 <h2>Player profile</h2><p>Logging in is optional. Use only your own Google account and a player name that does not insult or impersonate anyone. Scores and levels are for fun and have no money value. You can delete your profile at any time on the <a href="../profile/index.html">Profile page</a>.</p>"""
     text_page(ctx, "terms", "Terms & conditions", f"The rules for playing games on {s['name']}: allowed use, ownership, online rooms, advertising and liability.", f"""
-<p class="muted">Last updated 2026-12-16.</p>
+<p class="muted">Last updated 2026-12-27.</p>
 <h2>Use of the site</h2><p>You may play the games for personal, non-commercial entertainment. Please don't copy, rehost, scrape or modify the games or website without written permission.</p>
 <h2>Ownership</h2><p>All games, code, artwork and text on this site are owned by {e(s['operator'])} unless stated otherwise on the <a href="../licensing/index.html">licensing page</a>.</p>
 <h2>Playing with other people</h2><p>Online rooms are private and opened with a code or invite link. Please choose a display name that doesn't insult or impersonate anyone, and don't try to cheat, overload or break into the multiplayer server.</p>{terms_login}
@@ -820,7 +823,7 @@ def build_info_pages(ctx: Ctx) -> None:
     root = "../"
     body = f"""<div class="wrap page-head">{breadcrumb(root, [("FAQ", None)])}<h1>Frequently asked questions</h1></div>
 <section class="section tight"><div class="wrap prose faq">{items}</div></section>"""
-    page(ctx, "faq/index.html", "FAQ", "Answers to common questions about playing games on this site.", "", body,
+    page(ctx, "faq/index.html", "FAQ", "Answers to common questions about Gridlight Arcade: phones, saved progress, the optional login, ads, bugs and new games.", "", body,
          extra_head=f'<script type="application/ld+json">{json.dumps(ld)}</script>')
 
 

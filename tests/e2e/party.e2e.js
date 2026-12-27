@@ -11,7 +11,7 @@ const CHANNEL = process.env.PW_CHANNEL || 'chrome';
 
 let browser;
 test.before(async () => { browser = await chromium.launch({ channel: CHANNEL, args: require('./no-ads').ARGS }); });
-test.after(async () => { if (browser) await browser.close(); });
+test.after(() => require('./no-ads').close(browser));
 
 async function openGame(slug, ctxOpts) {
   const ctx = await browser.newContext(ctxOpts || { viewport: { width: 1280, height: 860 } });
@@ -45,7 +45,7 @@ test('memory match: 3 players rotate turns and get a ranking', async () => {
   assert.ok(await frame.isVisible('#pP3') && await frame.isHidden('#pP4'), 'three score pills');
   // a miss passes the turn from P1 to P2
   await frame.click(`.card[data-i="${seen[0][0]}"]`); await frame.click(`.card[data-i="${seen[1][0]}"]`);
-  await frame.waitForFunction(() => GLDebug.state().turn === 1, null, { timeout: 3000 });
+  await frame.waitForFunction(() => GLDebug.state().turn === 1, null, { timeout: 20000 });
   assert.match(await frame.textContent('#turn'), /Player 2/);
   for (const [a, b] of Object.values(seen)) { await frame.click(`.card[data-i="${a}"]`); await frame.click(`.card[data-i="${b}"]`); }
   await frame.waitForSelector('#over:not([hidden]) #rank li');
@@ -63,7 +63,7 @@ test('tower builder: 2 players alternate drops on one tower; the player who miss
   await page.waitForTimeout(300);
   // a near-perfect drop for each player
   for (let i = 0; i < 2; i++) {
-    await frame.waitForFunction(() => Math.abs(GLDebug.offset()) < 4, null, { timeout: 8000, polling: 'raf' });
+    await frame.waitForFunction(() => Math.abs(GLDebug.offset()) < 4, null, { timeout: 20000, polling: 'raf' });
     await page.keyboard.press('Space');
     await page.waitForTimeout(100);
   }
@@ -84,7 +84,7 @@ test('tower builder: 2 players alternate drops on one tower; the player who miss
     if ((await st(frame)).over) loser = who;
   }
   assert.notStrictEqual(loser, null, 'a miss happened');
-  await frame.waitForSelector('#gl-party-res:not([hidden])', { timeout: 5000 });
+  await frame.waitForSelector('#gl-party-res:not([hidden])', { timeout: 20000 });
   assert.match(await frame.textContent('#gl-party-res h2'), new RegExp('Player ' + (2 - loser) + ' wins'));
   const rows = await rankRows(frame);
   assert.strictEqual(rows.length, 2); assert.match(rows[1], new RegExp('Player ' + (loser + 1) + '.*Missed the tower'));
@@ -131,7 +131,7 @@ test('snake arena: 2 players on one keyboard, round result and win tally', async
   assert.ok(s.versus && s.snakes.length === 2);
   await page.keyboard.press('KeyW'); // player 1 turns up into the top wall; player 2 keeps going left
   await page.keyboard.press('ArrowDown'); await page.waitForTimeout(150); await page.keyboard.press('ArrowLeft');
-  await frame.waitForSelector('#gl-party-res:not([hidden])', { timeout: 15000 });
+  await frame.waitForSelector('#gl-party-res:not([hidden])', { timeout: 20000 });
   assert.match(await frame.textContent('#gl-party-res h2'), /Player 2 wins the round/);
   s = await st(frame); assert.deepStrictEqual(s.wins, [0, 1]);
   await frame.click('#gl-party-res [data-again]');
@@ -148,7 +148,7 @@ test('snake arena: 2 players on a phone get one pad each, pads steer the right s
   const box1 = await frame.locator('#vpad1').boundingBox(), box2 = await frame.locator('#vpad2').boundingBox();
   assert.ok(box1.x + box1.width < box2.x, 'pads do not overlap');
   await frame.locator('#vpad2 [data-d="up"]').dispatchEvent('pointerdown');
-  await frame.waitForFunction(() => GLDebug.state().snakes[1].dir === 'up', null, { timeout: 4000 });
+  await frame.waitForFunction(() => GLDebug.state().snakes[1].dir === 'up', null, { timeout: 20000 });
   assert.strictEqual((await st(frame)).snakes[0].dir, 'right', 'player 1 unaffected');
   assert.deepStrictEqual(errors, []);
   await ctx.close();

@@ -29,11 +29,26 @@ class Server(ThreadingHTTPServer):
     daemon_threads = True
 
 
+class Handler(SimpleHTTPRequestHandler):
+    def send_error(self, code, message=None, explain=None):
+        """Unknown addresses get the site's own 404 page, as on GitHub Pages."""
+        page = Path(self.directory) / "404.html"
+        if code != 404 or not page.is_file():
+            return super().send_error(code, message, explain)
+        body = page.read_bytes()
+        self.send_response(404)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(body)
+
+
 def main(argv=None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     port = int(argv[0]) if argv else 8765
     root = Path(argv[1] if len(argv) > 1 else Path(__file__).resolve().parent.parent / "dist")
-    handler = functools.partial(SimpleHTTPRequestHandler, directory=str(root))
+    handler = functools.partial(Handler, directory=str(root))
     with Server(("127.0.0.1", port), handler) as httpd:
         print(f"Serving {root} at http://localhost:{port}/", flush=True)
         httpd.serve_forever()

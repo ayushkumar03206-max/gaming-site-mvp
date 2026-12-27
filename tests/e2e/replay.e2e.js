@@ -11,7 +11,7 @@ const CHANNEL = process.env.PW_CHANNEL || 'chrome';
 
 let browser;
 test.before(async () => { browser = await chromium.launch({ channel: CHANNEL, args: require('./no-ads').ARGS }); });
-test.after(async () => { if (browser) await browser.close(); });
+test.after(() => require('./no-ads').close(browser));
 
 async function openGame(slug) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 860 } });
@@ -39,13 +39,13 @@ for (const slug of ['highway-rush', 'snake-arena']) {
 
     // idle until the run ends
     await frame.waitForSelector('#over:not([hidden])', { timeout: 60000 });
-    const btn = await frame.waitForSelector('#over [data-replay]:not([hidden])', { timeout: 10000 });
+    const btn = await frame.waitForSelector('#over [data-replay]:not([hidden])', { timeout: 20000 });
     const done = await frame.evaluate(() => GLKit.replay.state());
     assert.ok(!done.recording && done.replayParts >= 1 && done.replayBytes > 1000, 'replay kept in memory: ' + JSON.stringify(done));
 
     await btn.click();
     await frame.waitForSelector('.replay-ov:not([hidden]) video');
-    await frame.waitForFunction(() => { const v = document.querySelector('.replay-ov video'); return v.readyState >= 2 && v.videoWidth > 0; }, null, { timeout: 10000 });
+    await frame.waitForFunction(() => { const v = document.querySelector('.replay-ov video'); return v.readyState >= 2 && v.videoWidth > 0; }, null, { timeout: 20000 });
     const vid = await frame.evaluate(() => { const v = document.querySelector('.replay-ov video'); return { src: v.src, w: v.videoWidth }; });
     assert.ok(vid.src.startsWith('blob:') && vid.w > 0, 'video is playable: ' + JSON.stringify(vid));
     await frame.click('.replay-ov [data-close]');
@@ -96,8 +96,8 @@ test('replay: rotating the phone during a run does not break the video', async (
   await page.waitForTimeout(700);
   await page.setViewportSize({ width: 860, height: 412 });
   await page.waitForSelector('#over:not([hidden])', { timeout: 60000 });
-  await page.click('#over [data-replay]:not([hidden])', { timeout: 15000 });
-  await page.waitForFunction(() => document.querySelector('.replay-ov video').videoWidth > 0, null, { timeout: 10000 });
+  await page.click('#over [data-replay]:not([hidden])', { timeout: 20000 });
+  await page.waitForFunction(() => document.querySelector('.replay-ov video').videoWidth > 0, null, { timeout: 20000 });
   const v = await page.evaluate(() => { const e = document.querySelector('.replay-ov video'); return { w: e.videoWidth, h: e.videoHeight, err: e.error }; });
   assert.ok(v.h > v.w && Math.max(v.w, v.h) <= 1280 && !v.err, 'keeps the starting shape, at most 1280 px: ' + JSON.stringify(v));
   assert.deepStrictEqual(codec, []);

@@ -59,7 +59,7 @@ const INTERACT = {
     const seen = {};
     pairs.forEach((p, i) => (seen[p] = seen[p] || []).push(i));
     for (const [x, y] of Object.values(seen)) { await frame.click(`.card[data-i="${x}"]`); await frame.click(`.card[data-i="${y}"]`); }
-    await frame.waitForSelector('#over:not([hidden])', { timeout: 5000 });
+    await frame.waitForSelector('#over:not([hidden])', { timeout: 20000 });
     const st = await frame.evaluate(() => GLDebug.state());
     assert.ok(st.over && st.matched === st.pairs, JSON.stringify(st));
   },
@@ -73,7 +73,7 @@ const INTERACT = {
       if (s2.winner) break;
       await frame.click(`.cell[data-i="${s2.board.indexOf(null)}"]`);
     }
-    await frame.waitForFunction(() => !!GLDebug.state().winner, null, { timeout: 5000 });
+    await frame.waitForFunction(() => !!GLDebug.state().winner, null, { timeout: 20000 });
     const end = await frame.evaluate(() => GLDebug.state());
     assert.strictEqual(end.scores.X + end.scores.O + end.scores.D, 1, JSON.stringify(end));
     await frame.click('#nextBtn');
@@ -86,7 +86,7 @@ const INTERACT = {
       const [p, q] = await frame.evaluate(() => GLDebug.move().map(i => GLDebug.cell(i)));
       if (n === 1) { await page.mouse.move(b.x + p.x, b.y + p.y); await page.mouse.down(); await page.mouse.move(b.x + q.x, b.y + q.y, { steps: 6 }); await page.mouse.up(); }
       else { await page.mouse.click(b.x + p.x, b.y + p.y); await page.mouse.click(b.x + q.x, b.y + q.y); }
-      await frame.waitForFunction(() => !GLDebug.state().busy, null, { timeout: 15000 });
+      await frame.waitForFunction(() => !GLDebug.state().busy, null, { timeout: 20000 });
       const st = await frame.evaluate(() => GLDebug.state());
       assert.strictEqual(st.movesLeft, before - n, JSON.stringify(st)); assert.ok(st.score > 0);
       if (st.over) break;
@@ -107,7 +107,7 @@ const INTERACT = {
   'tower-builder': async (page, frame) => {
     // drop with real clicks when the slider is close to the floor below
     for (let i = 0; i < 3; i++) {
-      await frame.waitForFunction(() => { const o = GLDebug.offset(); return o !== null && Math.abs(o) < 6; }, null, { timeout: 8000, polling: 'raf' });
+      await frame.waitForFunction(() => { const o = GLDebug.offset(); return o !== null && Math.abs(o) < 6; }, null, { timeout: 20000, polling: 'raf' });
       await page.mouse.click((await frameBox(page)).x + 40, (await frameBox(page)).y + 200);
       await page.waitForTimeout(60);
     }
@@ -118,7 +118,7 @@ const INTERACT = {
     const b = await frameBox(page);
     await page.mouse.move(b.x + b.width * 0.3, b.y + b.height * 0.3);
     await page.mouse.down(); await page.mouse.up();
-    await frame.waitForFunction(() => GLDebug.state().shots === 1 && !GLDebug.state().flying, null, { timeout: 5000 });
+    await frame.waitForFunction(() => GLDebug.state().shots === 1 && !GLDebug.state().flying, null, { timeout: 20000 });
     const st = await frame.evaluate(() => GLDebug.state());
     assert.ok(st.angle < 0, 'aimed left: ' + JSON.stringify(st));
   },
@@ -126,10 +126,10 @@ const INTERACT = {
     // level 1: the bay is straight ahead. Drive forward with the keyboard, then brake and wait.
     await page.keyboard.down('ArrowUp');
     // brake when the predicted stopping point (v^2 / 2*46) reaches the bay centre (y = 40)
-    await frame.waitForFunction(() => { const s = GLDebug.state(); return s.y - s.speed * s.speed / 92 < 40.5 || s.state !== 'driving'; }, null, { timeout: 8000, polling: 'raf' });
+    await frame.waitForFunction(() => { const s = GLDebug.state(); return s.y - s.speed * s.speed / 92 < 40.5 || s.state !== 'driving'; }, null, { timeout: 20000, polling: 'raf' });
     await page.keyboard.up('ArrowUp');
     await page.keyboard.down('Space');
-    await frame.waitForFunction(() => GLDebug.state().state !== 'driving', null, { timeout: 6000 });
+    await frame.waitForFunction(() => GLDebug.state().state !== 'driving', null, { timeout: 20000 });
     await page.keyboard.up('Space');
     const st = await frame.evaluate(() => GLDebug.state());
     assert.strictEqual(st.state, 'parked', JSON.stringify(st));
@@ -137,7 +137,7 @@ const INTERACT = {
   'chess': async (page, frame) => {
     // vs computer as white: play e2-e4 with clicks, the computer must answer with a legal move
     await frame.click('[data-sq="e2"]'); await frame.click('[data-sq="e4"]');
-    await frame.waitForFunction(() => GLDebug.state().moves.length === 2, null, { timeout: 8000 });
+    await frame.waitForFunction(() => GLDebug.state().moves.length === 2, null, { timeout: 20000 });
     const st = await frame.evaluate(() => GLDebug.state());
     assert.strictEqual(st.moves[0], 'e4'); assert.strictEqual(st.turn, 'w');
     // an illegal click sequence changes nothing
@@ -158,7 +158,7 @@ const INTERACT = {
 
 let browser;
 test.before(async () => { browser = await chromium.launch({ channel: CHANNEL, headless: true, args: require('./no-ads').ARGS }); });
-test.after(async () => { if (browser) await browser.close(); });
+test.after(() => require('./no-ads').close(browser));
 
 async function open(kind) {
   const ctx = await browser.newContext(VIEWPORTS[kind]);

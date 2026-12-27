@@ -65,3 +65,6 @@ Recommendation: deploy after the AdSense submission. It does not help the review
 
 ### Owner's rule for scores (2026-12-27)
 Every device keeps its own scores, stars and levels; nobody sees another person's. Login stays optional; a player who logs in sees the same progress on all their devices. Checked on the live site: a device at level 4 and a brand-new device do not share anything (Mood Tiles, Gummy Grid; new device: only level 1 open). Bay Boss has no locked levels, so all 9 can be opened on any device, with empty stars.
+
+## #20 Deploy the pre-audit fixes — PENDING (2026-12-27)
+Bug #21: Terms date, Privacy and Privacy settings wording after the login release, shorter guide titles, fuller descriptions. No game, AdSense code or ads.txt change. The rest of the change is tests only (bug #22).

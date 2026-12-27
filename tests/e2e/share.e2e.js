@@ -10,7 +10,7 @@ const { chromium } = require('playwright-core');
 const BASE = process.env.BASE_URL || 'http://localhost:8765/';
 let browser;
 test.before(async () => { browser = await chromium.launch({ channel: 'chrome', args: require('./no-ads').ARGS }); });
-test.after(async () => { await browser.close(); });
+test.after(() => require('./no-ads').close(browser));
 
 async function openGame(slug) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 860 }, acceptDownloads: true });

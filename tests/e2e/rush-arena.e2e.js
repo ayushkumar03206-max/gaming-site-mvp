@@ -13,7 +13,7 @@ const SIZES = [[1920, 1080], [1366, 768], [1280, 720], [1142, 686], [1024, 768],
 
 let browser;
 test.before(async () => { browser = await chromium.launch({ channel: CHANNEL, args: require('./no-ads').ARGS }); });
-test.after(async () => { if (browser) await browser.close(); });
+test.after(() => require('./no-ads').close(browser));
 
 async function open(opts = {}) {
   const [w, h] = opts.size || [1366, 768], touch = w < 700;

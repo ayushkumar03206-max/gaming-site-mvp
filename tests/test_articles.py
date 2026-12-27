@@ -96,7 +96,8 @@ class ArticleBuildTests(unittest.TestCase):
         for a in self.articles:
             with self.subTest(article=a["slug"]):
                 html = self.read(f"guides/{a['slug']}/index.html")
-                self.assertIn(f"<title>{a['title']} | ", html.replace("&#x27;", "'"))
+                full = a["title"] + " | Gridlight Arcade"   # the site name is left out when search engines would cut the title
+                self.assertIn(f"<title>{full if len(full) <= 65 else a['title']}</title>", html.replace("&#x27;", "'"))
                 self.assertEqual(html.count("<h1"), 1)
                 self.assertIn('"@type": "Article"', html)
                 self.assertNotIn("noindex", html)

@@ -53,13 +53,12 @@ viewports. That is **not** the same as testing on real Android or iPhone devices
 
 ```bash
 npm install
-python scripts/serve.py 8766 dist          # in another terminal
-BASE_URL=http://localhost:8766/ npm run test:e2e
-BASE_URL=https://ayushkumar03206-max.github.io/gaming-site-mvp/ npm run test:e2e   # live site
+python scripts/test_all.py                 # builds, serves and runs every test, one group after another
+python scripts/test_all.py pages fun     # only some browser groups (tests/e2e/<name>.e2e.js)
+BASE_URL=https://gridlightarcade.games/ node --test --test-force-exit tests/e2e/pages.e2e.js   # live site
 ```
 
-Locally the custom 404 page links to `base_path` (`/gaming-site-mvp/`). Every other page uses
-relative links and works at any path.
+The custom 404 page links to `base_path`. Every other page uses relative links and works at any path.
 
 ## Project layout
 
