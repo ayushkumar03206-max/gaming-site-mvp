@@ -150,6 +150,7 @@ test('local 2 players: Cyan uses WASD, Magenta the arrows, one move per key pres
   await f.press('#board', 'KeyW');                        // Cyan's keys on Magenta's turn: ignored
   assert.strictEqual((await st(f)).actions, 1);
   // race: Cyan straight up; Magenta sidesteps then down
+  await f.waitForTimeout(260);                             // the game ignores move keys for 160 ms after a move
   const seq = ['ArrowLeft', 'KeyW', 'ArrowDown', 'KeyW', 'ArrowDown', 'KeyW', 'ArrowDown', 'KeyW', 'ArrowDown', 'KeyW'];
   for (const k of seq) { await f.press('#board', k); await f.waitForTimeout(260); if ((await st(f)).winner !== null) break; }
   const s = await st(f);

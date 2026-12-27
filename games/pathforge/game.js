@@ -11,12 +11,16 @@
   if (!Core || !K) { post({ type: 'gl:error', message: 'Game files are missing.' }); return; }
 
   // ------------------------------------------------------------------ settings + records (kept from Pathforge)
-  var STORE = 'gl_pathforge_v1', REPLAY_KEY = 'gl_wayblocker_replay';
+  var STORE = 'gl_pathforge_v1', SETTINGS = 'gl_wayblocker_settings', REPLAY_KEY = 'gl_wayblocker_replay';
   var data = K.load(STORE, {}) || {};
-  data.settings = data.settings || { opp: 'normal', size: 7 };
-  if (['easy', 'normal', 'hard', 'expert', 'human'].indexOf(data.settings.opp) < 0) data.settings.opp = 'normal';
+  // settings have their own key: a guest's record is gone after the visit, the chosen opponent and board size stay
+  var settings = K.load(SETTINGS, null) || data.settings || { opp: 'normal', size: 7 };
+  delete data.settings;
+  if (['easy', 'normal', 'hard', 'expert', 'human'].indexOf(settings.opp) < 0) settings.opp = 'normal';
   data.record = data.record || {};
   function save() { K.save(STORE, data); }
+  function saveSettings() { K.save(SETTINGS, settings); }
+  saveSettings();
   // optional profile name (2026-12-01): one name for every game on this device (GLKit.profile), shown on shared videos
   (function () {
     var el = document.getElementById('pfName'); if (!el) return;
@@ -50,16 +54,16 @@
 
   // ------------------------------------------------------------------ menu
   function syncMenu() {
-    document.querySelectorAll('[data-opp]').forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.opp === data.settings.opp)); });
-    document.querySelectorAll('[data-size]').forEach(function (b) { b.setAttribute('aria-checked', String(+b.dataset.size === data.settings.size)); });
+    document.querySelectorAll('[data-opp]').forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.opp === settings.opp)); });
+    document.querySelectorAll('[data-size]').forEach(function (b) { b.setAttribute('aria-checked', String(+b.dataset.size === settings.size)); });
     var r = data.record, parts = [];
     ['easy', 'normal', 'hard', 'expert'].forEach(function (k) { if (r[k]) parts.push(LEVEL_NAME[k] + ' ' + r[k].w + 'W/' + r[k].l + 'L'); });
     $('record').textContent = parts.length ? 'Your record vs AI · ' + parts.join(' · ') : '';
     lastReplay = loadReplay();
     $('lastReplay').hidden = !lastReplay;
   }
-  document.querySelectorAll('[data-opp]').forEach(function (b) { b.addEventListener('click', function () { data.settings.opp = b.dataset.opp; save(); syncMenu(); }); });
-  document.querySelectorAll('[data-size]').forEach(function (b) { b.addEventListener('click', function () { data.settings.size = +b.dataset.size; save(); syncMenu(); }); });
+  document.querySelectorAll('[data-opp]').forEach(function (b) { b.addEventListener('click', function () { settings.opp = b.dataset.opp; saveSettings(); syncMenu(); }); });
+  document.querySelectorAll('[data-size]').forEach(function (b) { b.addEventListener('click', function () { settings.size = +b.dataset.size; saveSettings(); syncMenu(); }); });
 
   function showMenu() {
     clearTimeout(aiTimer); stopReplay(); busy = false; mode = 'menu'; online = null; match.kind = 'ai';
@@ -228,9 +232,9 @@
   // ------------------------------------------------------------------ game flow
   function newGame() {
     clearTimeout(aiTimer); stopReplay();
-    var opp = data.settings.opp;
+    var opp = settings.opp;
     match = opp === 'human' ? { kind: 'local', names: ['Cyan', 'Magenta'] } : { kind: 'ai', level: opp, names: ['You', 'AI · ' + LEVEL_NAME[opp]] };
-    startWith(Core.createState({ size: data.settings.size }));
+    startWith(Core.createState({ size: settings.size }));
     say(isAI() ? 'Your move. Reach the top row.' : 'Cyan starts (WASD). Magenta uses the arrow keys.');
   }
   function startWith(s) {
@@ -578,7 +582,7 @@
     GLMP.open({
       gameId: 'pathforge', title: NAME,
       howTo: 'The host plays Cyan in the first match; colours swap every rematch. The server checks every move and every blocker.',
-      roomOptions: function () { return { size: data.settings.size }; },
+      roomOptions: function () { return { size: settings.size }; },
       describeOptions: function (o) { return 'Board ' + o.size + ' × ' + o.size; },
       onMatch: onlineMatch,
       onExit: function () { online = null; showMenu(); }

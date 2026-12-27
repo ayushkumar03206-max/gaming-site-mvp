@@ -9,6 +9,12 @@
   function member() { try { var o = JSON.parse(localStorage.getItem('gl_account')); return !!(o && o.uid); } catch (e) { return false; } }
   function progressStore() { return member() ? localStorage : sessionStorage; }
   try {
+    // Older versions kept Wayblocker's settings and player name inside its progress: move them out before it is removed.
+    var old = member() ? null : JSON.parse(localStorage.getItem('gl_pathforge_v1') || 'null');
+    if (old && old.settings && !localStorage.getItem('gl_wayblocker_settings')) localStorage.setItem('gl_wayblocker_settings', JSON.stringify(old.settings));
+    if (old && old.profile && old.profile.name && !localStorage.getItem('gl_profile_v1')) localStorage.setItem('gl_profile_v1', JSON.stringify({ name: String(old.profile.name).slice(0, 24) }));
+  } catch (e) { /* storage blocked or damaged value: nothing to move */ }
+  try {
     if (!member()) Object.keys(localStorage).forEach(function (k) {
       if (/^gl_.*_best(_|$)|^gl_(parking_stars|gummy_progress|fusion_save|chroma_shift_v1|pathforge_v1|plays_v1)$/.test(k)) localStorage.removeItem(k);
     });

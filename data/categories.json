@@ -19,7 +19,7 @@
       "guide": [
         "These are games you can think through at your own pace. Mood Tiles has 30 generated levels that are checked to be solvable, with hints and colour-blind symbols. Number Melt is a sliding-merge number puzzle with undo, and Bubble Besties rewards planning bank shots off the walls. Gummy Grid is a match-three puzzle: swap neighbouring gummies to make lines, with a goal and a move limit on each of its 30 levels.",
         "Flip Twins tests recall on three board sizes, and Wayblocker adds a puzzle layer to a two-player race: every wall you place changes both players' shortest routes.",
-        "A good first pick is Mood Tiles for short sessions, or Number Melt if you like longer games you can leave and resume later."
+        "A good first pick is Mood Tiles for short sessions, or Number Melt if you like longer games: it has no timer, and your game waits while the tab stays open."
       ]
     },
     {
@@ -149,7 +149,7 @@
       "ul": [
         "Calm: [[chroma-shift]] and [[gummy-grid]] limit your moves, never your thinking time.",
         "Tense: in [[rush-arena]] a single hit ends the run, and in [[highway-rush]] the traffic keeps getting faster until it reaches its top speed.",
-        "Stubborn: [[car-parking]], [[chroma-shift]] and [[gummy-grid]] give up to three stars per level and remember your best result, so there is a reason to go back to a level you have already beaten."
+        "Stubborn: [[car-parking]], [[chroma-shift]] and [[gummy-grid]] give up to three stars per level and keep your best result for the whole visit, so there is a reason to go back to a level you have already beaten."
       ]
     }
   ]

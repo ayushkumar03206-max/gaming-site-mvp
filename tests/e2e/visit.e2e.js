@@ -46,6 +46,29 @@ test('progress an older version kept on the device is not shown to a guest and i
   await ctx.close();
 });
 
+test('Wayblocker: the record is gone in the next visit, the chosen opponent and board size stay', async () => {
+  const ctx = await browser.newContext(); let page = await ctx.newPage();
+  const chosen = f => f.evaluate(() => ['opp', 'size'].map(k => document.querySelector('[data-' + k + '][aria-checked="true"]').dataset[k]));
+  let f = await start(page, 'wayblocker');
+  await f.evaluate(() => { document.querySelector('[data-opp="hard"]').click(); document.querySelector('[data-size="9"]').click(); GLKit.save('gl_pathforge_v1', { record: { hard: { w: 2, l: 1 } } }); });
+  await page.reload(); f = await start(page, 'wayblocker');
+  assert.deepStrictEqual(await chosen(f), ['hard', '9']); assert.match(await f.textContent('#record'), /Hard 2W\/1L/);
+  await page.close(); page = await ctx.newPage(); f = await start(page, 'wayblocker');
+  assert.deepStrictEqual(await chosen(f), ['hard', '9']); assert.strictEqual(await f.textContent('#record'), '');
+  await ctx.close();
+});
+
+test('Wayblocker settings and player name saved by an older version are kept, its record is not', async () => {
+  const ctx = await browser.newContext(), page = await ctx.newPage();
+  await page.goto(BASE + 'ads.txt');
+  await page.evaluate(() => localStorage.setItem('gl_pathforge_v1', JSON.stringify({ settings: { opp: 'easy', size: 9 }, profile: { name: 'Asha' }, record: { easy: { w: 5, l: 0 } } })));
+  const f = await start(page, 'wayblocker');
+  assert.deepStrictEqual(await f.evaluate(() => ['opp', 'size'].map(k => document.querySelector('[data-' + k + '][aria-checked="true"]').dataset[k])), ['easy', '9']);
+  assert.strictEqual(await f.textContent('#record'), ''); assert.strictEqual(await f.evaluate(() => GLKit.profile.get()), 'Asha');
+  assert.strictEqual(await page.evaluate(() => localStorage.getItem('gl_pathforge_v1')), null);
+  await ctx.close();
+});
+
 test('all games open for a new guest without errors', async () => {
   const ctx = await browser.newContext(), page = await ctx.newPage(), errors = []; page.on('pageerror', e => errors.push(e.message));
   for (const g of games) { const f = await start(page, g.slug); assert.ok(await f.evaluate(() => Object.keys(sessionStorage).every(k => k === 'gl_plays_v1' || !/_best/.test(k))), g.slug); }
