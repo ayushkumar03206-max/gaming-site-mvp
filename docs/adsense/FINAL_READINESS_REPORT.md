@@ -1,5 +1,21 @@
 # Final readiness report
 
+## Live re-check after the party effects and login releases - 2026-12-28 (main 9aa35ed)
+
+**Verdict: B. READY WITH IDENTIFIED RISKS.** No site fault found. Approval is never guaranteed.
+
+Checked on https://gridlightarcade.games, with ads blocked in the browser so that no false ad traffic is sent:
+- 42/42 sitemap pages: status 200, AdSense tag, one h1, correct canonical, no noindex, no duplicate titles or descriptions, no phone number. 88 internal links and files, none broken. ads.txt, robots.txt, 404 page, http and www redirects correct.
+- Every page at 360 px and 1366 px: no sideways scrolling, missing pictures, script errors, unnamed buttons or tap targets that are too small.
+- All 16 games load and start. 13 of them were started at computer, phone and 320 px size; Wayblocker, Rush Arena and Chroma Shift were played in longer tests.
+- Privacy, Terms and FAQ read against the login code: they describe what it does.
+
+Why not A:
+1. EEA/UK consent message not confirmed by the owner (APPROVAL #5). Required: the live Privacy page says it is used.
+2. Recrawl time: texts changed on 2026-12-27. The usual 7 days end on 2027-01-03, after the 2026-12-31 deadline, so Google may review some older copies. Owner's choice.
+3. Contact address is a personal Gmail (APPROVAL #4). Recommended, not required.
+4. Not tested: real phone, Firefox, Safari, a screen reader, official PageSpeed score, a real Google login today, the display of ads and of the consent message. Search Console is not visible to us.
+
 ## Master audit of the live site - 2026-12-25 (main 121fefc)
 
 **Verdict: B. READY WITH IDENTIFIED RISKS.** No blocking site fault found. Approval is never guaranteed.

@@ -195,3 +195,17 @@ Tests: 48 Python OK, 135/135 JS, build OK, `check_site: OK (49 pages)`, ads.txt 
 Not done: real phone, Firefox/Safari, official PageSpeed score. No new content or visual change on purpose, this close to the submission.
 Waiting on owner: #5 EEA/UK consent message (required), #19 (suggested after the submission), #4 domain email.
 Next: final re-check 2026-12-29 or 30, then submission by the owner if #5 is confirmed (deadline 2026-12-31).
+
+## 2026-12-27 (manual session; entry added 2026-12-28 from git and APPROVAL_REQUESTS)
+Two approved deploys: 8ece5d2 (#15, optional Google login, after the owner's own test) and 9aa35ed (#20, policy texts, guide titles, descriptions, steadier tests). #19 (guests start from zero) was withdrawn by the owner and reverted; it never went live.
+
+## 2026-12-28 (scheduled run)
+Done:
+- Full test suite after yesterday's releases, local build: all passed.
+- Live re-check of the whole site (main = 9aa35ed): 42/42 pages, 88 links, all 16 games start. No fault found. Details in FINAL_READINESS_REPORT; verdict still B.
+- Privacy, Terms and FAQ read against the login code: they match.
+- Bug tracker: #7 and #8 (test faults) updated.
+Tests: 48 Python OK, 135/135 JS, build OK, `check_site: OK (50 pages)`, ads.txt and ca-pub ID unchanged. Browser, local build: pages 2/2, browser 24/24, kit-games 39/39, Rush Arena 20/20, Wayblocker 14/14, party 6/6, replay 5/5, share 5/5, effects 3/3, login 6/6 (stand-in for Google). Browser, live site: pages 2/2, kit-games 39/39, browser 24/24. Not run: online.e2e.js.
+Not done: real phone, Firefox/Safari, official PageSpeed score, real Google login. No site change on purpose, this close to the submission; nothing to deploy. The live files match this branch's build (177 compared; 3 online game pages differ only in the version tag of one script with the same content). Multiplayer server health: OK.
+Waiting on owner: #5 EEA/UK consent message (required), #4 domain email, the decision to submit by 2026-12-31 or wait until about 2027-01-03 for the recrawl.
+Next: submission by the owner once #5 is confirmed.
