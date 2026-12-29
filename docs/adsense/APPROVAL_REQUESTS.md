@@ -27,7 +27,7 @@ Proposal: one line, e.g. "Gridlight Arcade is made by Ayush Kumar (Brand Banao),
 ## #4 Replace personal Gmail on Contact/Privacy/Terms with a domain address — PENDING
 e.g. contact@gridlightarcade.games via the domain registrar's free email forwarding. Reason: trust signal; keeps the personal address off the public site. Risk: none if forwarding is tested first. Needs owner: registrar login.
 
-## #5 Confirm the EEA/UK consent message is published in AdSense — PENDING
+## #5 Confirm the EEA/UK consent message is published in AdSense — DONE (owner's AdSense report of 2026-12-25 in chat: message status Published, 19 Nov)
 AdSense → Privacy & messaging → European regulations message. The Privacy page already says it is used; if it is not published, that statement is false and personalised ads in the EEA/UK need it. Needs owner: AdSense login.
 
 ## #3 AdSense resubmission — NOT YET (after final audit)
