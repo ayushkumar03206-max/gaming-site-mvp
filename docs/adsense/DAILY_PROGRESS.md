@@ -209,3 +209,9 @@ Tests: 48 Python OK, 135/135 JS, build OK, `check_site: OK (50 pages)`, ads.txt 
 Not done: real phone, Firefox/Safari, official PageSpeed score, real Google login. No site change on purpose, this close to the submission; nothing to deploy. The live files match this branch's build (177 compared; 3 online game pages differ only in the version tag of one script with the same content). Multiplayer server health: OK.
 Waiting on owner: #5 EEA/UK consent message (required), #4 domain email, the decision to submit by 2026-12-31 or wait until about 2027-01-03 for the recrawl.
 Next: submission by the owner once #5 is confirmed.
+
+## 2026-12-29 (manual session)
+- Search Console (owner's account, in the app's browser): 47 indexed, 41 not indexed (34 index.html duplicates, 4 noindex, 3 redirects; 0 "discovered, not indexed"). All 42 sitemap pages are indexed. Sitemap read 28 Dec, Success.
+- 10 of them were last crawled in November (privacy, faq, contact, chess, chroma-shift, bubble-shooter, fruit-slice, highway-rush, categories/action, categories/arcade): indexing requested for all ten, accepted.
+- AdSense: still "Needs attention, Low-value content", last updated 27 Nov 2026; ads.txt status "Not found" (same old date; the file itself is correct). Request review not pressed.
+- Live re-check: 42/42 pages, 88 links, 16/16 games start, every page fine at phone and computer size.
