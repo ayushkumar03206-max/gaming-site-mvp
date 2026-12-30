@@ -30,7 +30,7 @@ e.g. contact@gridlightarcade.games via the domain registrar's free email forward
 ## #5 Confirm the EEA/UK consent message is published in AdSense — DONE (owner's AdSense report of 2026-12-25 in chat: message status Published, 19 Nov)
 AdSense → Privacy & messaging → European regulations message. The Privacy page already says it is used; if it is not published, that statement is false and personalised ads in the EEA/UK need it. Needs owner: AdSense login.
 
-## #3 AdSense resubmission — NOT YET (after final audit)
+## #3 AdSense resubmission — APPROVED by the owner 2026-12-30 for the morning of 2027-01-01 ("1 JAN KO SUBHA APPLY KAR DENA OK"); not submitted yet. Done by the one-time task gridlight-adsense-submit (09:30 IST); no other task may press it
 
 ## #12 Add Gummy Grid and rename 13 games — APPROVED & DEPLOYED 2026-12-22 (owner asked in chat for the new game and new names to be put live; 31beb6c; live check: 41/41 pages with the AdSense tag, ads.txt unchanged, 16/16 games start at phone size)
 
