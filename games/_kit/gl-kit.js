@@ -687,7 +687,7 @@
    * The game calls K.clip.start(draw) when a game starts and K.clip.snap(state) after every move; `draw(ctx, state, x, y, size)`
    * paints one position into a square. At the end the kit plays the positions into a video (about 0.7 s per move). */
   var CL = { draw: null, frames: [], opts: {} };
-  function makeClip(progress) {
+  function makeClip(progress, again) {
     var frames = CL.frames.slice(), draw = CL.draw, mime = pickMime();
     if (!frames.length || !draw || !mime || !window.MediaRecorder) return Promise.resolve(null);
     var W = 720, H = 900, c = document.createElement('canvas'); c.width = W; c.height = H;
@@ -709,20 +709,27 @@
       g.fillStyle = '#6f76b5'; g.font = '600 18px system-ui, sans-serif'; g.fillText('gridlightarcade.games', W / 2, H - 24);
     }
     return new Promise(function (res) {
+      var late = false;
       rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
       rec.onstop = function () {
         try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) { /* ignore */ }
         c.remove();
+        if (late && !again) { res(makeClip(progress, true)); return; }
         var type = mime.split(';')[0];
         res(chunks.length ? { blob: new Blob(chunks, { type: type }), ext: /mp4/.test(type) ? 'mp4' : 'webm' } : null);
       };
       rec.start(500);
-      var t0 = performance.now(), shown = -1;
+      var began = performance.now(), t0 = began, shown = -1;
       (function tick() {
-        var t = performance.now() - t0, i = Math.min(frames.length - 1, Math.floor(t / step));
+        var now = performance.now();
+        if (again && !chunks.length && now - began < 20000) t0 = now; // second try: the first position stays until data arrives
+        var t = now - t0, i = Math.min(frames.length - 1, Math.floor(t / step));
         if (i !== shown) { paint(i); shown = i; } else paint(i);  // repaint so the stream always has fresh frames
         if (progress) progress(Math.min(100, Math.round(100 * t / total)));
-        if (t < total) setTimeout(tick, 60); else rec.stop();
+        // The browser's video encoder can need several seconds to wake up for its first video. If nothing was recorded
+        // by the end, wait for it (at most 20 s) and record once more: stopping now would give an empty video.
+        if (t >= total && !chunks.length) late = true;
+        if (t < total || (!chunks.length && t < total + 20000)) setTimeout(tick, 60); else rec.stop();
       })();
     });
   }

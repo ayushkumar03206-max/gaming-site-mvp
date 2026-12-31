@@ -12,10 +12,11 @@ let browser;
 test.before(async () => { browser = await chromium.launch({ channel: 'chrome', args: require('./no-ads').ARGS }); });
 test.after(() => require('./no-ads').close(browser));
 
-async function openGame(slug) {
+async function openGame(slug, init) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 860 }, acceptDownloads: true });
   await ctx.route(/googlesyndication|doubleclick|adtrafficquality|fundingchoices|google-analytics|googletagmanager|withgoogle/, r => r.abort());
   const page = await ctx.newPage();
+  if (init) await page.addInitScript(init);
   await page.goto(BASE + 'games/' + slug + '/index.html');
   await page.click('[data-play]');
   const f = await (await page.waitForSelector('[data-player] iframe')).contentFrame();
@@ -58,3 +59,30 @@ for (const slug of Object.keys(PLAY)) {
     await ctx.close();
   });
 }
+
+test('tic-tac-toe: a video encoder that wakes up after the clip is over still gives the whole video', async () => {
+  // The first recorder of the page delivers nothing for 9 s (the clip lasts 6.4 s) and loses what it had before.
+  const { ctx, page, f } = await openGame('tic-tac-toe', () => {
+    const Real = window.MediaRecorder; window.__recorders = 0;
+    window.MediaRecorder = function (stream, opts) {
+      const r = new Real(stream, opts), first = ++window.__recorders === 1, start = r.start.bind(r); let began = 0, handler = null;
+      r.start = ms => { began = performance.now(); start(ms); };
+      if (first) {
+        Object.defineProperty(r, 'ondataavailable', { set: h => { handler = h; } });
+        r.addEventListener('dataavailable', e => { if (performance.now() - began > 9000) handler(e); });
+      }
+      return r;
+    };
+    window.MediaRecorder.isTypeSupported = Real.isTypeSupported.bind(Real);
+  });
+  await PLAY['tic-tac-toe'](f);
+  await f.waitForSelector('[data-share]:not([hidden])', { timeout: 20000 });
+  const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 90000 }), f.click('[data-share-dl]')]);
+  assert.strictEqual(await f.evaluate(() => window.__recorders), 2, 'recorded a second time');
+  const data = fs.readFileSync(await dl.path()).toString('base64'), type = /mp4$/.test(dl.suggestedFilename()) ? 'video/mp4' : 'video/webm';
+  const seconds = await page.evaluate(([d, t]) => new Promise((ok, no) => {
+    const v = document.createElement('video'); v.onloadedmetadata = () => ok(v.duration); v.onerror = () => no(new Error('not playable')); v.src = 'data:' + t + ';base64,' + d;
+  }), [data, type]);
+  assert.ok(seconds > 5, 'the whole game is in the video: ' + seconds + ' s');
+  await ctx.close();
+});
