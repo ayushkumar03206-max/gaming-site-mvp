@@ -215,3 +215,18 @@ Next: submission by the owner once #5 is confirmed.
 - 10 of them were last crawled in November (privacy, faq, contact, chess, chroma-shift, bubble-shooter, fruit-slice, highway-rush, categories/action, categories/arcade): indexing requested for all ten, accepted.
 - AdSense: still "Needs attention, Low-value content", last updated 27 Nov 2026; ads.txt status "Not found" (same old date; the file itself is correct). Request review not pressed.
 - Live re-check: 42/42 pages, 88 links, 16/16 games start, every page fine at phone and computer size.
+
+## 2026-12-30 (entry added 2026-12-31 from git and the daily report)
+The owner approved the AdSense submission for the morning of 2027-01-01. The scheduled run did not finish: its live and online browser results were not recorded.
+
+## 2026-12-31 (scheduled run)
+Done:
+- Pre-submission check of the live site: no fault that affects the review; verdict still B. Details in FINAL_READINESS_REPORT.
+- Online two-player tests run in full: 6/6 (not run on 2026-12-28).
+- Bug #16, first part: Tic Tac Glow and the other move-by-move games could give no video when the browser's encoder started slowly. Fixed on the branch with a new browser test. Not live (APPROVAL #21).
+- Documents corrected: the consent message (#10) was still shown as open in three files.
+Tests, final code: 48 Python OK, 135/135 JS, build OK, `check_site: OK (50 pages)`, ads.txt and ca-pub ID unchanged. Browser, local build: share 6/6, kit-games 39/39, Wayblocker 14/14, effects 3/3, party 6/6, browser 23/24 then 24/24 twice; before the fix also pages 2/2, login 6/6, Rush Arena 19/20 then 20/20.
+FAILING on this PC: replay 4/5 (Highway Rush; Noodle Snek also failed once). Reason: the slow hardware encoder; the code of these recordings was not changed, and with software encoding all 5 pass.
+Not done: canvas-game part of bug #16; real phone, Firefox/Safari, official PageSpeed score. No content or design change on purpose, one day before the submission.
+Waiting on owner: APPROVAL #21 (suggested after the submission), #4 domain email.
+Next: submission on 2027-01-01 by its own task; then #21.

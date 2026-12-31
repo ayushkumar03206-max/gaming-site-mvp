@@ -68,3 +68,7 @@ Every device keeps its own scores, stars and levels; nobody sees another person'
 
 ## #20 Deploy the pre-audit fixes — APPROVED & DEPLOYED 2026-12-27 (9aa35ed; live check: 42/42 pages with the AdSense tag, 88 internal links OK, ads.txt unchanged, every page fine at phone and computer size, login opens Google)
 Bug #21: Terms date, Privacy and Privacy settings wording after the login release, shorter guide titles, fuller descriptions. No game, AdSense code or ads.txt change. The rest of the change is tests only (bug #22).
+
+## #21 Deploy the share video fix (bug #16, first part) — PENDING
+Changes: the move-by-move video code in games/_kit/gl-kit.js. No game rule, page text, AdSense code or ads.txt change. Risk: low, but every game loads this file; can be reverted.
+Recommendation: after the AdSense submission on 2027-01-01. It does not help the review.

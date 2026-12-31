@@ -1,5 +1,20 @@
 # Final readiness report
 
+## Pre-submission check - 2026-12-31 (main 9aa35ed)
+
+**Verdict: B. READY WITH IDENTIFIED RISKS.** No fault found on the live site that affects the review. Approval is never guaranteed. Submission approved by the owner for the morning of 2027-01-01.
+
+Checked on https://gridlightarcade.games, with ads blocked:
+- 42/42 sitemap pages: status 200, AdSense tag, one h1, correct canonical, no noindex, no duplicate titles or descriptions. 88 internal links and files, none broken. ads.txt, robots.txt, 404 page, http and www redirects correct.
+- Live files equal the build of the released code, apart from line endings and the version tag of one script on 3 online game pages.
+- Browser tests on the live site: browser 24/24; pages 2/2 in two runs (one earlier run failed on the phone test, error not captured); kit-games 38/39 (Car Parking desktop, a timing fault of the test, bug #23); online two-player games 6/6 against the real server.
+
+Risks:
+1. Recrawl: texts changed on 2026-12-27; the usual 7 days end on 2027-01-03, so Google may review some older copies. Accepted by the owner with the date.
+2. Contact address is a personal Gmail (APPROVAL #4). Recommended, not required.
+3. The download of a gameplay video can fail right after the browser opens (bug #16). Partly fixed on the branch, not live.
+4. Not tested: real phone, Firefox, Safari, a screen reader, official PageSpeed score, the display of ads and of the consent message (published according to the owner's AdSense report of 2026-12-25).
+
 ## Live re-check after the party effects and login releases - 2026-12-28 (main 9aa35ed)
 
 **Verdict: B. READY WITH IDENTIFIED RISKS.** No site fault found. Approval is never guaranteed.
